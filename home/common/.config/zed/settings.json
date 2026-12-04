@@ -12,7 +12,7 @@
   "vim_mode": false,
   "proxy": "",
   "use_display_p3": true,
-  "diff_view_style": "split",
+  "diff_view_style": "auto",
   "use_system_window_tabs": false,
   "active_pane_modifiers": {
     "inactive_opacity": 1.0

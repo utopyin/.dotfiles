@@ -1,0 +1,72 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "nucleo-icons",
+  "title": "Nucleo Icons",
+  "description": "Browse, search, and copy icons from the local Nucleo install.",
+  "icon": "icon.png",
+  "author": "utopy",
+  "categories": ["Design Tools", "Developer Tools"],
+  "license": "MIT",
+  "private": true,
+  "commands": [
+    {
+      "name": "browse-icons",
+      "title": "Browse Nucleo Icons",
+      "subtitle": "Nucleo",
+      "description": "Search local Nucleo icons by name, tag, family, fill, and size.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "nucleoRoot",
+      "title": "Nucleo Root",
+      "description": "Folder containing manifest.json and {family}/icons.json.",
+      "type": "textfield",
+      "required": false,
+      "default": "~/.nucleo/skills"
+    },
+    {
+      "name": "primaryAction",
+      "title": "Primary Action",
+      "description": "What Enter does on an icon.",
+      "type": "dropdown",
+      "required": false,
+      "default": "copy-svg",
+      "data": [
+        { "title": "Copy SVG", "value": "copy-svg" },
+        { "title": "Paste SVG", "value": "paste-svg" },
+        { "title": "Copy React Component", "value": "copy-component" },
+        { "title": "Copy SVG File", "value": "copy-file" }
+      ]
+    },
+    {
+      "name": "columns",
+      "title": "Grid Columns",
+      "description": "Icons per row.",
+      "type": "dropdown",
+      "required": false,
+      "default": "8",
+      "data": [
+        { "title": "5", "value": "5" },
+        { "title": "6", "value": "6" },
+        { "title": "8", "value": "8" }
+      ]
+    }
+  ],
+  "scripts": {
+    "dev": "ray develop",
+    "build": "ray build -e dist",
+    "lint": "ray lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@raycast/api": "^2.14.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -7,6 +7,8 @@ export default defineConfig({
     ...(ultracite.ignorePatterns ?? []),
     // Preserve the generated Raycast-to-Espanso import byte-for-byte.
     "home/omarchy/.config/espanso/match/raycast-import.yml",
+    // Raycast extensions use Raycast's own ESLint/Prettier toolchain (`ray lint`).
+    "raycast/**",
     // Keep the Davis suite formatted by its upstream Prettier configuration.
     "home/common/.pi/agent/extensions/ask-user/**",
     "home/common/.pi/agent/extensions/background-terminals/**",

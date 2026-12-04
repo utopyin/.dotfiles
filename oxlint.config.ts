@@ -6,6 +6,8 @@ export default defineConfig({
   extends: [core, vitest],
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
+    // Raycast extensions use Raycast's own ESLint/Prettier toolchain (`ray lint`).
+    "raycast/**",
     // Keep the Davis suite diffable against upstream; it has its own checks.
     "home/common/.pi/agent/extensions/ask-user/**",
     "home/common/.pi/agent/extensions/background-terminals/**",

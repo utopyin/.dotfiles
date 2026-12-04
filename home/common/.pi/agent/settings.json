@@ -11,13 +11,6 @@
   "enableSkillCommands": true,
   "showHardwareCursor": false,
   "theme": "github-dark-default",
-  "packages": [
-    {
-      "source": "npm:@plannotator/pi-extension",
-      "skills": [],
-      "extensions": ["+"]
-    }
-  ],
   "extensions": ["+builtin:mcp"],
   "editorPaddingX": 3,
   "quietStartup": true,

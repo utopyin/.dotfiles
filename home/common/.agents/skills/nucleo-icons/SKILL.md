@@ -2,20 +2,20 @@
 name: nucleo-icons
 description: >-
   Find and insert Nucleo icons using the nucleo-icons MCP server. Works with any
-  installed families (core, ui, sharp, micro, pixel, or any subset).
+  installed families (core, ui, sharp, micro, pixel, blend, free families like
+  social-media / isometric / flags, or any subset).
   Expands abstract requests into concrete search terms and ranks results by
   confidence. Use when the user asks for Nucleo icons, icon search, SVG icons,
   or mentions nucleo.
-disable-model-invocation: true
 ---
 
 # Nucleo Icons
 
 ## Division of labor
 
-| Layer           | Responsibility                                                                                                          |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **MCP search**  | Exact match on Nucleo labels and tags for **installed** families                                                        |
+| Layer | Responsibility |
+|-------|----------------|
+| **MCP search** | Exact match on Nucleo labels and tags for **installed** families |
 | **You (agent)** | Check installed families, interpret intent, normalize vocabulary, suggest related terms, merge results, rank confidence |
 
 Do not expect the MCP to infer concepts like "project" → folder. That is your job.
@@ -29,6 +29,9 @@ Use the response:
 - `installedFamilies` — families you can search and fetch from now
 - `licensedFamilies` — what this product license includes (from `manifest.json`)
 - `product` — e.g. `nucleo-core`, `nucleo-bundle`
+- `targets` — installed formats (`react`, `vue`, `vanilla`). `target` is the original one
+
+When `targets` lists more than one format, pass `target` on `nucleo_search_icons` and `nucleo_get_icon`. Match the project you are editing: React files → `react`, Vue files → `vue`, otherwise `vanilla`. Do not switch the project to a different format.
 
 Only search or fetch icons in **installed** families. If a user asks for a family that is licensed but not installed, tell them to download that family's icon pack.
 
@@ -41,6 +44,7 @@ If the user has separate installs (e.g. core MCP + sharp MCP), each server has i
 ```
 - [ ] 0. nucleo_list_families (per MCP server if multiple)
 - [ ] 1. Parse request (subject / exact name, style, family preference)
+- [ ] 1b. If no family was named → nucleo-family skill, then search only that family
 - [ ] 2. If user gave an exact icon name → by-name path (below)
 - [ ] 3. Else build literal search query
 - [ ] 4. nucleo_search_icons (source: literal, family: all or specific)
@@ -49,6 +53,8 @@ If the user has separate installs (e.g. core MCP + sharp MCP), each server has i
 - [ ] 7. Present options
 - [ ] 8. nucleo_get_icon for the chosen icon
 ```
+
+If the file you are editing imports a deprecated Nucleo React package (`nucleo-core-fill-24`, `nucleo-ui-outline-18`, `nucleo-sharp`, `nucleo-glass`, `nucleo-*-essential`, or the other names in **nucleo-migrate**), follow that skill. Ask before replacing those imports unless the user already asked to migrate.
 
 ## Get by exact name (label)
 
@@ -60,16 +66,15 @@ When the user asks for a specific Nucleo name — e.g. `user-key`, `calendar-che
 
 Examples:
 
-| User says                                         | Tools                                                                                                                                                               |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User says | Tools |
+|-----------|--------|
 | “Get nucleo icon named `user-key`, outline, 18px” | `search` query=`user-key`, fill=`outline`, size=`18px` → then `get_icon` with that id, **or** `get_icon` family=`ui`, label=`user-key`, fill=`outline`, size=`18px` |
-| “Get `user-key` from core”                        | `search` query=`user-key`, family=`core` (or `get_icon` with family + label; add fill/size if multiple variants)                                                    |
-| “Filled `user-key` in core, 24px”                 | fill=`glyph` (filled → glyph), size=`24px`, family=`core`                                                                                                           |
+| “Get `user-key` from core” | `search` query=`user-key`, family=`core` (or `get_icon` with family + label; add fill/size if multiple variants) |
+| “Filled `user-key` in core, 24px” | fill=`glyph` (filled → glyph), size=`24px`, family=`core` |
 
 Note: “fill” as a **style** means glyph; “core” / “ui” are **families**, not fills.
 
 If the exact name has no match, say so — do not invent a different icon unless the user asks for alternatives.
-
 ## Parse the request
 
 Extract:
@@ -84,12 +89,13 @@ Respect family preference only if that family is **installed**. Otherwise explai
 
 Pass `fill` to `nucleo_search_icons` when the user asks for a style. Canonical values:
 
-| Canonical     | Also accept          | Typical families       | Meaning                          |
-| ------------- | -------------------- | ---------------------- | -------------------------------- |
-| `outline`     | stroke               | core, ui, pixel, sharp | Mostly stroke                    |
-| `outline-duo` | outline duo          | ui                     | Stroke + some lower-opacity fill |
-| `glyph`       | filled, fill, solid  | core, ui, micro        | Mostly filled                    |
-| `glyph-duo`   | fill-duo, filled-duo | ui                     | Fill + some lower-opacity fill   |
+| Canonical | Also accept | Typical families | Meaning |
+|-----------|-------------|------------------|---------|
+| `outline` | stroke | core, ui, pixel, sharp | Mostly stroke |
+| `outline-duo` | outline duo | ui | Stroke + some lower-opacity fill |
+| `glyph` | filled, fill, solid | core, ui, micro | Mostly filled |
+| `glyph-duo` | fill-duo, filled-duo | ui | Fill + one or two soft fills (`0.4` and/or `0.2`) |
+| `colored` |  | blend, and some free families | Painted colors. Blend uses up to three greens |
 
 Check `nucleo_list_families` — each installed family lists available `fills` and `sizes`.
 
@@ -116,7 +122,7 @@ Rewrite user words into terms Nucleo uses in labels/tags:
 
 Join multiple subjects with spaces: `calendar check`
 
-Call `nucleo_search_icons` with `source: "literal"`. Omit `family` or set `family: "all"` unless the user specified one. Pass `fill` / `size` when the user asked for a style or size.
+Call `nucleo_search_icons` with `source: "literal"`. If the user named a family, pass it. If they did not, follow the **nucleo-family** skill first and pass the family it chooses. Do not search `family: "all"` while that skill has a chosen family. Pass `fill` / `size` when the user asked for a style or size.
 
 ## When to expand (conceptual search)
 
@@ -128,12 +134,12 @@ Run **1–2 additional searches** with `source: "expanded"` when:
 
 Pick **concrete nouns** likely to appear as Nucleo labels/tags:
 
-| User says | Also try (max 2)  |
-| --------- | ----------------- |
-| project   | `folder`, `gantt` |
-| workflow  | `diagram`, `flow` |
-| security  | `lock`, `shield`  |
-| analytics | `chart`, `graph`  |
+| User says | Also try (max 2) |
+|-----------|------------------|
+| project | `folder`, `gantt` |
+| workflow | `diagram`, `flow` |
+| security | `lock`, `shield` |
+| analytics | `chart`, `graph` |
 
 ## Confidence ranking (internal only)
 
@@ -174,26 +180,58 @@ Include the **family** in every suggestion — the same label can exist in multi
 
 `nucleo_get_icon` requires **`family`** and either `id` or exact `label`. With `label`, pass `fill` and `size` when the name has multiple variants. Use `id` only when calling the tool — never display it to the user unless they ask.
 
-### React package (`target: "react"`)
+### React / Vue package (`target: "react"` or `"vue"`)
 
-Search / get_icon return `component` and `componentPath` (from `icons.json`). Prefer inserting the **React component** (import from `componentPath`), not raw SVG. There is no `icons/` folder in the React package.
+Search / get_icon return `component` and `componentPath` (from `icons.json`). Prefer a **component in the user’s project**, not raw SVG. There is no `icons/` folder in component packages.
 
-Example: `component: "CalendarOutline24"`, `componentPath: "core/components/CalendarOutline24.tsx"`.
+`componentPath` is **only** where the source lives in the local Nucleo install (under `NUCLEO_SKILLS_ROOT`, e.g. `~/.nucleo/skills`). It is **not** an import path for the app.
+
+**Never** import from `~/.nucleo/skills`, `NUCLEO_SKILLS_ROOT`, or an absolute machine path. Those files are not in the git repo; the project will fail for others and in CI.
+
+**Do this instead:**
+
+1. Read the component from the install: `{NUCLEO_SKILLS_ROOT}/{componentPath}`
+   - React example: `core/components/CalendarOutline24.tsx`
+   - Vue example: `core/components/CalendarOutline24.vue`
+   - A format added later: `targets/vue/core/components/CalendarOutline24.vue`
+2. Copy it into the project (match existing icon folders, or create one e.g. `src/components/icons/`)
+3. Import from that **project-relative** path
+
+```tsx
+// React — local to the repo
+import { CalendarOutline24 } from "./components/icons/CalendarOutline24";
+```
+
+```vue
+<!-- Vue — local to the repo -->
+<script setup lang="ts">
+import CalendarOutline24 from "./components/icons/CalendarOutline24.vue";
+</script>
+```
+
+```ts
+// ❌ never (any target)
+import { CalendarOutline24 } from "/Users/you/.nucleo/skills/core/components/CalendarOutline24";
+```
+
+Apply **nucleo-customize** on the copied file / usage, not by pointing at the skills install.
 
 ### Vanilla package (`target: "vanilla"`)
 
 Use the SVG from get_icon / `{family}/icons/{id}.svg`.
 
-For color, stroke width, opacity, and corners, follow the **nucleo-customize** skill. Read `target` from `nucleo_list_families` / `manifest.json` (`react` vs `vanilla`) before inserting.
+For color, stroke width, opacity, corners, and **glass id prefixing**, follow the **nucleo-customize** skill. Read `target` from `nucleo_list_families` / `manifest.json` (`react` | `vue` | `vanilla`) before inserting.
+
+When inserting free **`glass`** SVGs in vanilla, rewrite every `id` / `url(#…)` with a fresh prefix so multiple instances on the same page do not collide. React and Vue glass components already do this via `useId` / `uniqueId`.
 
 ## MCP tools
 
-| Tool                   | Use                                                                        |
-| ---------------------- | -------------------------------------------------------------------------- |
-| `nucleo_list_families` | Installed + licensed families; call first                                  |
-| `nucleo_list_sets`     | Browse taxonomy within one family                                          |
-| `nucleo_search_icons`  | Search; optional `family`, `fill`, `size`, `setLabel`; always set `source` |
-| `nucleo_get_icon`      | Fetch by `id`, or by exact `label` (+ optional `fill` / `size`)            |
+| Tool | Use |
+|------|-----|
+| `nucleo_list_families` | Installed + licensed families; call first |
+| `nucleo_list_sets` | Browse taxonomy within one family |
+| `nucleo_search_icons` | Search; optional `family`, `fill`, `size`, `setLabel`; always set `source` |
+| `nucleo_get_icon` | Fetch by `id`, or by exact `label` (+ optional `fill` / `size`) |
 
 ## Examples
 

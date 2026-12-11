@@ -64,7 +64,7 @@ bun run dot link --dev      # install a shim that runs bin/dot.ts via Bun
 
 ### Default developer file app
 
-On macOS, apply the tracked developer-file associations for Zed Dev with:
+On macOS, apply the tracked developer-file associations for Zed Preview with:
 
 ```bash
 duti ~/.duti
@@ -72,6 +72,25 @@ duti ~/.duti
 
 The settings cover source code, scripts, plain text, documentation, data, and
 common project/configuration formats.
+
+When `duti` replaces a handler that another app already owns, recent macOS
+versions show one confirmation dialog per type. To switch apps without those
+dialogs, rewrite the LaunchServices handler plist directly and restart `lsd`:
+
+```bash
+P=~/Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist
+python3 - "$P" old.bundle.id new.bundle.id <<'EOF'
+import plistlib, sys
+path, old, new = sys.argv[1], sys.argv[2].lower(), sys.argv[3].lower()
+data = plistlib.load(open(path, "rb"))
+for handler in data["LSHandlers"]:
+    for key, value in list(handler.items()):
+        if key.startswith("LSHandlerRole") and isinstance(value, str) and value.lower() == old:
+            handler[key] = new
+plistlib.dump(data, open(path, "wb"), fmt=plistlib.FMT_BINARY)
+EOF
+killall lsd
+```
 
 ### Cursor profile
 

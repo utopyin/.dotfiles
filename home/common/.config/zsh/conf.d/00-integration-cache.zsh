@@ -14,9 +14,15 @@ _dotfiles_source_cached_integration() {
 
   local cache_file="$DOTFILES_ZSH_CACHE_DIR/$cache_name.zsh"
   local temporary_file="$cache_file.tmp.$$"
+  # Hooks embed the binary's absolute path, so a moved binary (brew -> mise)
+  # must invalidate the cache even when the new file is older.
+  local header="# binary: $binary_path"
+  local cached_header=""
+  [[ ! -r "$cache_file" ]] || read -r cached_header < "$cache_file"
 
-  if [[ ! -s "$cache_file" || "$binary_path" -nt "$cache_file" ]]; then
-    if "$binary_path" "$@" >| "$temporary_file"; then
+  if [[ ! -s "$cache_file" || "$cached_header" != "$header" ||
+        "$binary_path" -nt "$cache_file" ]]; then
+    if { print -r -- "$header"; "$binary_path" "$@"; } >| "$temporary_file"; then
       mv -f "$temporary_file" "$cache_file"
     else
       rm -f "$temporary_file"

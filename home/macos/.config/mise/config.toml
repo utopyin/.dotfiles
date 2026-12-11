@@ -3,7 +3,6 @@
 act = "latest"
 aws-cli = "latest"
 caddy = "latest"
-cliamp = "latest"
 cloudflared = "latest"
 cmake = "latest"
 d2 = "latest"

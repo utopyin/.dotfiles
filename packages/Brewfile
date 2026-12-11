@@ -1,5 +1,6 @@
 tap "rjyo/moshi"
 tap "humanlayer/humanlayer"
+tap "bjarneo/cliamp"
 
 cask "cursor"
 cask "zed@preview"
@@ -48,3 +49,4 @@ brew "duti"
 brew "stow"
 brew "moshi-hook"
 brew "mosh"
+brew "bjarneo/cliamp/cliamp"

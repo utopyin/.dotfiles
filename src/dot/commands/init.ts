@@ -105,6 +105,8 @@ export const init = Effect.fn("init")(function* (options: InitOptions) {
     yield* Console.log("Configuring Git identity...");
     yield* git.configureIdentity();
   }
+  yield* Console.log("Configuring dotfiles git filters...");
+  yield* git.configureRepoFilters();
   yield* Console.log("Installing Pi runtime...");
   yield* agent.installSelfIfMissing();
   yield* Console.log("Installing Pi package dependencies...");

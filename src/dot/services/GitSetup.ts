@@ -73,6 +73,14 @@ export const renderGitIdentityConfig = (identity: GitIdentity) => `[user]
 \temail = ${JSON.stringify(identity.email)}
 `;
 
+// Repo-local git filters; .gitattributes assigns them to files.
+export const repoFilters = [
+  {
+    clean: "bun bin/git-filter-keep-tracked-keys.ts %f ssh_connections",
+    name: "zed-settings",
+  },
+] as const;
+
 export class GitSetup extends Context.Service<GitSetup>()("dot/GitSetup", {
   make: Effect.gen(function* () {
     const command = yield* CommandExecutor;
@@ -126,6 +134,23 @@ export class GitSetup extends Context.Service<GitSetup>()("dot/GitSetup", {
         );
         yield* fs.chmod(config.gitIdentityConfigPath, 0o600);
       }),
+
+      configureRepoFilters: Effect.fn("GitSetup.configureRepoFilters")(
+        function* () {
+          for (const filter of repoFilters) {
+            yield* command.run(
+              "git",
+              [
+                "config",
+                "--local",
+                `filter.${filter.name}.clean`,
+                filter.clean,
+              ],
+              { cwd: config.dotfilesDir }
+            );
+          }
+        }
+      ),
 
       status: Effect.fn("GitSetup.status")(function* () {
         const [

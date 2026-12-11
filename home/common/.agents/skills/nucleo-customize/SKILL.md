@@ -19,11 +19,11 @@ Call `nucleo_list_families` (or read `manifest.json` at `NUCLEO_SKILLS_ROOT`).
 
 Use:
 
-| Field | Meaning |
-|-------|---------|
-| `target` | Original install: `react`, `vue`, or `vanilla` |
-| `targets` | Every installed format. When this lists more than one, customize for the format used to fetch the icon |
-| `family` + `fills` | Whether stroke-width customization applies |
+| Field              | Meaning                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `target`           | Original install: `react`, `vue`, or `vanilla`                                                         |
+| `targets`          | Every installed format. When this lists more than one, customize for the format used to fetch the icon |
+| `family` + `fills` | Whether stroke-width customization applies                                                             |
 
 If no format is installed, ask the user whether they use the React, Vue, or vanilla package — do not guess. When several are installed, use the one that matches the file you are editing.
 
@@ -31,29 +31,29 @@ Vue vs React syntax (same props): Vue uses `class` not `className`; bind with `:
 
 ## What can be customized (now)
 
-| Feature | When it applies | Component (`react` / `vue`) | Vanilla |
-|---------|-----------------|-----------------------------|---------|
-| **Primary color** | Pro icons with `currentColor`, and free **social-media** | React: `className` / `style.color`; Vue: `class` / `:style="{ color }"` | CSS `color` |
-| **Secondary color** | Elements with `data-color="color-2"` (mostly Pro) | Attribute / Tailwind data selector / CSS | CSS attribute selector |
-| **Stroke width** | **Only** `core` + `outline`, `ui` + `outline` / `outline-duo`, or free **`arcade`** (default `4`) | Prop `strokeWidth` | CSS var `--nucleo-stroke-width` |
-| **Duo opacity** | **Only** `ui` + `outline-duo` or `glyph-duo` (fill-duo) | Outline-duo: `duoOpacity`. Glyph-duo: `duoOpacityHigh` / `duoOpacityLow` (only props whose layers exist) | Outline-duo: `--nucleo-outline-duo-opacity`. Glyph-duo: `--nucleo-glyph-duo-opacity-high` / `--nucleo-glyph-duo-opacity-low` |
-| **Corners** | **Only** `core` + `outline`, or free **`arcade`** | Prop `corners` (`"square"` default \| `"round"`) | CSS vars `--nucleo-stroke-linejoin` / `--nucleo-stroke-linecap` / `--nucleo-stroke-linecap-butt` |
-| **Arcade colors** | Free **`arcade` only** | `style` CSS vars `--nc-arcade-color-1|2|3` | Same CSS vars on `svg` |
-| **Blend colors** | Pro **`blend` only** | `style` CSS vars `--nc-blend-color-1|2|3` | Same CSS vars on `svg` |
-| **Isometric colors** | Free **`isometric` only** | `style` CSS vars `--nc-isometric-color-1|2` | Same CSS vars on `svg` |
-| **Glass colors** | Free **`glass` only** | `style` CSS vars `--nc-gradient-*` / `--nc-light` | Same CSS vars on `svg` |
+| Feature              | When it applies                                                                                   | Component (`react` / `vue`)                                                                              | Vanilla                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------- |
+| **Primary color**    | Pro icons with `currentColor`, and free **social-media**                                          | React: `className` / `style.color`; Vue: `class` / `:style="{ color }"`                                  | CSS `color`                                                                                                                  |
+| **Secondary color**  | Elements with `data-color="color-2"` (mostly Pro)                                                 | Attribute / Tailwind data selector / CSS                                                                 | CSS attribute selector                                                                                                       |
+| **Stroke width**     | **Only** `core` + `outline`, `ui` + `outline` / `outline-duo`, or free **`arcade`** (default `4`) | Prop `strokeWidth`                                                                                       | CSS var `--nucleo-stroke-width`                                                                                              |
+| **Duo opacity**      | **Only** `ui` + `outline-duo` or `glyph-duo` (fill-duo)                                           | Outline-duo: `duoOpacity`. Glyph-duo: `duoOpacityHigh` / `duoOpacityLow` (only props whose layers exist) | Outline-duo: `--nucleo-outline-duo-opacity`. Glyph-duo: `--nucleo-glyph-duo-opacity-high` / `--nucleo-glyph-duo-opacity-low` |
+| **Corners**          | **Only** `core` + `outline`, or free **`arcade`**                                                 | Prop `corners` (`"square"` default \| `"round"`)                                                         | CSS vars `--nucleo-stroke-linejoin` / `--nucleo-stroke-linecap` / `--nucleo-stroke-linecap-butt`                             |
+| **Arcade colors**    | Free **`arcade` only**                                                                            | `style` CSS vars `--nc-arcade-color-1                                                                    | 2                                                                                                                            | 3`                     | Same CSS vars on `svg` |
+| **Blend colors**     | Pro **`blend` only**                                                                              | `style` CSS vars `--nc-blend-color-1                                                                     | 2                                                                                                                            | 3`                     | Same CSS vars on `svg` |
+| **Isometric colors** | Free **`isometric` only**                                                                         | `style` CSS vars `--nc-isometric-color-1                                                                 | 2`                                                                                                                           | Same CSS vars on `svg` |
+| **Glass colors**     | Free **`glass` only**                                                                             | `style` CSS vars `--nc-gradient-*` / `--nc-light`                                                        | Same CSS vars on `svg`                                                                                                       |
 
 ### Free families
 
-| Family | Customization |
-|--------|----------------|
-| `flags` | **None** — keep painted colors |
-| `cursors` | **None** — keep painted colors |
-| `credit-cards` | **None** — keep painted colors |
-| `social-media` | **Primary color** via `currentColor` (default ink was `#212121`) |
-| `isometric` | **2 colors** via `--nc-isometric-color-1|2` (defaults `#212121` / `#2121214D`) |
-| `arcade` | **Stroke width** (default `4`), **corners** (`round` \| `square`), **3 colors** via `--nc-arcade-color-1|2|3` |
-| `glass` | **5 colors** via `--nc-gradient-1-color-1|2`, `--nc-gradient-2-color-1|2`, `--nc-light` |
+| Family         | Customization                                                                                            |
+| -------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------- |
+| `flags`        | **None** — keep painted colors                                                                           |
+| `cursors`      | **None** — keep painted colors                                                                           |
+| `credit-cards` | **None** — keep painted colors                                                                           |
+| `social-media` | **Primary color** via `currentColor` (default ink was `#212121`)                                         |
+| `isometric`    | **2 colors** via `--nc-isometric-color-1                                                                 | 2`(defaults`#212121`/`#2121214D`) |
+| `arcade`       | **Stroke width** (default `4`), **corners** (`round` \| `square`), **3 colors** via `--nc-arcade-color-1 | 2                                 | 3`               |
+| `glass`        | **5 colors** via `--nc-gradient-1-color-1                                                                | 2`, `--nc-gradient-2-color-1      | 2`, `--nc-light` |
 
 If the user asks to recolor `flags`, `cursors`, or `credit-cards`, explain those stay as designed and offer a different free/Pro family instead.
 
@@ -63,11 +63,11 @@ For `social-media`, use the same primary-color patterns as Pro (`className` / `s
 
 32px colored icons. Each icon uses one, two, or all three of these fills. Only the colors present on that icon are rewritten.
 
-| CSS variable | Default | Role |
-|--------------|---------|------|
-| `--nc-blend-color-1` | `#0CCAA9` | Teal |
+| CSS variable         | Default   | Role        |
+| -------------------- | --------- | ----------- |
+| `--nc-blend-color-1` | `#0CCAA9` | Teal        |
 | `--nc-blend-color-2` | `#CDEF89` | Light green |
-| `--nc-blend-color-3` | `#5D9B34` | Dark green |
+| `--nc-blend-color-3` | `#5D9B34` | Dark green  |
 
 Prepared SVGs and components use `fill="var(--nc-blend-color-N, <fallback>)"`. Set the variables on the root element, the same way as arcade. There is no stroke width, corners, or duo opacity.
 
@@ -99,9 +99,9 @@ svg.blend-icon {
 
 ### Isometric (free)
 
-| CSS variable | Default |
-|--------------|---------|
-| `--nc-isometric-color-1` | `#212121` |
+| CSS variable             | Default     |
+| ------------------------ | ----------- |
+| `--nc-isometric-color-1` | `#212121`   |
 | `--nc-isometric-color-2` | `#2121214D` |
 
 **React**
@@ -122,7 +122,7 @@ svg.blend-icon {
 ```css
 svg.isometric-icon {
   --nc-isometric-color-1: #0f172a;
-  --nc-isometric-color-2: #0f172a4D;
+  --nc-isometric-color-2: #0f172a4d;
 }
 ```
 
@@ -130,9 +130,9 @@ svg.isometric-icon {
 
 Defaults match the arcade docs:
 
-| CSS variable | Default |
-|--------------|---------|
-| `--nc-arcade-color-1` | `#212121` |
+| CSS variable          | Default     |
+| --------------------- | ----------- |
+| `--nc-arcade-color-1` | `#212121`   |
 | `--nc-arcade-color-2` | `#21212140` |
 | `--nc-arcade-color-3` | `#21212100` |
 
@@ -172,13 +172,13 @@ svg.arcade-icon {
 
 ### Glass (free)
 
-| CSS variable | Default |
-|--------------|---------|
-| `--nc-gradient-1-color-1` | `#575757` |
-| `--nc-gradient-1-color-2` | `#151515` |
+| CSS variable              | Default     |
+| ------------------------- | ----------- |
+| `--nc-gradient-1-color-1` | `#575757`   |
+| `--nc-gradient-1-color-2` | `#151515`   |
 | `--nc-gradient-2-color-1` | `#E3E3E599` |
 | `--nc-gradient-2-color-2` | `#BBBBC099` |
-| `--nc-light` | `#FFFFFF` |
+| `--nc-light`              | `#FFFFFF`   |
 
 Prepared SVGs use these on gradient `stop-color` attributes. Mask luminance fills stay absolute `#FFF` / `#000`.
 
@@ -292,7 +292,9 @@ Prepared icons use `currentColor` for primary fills/strokes (elements without a 
 ```
 
 ```css
-.icon { color: #0f172a; }
+.icon {
+  color: #0f172a;
+}
 ```
 
 ## Secondary color (`data-color="color-2"`)
@@ -335,7 +337,9 @@ Target the attribute with a data variant (syntax may vary slightly by Tailwind v
 
 ```html
 <!-- React -->
-<CalendarOutline24 className="text-slate-900 **:data-[color=color-2]:text-red-500" />
+<CalendarOutline24
+  className="text-slate-900 **:data-[color=color-2]:text-red-500"
+/>
 ```
 
 ```html
@@ -348,10 +352,7 @@ If the project’s Tailwind setup doesn’t support `**:` or that data syntax, f
 ### React without Tailwind
 
 ```tsx
-<CalendarOutline24
-  className="nucleo-icon"
-  style={{ color: "#0f172a" }}
-/>
+<CalendarOutline24 className="nucleo-icon" style={{ color: "#0f172a" }} />
 ```
 
 ```css
@@ -416,22 +417,22 @@ Controllable: **`0.3`**. Prop **`duoOpacity`** (default `0.3`). Vanilla: `--nucl
 
 Controllable:
 
-| Layer in the SVG | Default | Component prop | Vanilla CSS var |
-|------------------|---------|----------------|-----------------|
-| **`0.4`** (higher / stronger soft) | `0.4` | `duoOpacityHigh` | `--nucleo-glyph-duo-opacity-high` |
-| **`0.2`** (lower / lighter soft) | `0.2` | `duoOpacityLow` | `--nucleo-glyph-duo-opacity-low` |
+| Layer in the SVG                   | Default | Component prop   | Vanilla CSS var                   |
+| ---------------------------------- | ------- | ---------------- | --------------------------------- |
+| **`0.4`** (higher / stronger soft) | `0.4`   | `duoOpacityHigh` | `--nucleo-glyph-duo-opacity-high` |
+| **`0.2`** (lower / lighter soft)   | `0.2`   | `duoOpacityLow`  | `--nucleo-glyph-duo-opacity-low`  |
 
 Some glyph-duo icons have **both** layers, some only `0.4`, some only `0.2`. Only emit/set the props (or CSS vars) for layers that exist on **that** icon. Do not add a missing layer.
 
 User language:
 
-| User says | What to set |
-|-----------|-------------|
+| User says                                                                 | What to set                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | One opacity, **no** “higher/lower” / “0.4 vs 0.2” / “lighter vs stronger” | **`duoOpacityHigh` only** (the 0.4 layer) if that prop exists on the file. If the prepared icon has **only** `duoOpacityLow`, set that instead (it is the only soft layer). Leave the other layer at its default. |
-| Explicitly the higher / 0.4 / stronger soft layer | `duoOpacityHigh` / `--nucleo-glyph-duo-opacity-high` |
-| Explicitly the lower / 0.2 / lighter soft layer | `duoOpacityLow` / `--nucleo-glyph-duo-opacity-low` |
-| Two values, or both layers named | Set high and low as requested |
-| Outline-duo + one opacity | `duoOpacity` / `--nucleo-outline-duo-opacity` only |
+| Explicitly the higher / 0.4 / stronger soft layer                         | `duoOpacityHigh` / `--nucleo-glyph-duo-opacity-high`                                                                                                                                                              |
+| Explicitly the lower / 0.2 / lighter soft layer                           | `duoOpacityLow` / `--nucleo-glyph-duo-opacity-low`                                                                                                                                                                |
+| Two values, or both layers named                                          | Set high and low as requested                                                                                                                                                                                     |
+| Outline-duo + one opacity                                                 | `duoOpacity` / `--nucleo-outline-duo-opacity` only                                                                                                                                                                |
 
 Whenever the user gives a **single** glyph-duo opacity without saying which layer, after applying the high (0.4) layer:
 
@@ -460,11 +461,11 @@ Do **not** use `duoOpacity` on glyph-duo. Do **not** use `duoOpacityHigh` / `duo
 
 Defaults are in the `var()` fallback (not inline on `<svg>`):
 
-| Fill | Attribute pattern | Fallback |
-|------|-------------------|----------|
-| `outline-duo` | `opacity="var(--nucleo-outline-duo-opacity, 0.3)"` | `0.3` |
-| `glyph-duo` 0.4 | `opacity="var(--nucleo-glyph-duo-opacity-high, 0.4)"` | `0.4` |
-| `glyph-duo` 0.2 | `opacity="var(--nucleo-glyph-duo-opacity-low, 0.2)"` | `0.2` |
+| Fill            | Attribute pattern                                     | Fallback |
+| --------------- | ----------------------------------------------------- | -------- |
+| `outline-duo`   | `opacity="var(--nucleo-outline-duo-opacity, 0.3)"`    | `0.3`    |
+| `glyph-duo` 0.4 | `opacity="var(--nucleo-glyph-duo-opacity-high, 0.4)"` | `0.4`    |
+| `glyph-duo` 0.2 | `opacity="var(--nucleo-glyph-duo-opacity-low, 0.2)"`  | `0.2`    |
 
 ```css
 svg.outline-duo {
@@ -490,17 +491,17 @@ Do **not** refuse corners on arcade because it is not an outline family.
 
 User language aliases:
 
-| User says | Value |
-|-----------|--------|
-| round, rounded, soft corners | `round` |
+| User says                               | Value              |
+| --------------------------------------- | ------------------ |
+| round, rounded, soft corners            | `round`            |
 | square, squared, sharp corners, sharper | `square` (default) |
 
 ### Rules
 
-| Mode | `stroke-linejoin` | `stroke-linecap` |
-|------|-------------------|------------------|
-| **round** | `round` | `round` (including `data-cap="butt"` elements) |
-| **square** | `miter` | `square`, or **`butt`** if the element has `data-cap="butt"` |
+| Mode       | `stroke-linejoin` | `stroke-linecap`                                             |
+| ---------- | ----------------- | ------------------------------------------------------------ |
+| **round**  | `round`           | `round` (including `data-cap="butt"` elements)               |
+| **square** | `miter`           | `square`, or **`butt`** if the element has `data-cap="butt"` |
 
 ### React (`target: "react"`)
 
@@ -527,11 +528,11 @@ Do not invent other prop names (`corner`, `linecap`, etc.).
 
 Prepared **core outline** and **arcade** SVGs use CSS variables with **square** fallbacks (only on elements that already had linecap/linejoin, plus stroked `data-cap="butt"` elements on core):
 
-| Attribute | Pattern | Fallback |
-|-----------|---------|----------|
-| `stroke-linejoin` | `var(--nucleo-stroke-linejoin, miter)` | `miter` |
-| `stroke-linecap` (normal) | `var(--nucleo-stroke-linecap, square)` | `square` |
-| `stroke-linecap` + `data-cap="butt"` | `var(--nucleo-stroke-linecap-butt, butt)` | `butt` |
+| Attribute                            | Pattern                                   | Fallback |
+| ------------------------------------ | ----------------------------------------- | -------- |
+| `stroke-linejoin`                    | `var(--nucleo-stroke-linejoin, miter)`    | `miter`  |
+| `stroke-linecap` (normal)            | `var(--nucleo-stroke-linecap, square)`    | `square` |
+| `stroke-linecap` + `data-cap="butt"` | `var(--nucleo-stroke-linecap-butt, butt)` | `butt`   |
 
 **Square / sharp** (default look — no CSS needed):
 
@@ -557,42 +558,43 @@ svg {
 Do **not** add linecap/linejoin to elements that never had them. Do **not** hand-edit those attributes when CSS vars are enough.
 
 Both React and vanilla default to **square/miter**. Use `corners="round"` (React) or the three CSS vars set to `round` (vanilla) when the user wants soft corners.
+
 ### Not supported
 
 Corners are **not** customizable for ui, sharp, pixel, micro, or any glyph/duo fill. Arcade **is** customizable. If asked on an unsupported family, explain and offer color / stroke width (when allowed) instead.
 
 ## Decision cheat sheet
 
-| User intent | Allowed? | React | Vanilla |
-|-------------|----------|-------|---------|
-| Primary color | Always | `color` / `className` | CSS `color` |
-| Secondary / accent color | If icon has `data-color="color-2"` | Data selector / CSS | CSS `[data-color="color-2"]` |
-| Stroke width on **core `outline`** | Yes | `strokeWidth={…}` | `--nucleo-stroke-width` |
-| Stroke width on **ui `outline` / `outline-duo`** | Yes | `strokeWidth={…}` | `--nucleo-stroke-width` |
-| Stroke width on **arcade** (any fill, default 4) | Yes | `strokeWidth={…}` | `--nucleo-stroke-width` |
-| Stroke width on **sharp / pixel / micro** (any fill) | **No** | Explain + offer color/size | Same |
-| Stroke width on **glyph / glyph-duo** | **No** | Explain | Explain |
-| Soft opacity on **ui outline-duo** | Yes | `duoOpacity={…}` | `--nucleo-outline-duo-opacity` |
-| Soft opacity on **ui glyph-duo** (one value, layer not named) | Yes | `duoOpacityHigh` only; mention some icons also have a 0.2 layer | `--nucleo-glyph-duo-opacity-high`; mention `--nucleo-glyph-duo-opacity-low` |
-| Soft opacity on **ui glyph-duo** (higher/lower named, or two values) | Yes | `duoOpacityHigh` / `duoOpacityLow` as asked (only layers on that file) | matching CSS vars |
-| Soft opacity on other families/fills | **No** | Explain | Explain |
-| Corners on **core outline** | Yes | `corners="round\|square"` | `--nucleo-stroke-linejoin` / `--nucleo-stroke-linecap` / `--nucleo-stroke-linecap-butt` |
-| Corners on **arcade** | Yes | `corners="round\|square"` | `--nucleo-stroke-linecap` / `--nucleo-stroke-linejoin` |
-| Corners on ui, sharp, pixel, micro, glyph/duo, or other free families | **No** | Explain | Explain |
-| Color on free `social-media` | Yes | `className` / `style.color` | CSS `color` |
-| Color on free `flags` / `cursors` / `credit-cards` | **No** | Explain | Explain |
-| Isometric colors (`--nc-isometric-color-1|2`) | Yes (`isometric` only) | `style={{ ['--nc-isometric-color-1']: '…' }}` | CSS vars on `svg` |
-| Arcade colors (`--nc-arcade-color-1|2|3`) | Yes (`arcade` only) | `style={{ ['--nc-arcade-color-1']: '…' }}` | CSS vars on `svg` |
-| Glass colors (`--nc-gradient-*` / `--nc-light`) | Yes (`glass` only) | `style={{ ['--nc-gradient-1-color-1']: '…' }}` | CSS vars on `svg` |
-| Glass id collisions (gradients/masks) | Yes (`glass` only) | Auto via `useId`; optional `uniqueId` | Prefix every `id` / `url(#…)` on insert |
-| Stroke / duo / corners on other free families | **No** | Explain | Explain |
+| User intent                                                           | Allowed?                           | React                                                                  | Vanilla                                                                                 |
+| --------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------- |
+| Primary color                                                         | Always                             | `color` / `className`                                                  | CSS `color`                                                                             |
+| Secondary / accent color                                              | If icon has `data-color="color-2"` | Data selector / CSS                                                    | CSS `[data-color="color-2"]`                                                            |
+| Stroke width on **core `outline`**                                    | Yes                                | `strokeWidth={…}`                                                      | `--nucleo-stroke-width`                                                                 |
+| Stroke width on **ui `outline` / `outline-duo`**                      | Yes                                | `strokeWidth={…}`                                                      | `--nucleo-stroke-width`                                                                 |
+| Stroke width on **arcade** (any fill, default 4)                      | Yes                                | `strokeWidth={…}`                                                      | `--nucleo-stroke-width`                                                                 |
+| Stroke width on **sharp / pixel / micro** (any fill)                  | **No**                             | Explain + offer color/size                                             | Same                                                                                    |
+| Stroke width on **glyph / glyph-duo**                                 | **No**                             | Explain                                                                | Explain                                                                                 |
+| Soft opacity on **ui outline-duo**                                    | Yes                                | `duoOpacity={…}`                                                       | `--nucleo-outline-duo-opacity`                                                          |
+| Soft opacity on **ui glyph-duo** (one value, layer not named)         | Yes                                | `duoOpacityHigh` only; mention some icons also have a 0.2 layer        | `--nucleo-glyph-duo-opacity-high`; mention `--nucleo-glyph-duo-opacity-low`             |
+| Soft opacity on **ui glyph-duo** (higher/lower named, or two values)  | Yes                                | `duoOpacityHigh` / `duoOpacityLow` as asked (only layers on that file) | matching CSS vars                                                                       |
+| Soft opacity on other families/fills                                  | **No**                             | Explain                                                                | Explain                                                                                 |
+| Corners on **core outline**                                           | Yes                                | `corners="round\|square"`                                              | `--nucleo-stroke-linejoin` / `--nucleo-stroke-linecap` / `--nucleo-stroke-linecap-butt` |
+| Corners on **arcade**                                                 | Yes                                | `corners="round\|square"`                                              | `--nucleo-stroke-linecap` / `--nucleo-stroke-linejoin`                                  |
+| Corners on ui, sharp, pixel, micro, glyph/duo, or other free families | **No**                             | Explain                                                                | Explain                                                                                 |
+| Color on free `social-media`                                          | Yes                                | `className` / `style.color`                                            | CSS `color`                                                                             |
+| Color on free `flags` / `cursors` / `credit-cards`                    | **No**                             | Explain                                                                | Explain                                                                                 |
+| Isometric colors (`--nc-isometric-color-1                             | 2`)                                | Yes (`isometric` only)                                                 | `style={{ ['--nc-isometric-color-1']: '…' }}`                                           | CSS vars on `svg`                          |
+| Arcade colors (`--nc-arcade-color-1                                   | 2                                  | 3`)                                                                    | Yes (`arcade` only)                                                                     | `style={{ ['--nc-arcade-color-1']: '…' }}` | CSS vars on `svg` |
+| Glass colors (`--nc-gradient-*` / `--nc-light`)                       | Yes (`glass` only)                 | `style={{ ['--nc-gradient-1-color-1']: '…' }}`                         | CSS vars on `svg`                                                                       |
+| Glass id collisions (gradients/masks)                                 | Yes (`glass` only)                 | Auto via `useId`; optional `uniqueId`                                  | Prefix every `id` / `url(#…)` on insert                                                 |
+| Stroke / duo / corners on other free families                         | **No**                             | Explain                                                                | Explain                                                                                 |
 
 ## With nucleo-icons
 
-1. Find the icon (`nucleo-icons` skill + MCP)  
-2. For React/Vue: **copy** the component into the project, then import from that local path. Never import from `~/.nucleo/skills` / `componentPath` / absolute install paths. For vanilla: paste the SVG into the project.  
-3. Apply this skill’s customizations for the active `target`  
-4. Keep user-facing lists free of icon ids and match explanations  
+1. Find the icon (`nucleo-icons` skill + MCP)
+2. For React/Vue: **copy** the component into the project, then import from that local path. Never import from `~/.nucleo/skills` / `componentPath` / absolute install paths. For vanilla: paste the SVG into the project.
+3. Apply this skill’s customizations for the active `target`
+4. Keep user-facing lists free of icon ids and match explanations
 
 ## Examples
 
@@ -621,7 +623,9 @@ Corners are **not** customizable for ui, sharp, pixel, micro, or any glyph/duo f
 ```
 
 ```css
-.icon { color: #0f172a; }
+.icon {
+  color: #0f172a;
+}
 .icon [data-color="color-2"] {
   color: #ef4444;
 }

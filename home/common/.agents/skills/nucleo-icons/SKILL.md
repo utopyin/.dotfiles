@@ -13,9 +13,9 @@ description: >-
 
 ## Division of labor
 
-| Layer | Responsibility |
-|-------|----------------|
-| **MCP search** | Exact match on Nucleo labels and tags for **installed** families |
+| Layer           | Responsibility                                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **MCP search**  | Exact match on Nucleo labels and tags for **installed** families                                                        |
 | **You (agent)** | Check installed families, interpret intent, normalize vocabulary, suggest related terms, merge results, rank confidence |
 
 Do not expect the MCP to infer concepts like "project" → folder. That is your job.
@@ -66,15 +66,16 @@ When the user asks for a specific Nucleo name — e.g. `user-key`, `calendar-che
 
 Examples:
 
-| User says | Tools |
-|-----------|--------|
+| User says                                         | Tools                                                                                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | “Get nucleo icon named `user-key`, outline, 18px” | `search` query=`user-key`, fill=`outline`, size=`18px` → then `get_icon` with that id, **or** `get_icon` family=`ui`, label=`user-key`, fill=`outline`, size=`18px` |
-| “Get `user-key` from core” | `search` query=`user-key`, family=`core` (or `get_icon` with family + label; add fill/size if multiple variants) |
-| “Filled `user-key` in core, 24px” | fill=`glyph` (filled → glyph), size=`24px`, family=`core` |
+| “Get `user-key` from core”                        | `search` query=`user-key`, family=`core` (or `get_icon` with family + label; add fill/size if multiple variants)                                                    |
+| “Filled `user-key` in core, 24px”                 | fill=`glyph` (filled → glyph), size=`24px`, family=`core`                                                                                                           |
 
 Note: “fill” as a **style** means glyph; “core” / “ui” are **families**, not fills.
 
 If the exact name has no match, say so — do not invent a different icon unless the user asks for alternatives.
+
 ## Parse the request
 
 Extract:
@@ -89,13 +90,13 @@ Respect family preference only if that family is **installed**. Otherwise explai
 
 Pass `fill` to `nucleo_search_icons` when the user asks for a style. Canonical values:
 
-| Canonical | Also accept | Typical families | Meaning |
-|-----------|-------------|------------------|---------|
-| `outline` | stroke | core, ui, pixel, sharp | Mostly stroke |
-| `outline-duo` | outline duo | ui | Stroke + some lower-opacity fill |
-| `glyph` | filled, fill, solid | core, ui, micro | Mostly filled |
-| `glyph-duo` | fill-duo, filled-duo | ui | Fill + one or two soft fills (`0.4` and/or `0.2`) |
-| `colored` |  | blend, and some free families | Painted colors. Blend uses up to three greens |
+| Canonical     | Also accept          | Typical families              | Meaning                                           |
+| ------------- | -------------------- | ----------------------------- | ------------------------------------------------- |
+| `outline`     | stroke               | core, ui, pixel, sharp        | Mostly stroke                                     |
+| `outline-duo` | outline duo          | ui                            | Stroke + some lower-opacity fill                  |
+| `glyph`       | filled, fill, solid  | core, ui, micro               | Mostly filled                                     |
+| `glyph-duo`   | fill-duo, filled-duo | ui                            | Fill + one or two soft fills (`0.4` and/or `0.2`) |
+| `colored`     |                      | blend, and some free families | Painted colors. Blend uses up to three greens     |
 
 Check `nucleo_list_families` — each installed family lists available `fills` and `sizes`.
 
@@ -134,12 +135,12 @@ Run **1–2 additional searches** with `source: "expanded"` when:
 
 Pick **concrete nouns** likely to appear as Nucleo labels/tags:
 
-| User says | Also try (max 2) |
-|-----------|------------------|
-| project | `folder`, `gantt` |
-| workflow | `diagram`, `flow` |
-| security | `lock`, `shield` |
-| analytics | `chart`, `graph` |
+| User says | Also try (max 2)  |
+| --------- | ----------------- |
+| project   | `folder`, `gantt` |
+| workflow  | `diagram`, `flow` |
+| security  | `lock`, `shield`  |
+| analytics | `chart`, `graph`  |
 
 ## Confidence ranking (internal only)
 
@@ -226,12 +227,12 @@ When inserting free **`glass`** SVGs in vanilla, rewrite every `id` / `url(#…)
 
 ## MCP tools
 
-| Tool | Use |
-|------|-----|
-| `nucleo_list_families` | Installed + licensed families; call first |
-| `nucleo_list_sets` | Browse taxonomy within one family |
-| `nucleo_search_icons` | Search; optional `family`, `fill`, `size`, `setLabel`; always set `source` |
-| `nucleo_get_icon` | Fetch by `id`, or by exact `label` (+ optional `fill` / `size`) |
+| Tool                   | Use                                                                        |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `nucleo_list_families` | Installed + licensed families; call first                                  |
+| `nucleo_list_sets`     | Browse taxonomy within one family                                          |
+| `nucleo_search_icons`  | Search; optional `family`, `fill`, `size`, `setLabel`; always set `source` |
+| `nucleo_get_icon`      | Fetch by `id`, or by exact `label` (+ optional `fill` / `size`)            |
 
 ## Examples
 

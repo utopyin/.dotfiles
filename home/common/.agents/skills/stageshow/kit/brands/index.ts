@@ -1,229 +1,300 @@
 /** Local product artwork. No network lookup or runtime icon service. */
-export type BrandAsset = {
-  name: string
-  category: 'Payments' | 'Banks' | 'Apps' | 'Crypto'
-  light: string
-  dark: string
-  tileArtwork?: string
-  tileBackground?: string
-  proportion: number
-  scale: number
+export interface BrandAsset {
+  name: string;
+  category: "Payments" | "Banks" | "Apps" | "Crypto";
+  light: string;
+  dark: string;
+  tileArtwork?: string;
+  tileBackground?: string;
+  proportion: number;
+  scale: number;
 }
 
 export const brandMarks = {
-  'visa': {
-    name: "Visa", category: 'Payments',
-    light: new URL('./visa.svg', import.meta.url).href,
-    dark: new URL('./visa.svg', import.meta.url).href,
-    proportion: 1.56, scale: 0.9,
+  "1password": {
+    category: "Apps",
+    dark: new URL("./1password-dark.svg", import.meta.url).href,
+    light: new URL("./1password.svg", import.meta.url).href,
+    name: "1Password",
+    proportion: 1,
+    scale: 0.64,
   },
-  'mastercard': {
-    name: "Mastercard", category: 'Payments',
-    light: new URL('./mastercard.svg', import.meta.url).href,
-    dark: new URL('./mastercard.svg', import.meta.url).href,
-    proportion: 1.56, scale: 0.9,
+  amex: {
+    category: "Payments",
+    dark: new URL("./amex.svg", import.meta.url).href,
+    light: new URL("./amex.svg", import.meta.url).href,
+    name: "American Express",
+    proportion: 1.56,
+    scale: 0.84,
+    tileArtwork: new URL("./amex-tile.svg", import.meta.url).href,
+    tileBackground: "#006fcf",
   },
-  'amex': {
-    name: "American Express", category: 'Payments',
-    light: new URL('./amex.svg', import.meta.url).href,
-    dark: new URL('./amex.svg', import.meta.url).href,
-    tileArtwork: new URL('./amex-tile.svg', import.meta.url).href, tileBackground: '#006fcf',
-    proportion: 1.56, scale: 0.84,
+  bankofamerica: {
+    category: "Banks",
+    dark: new URL("./bankofamerica-dark.svg", import.meta.url).href,
+    light: new URL("./bankofamerica.svg", import.meta.url).href,
+    name: "Bank of America",
+    proportion: 1,
+    scale: 0.8,
   },
-  'discover': {
-    name: "Discover", category: 'Payments',
-    light: new URL('./discover.svg', import.meta.url).href,
-    dark: new URL('./discover.svg', import.meta.url).href,
-    proportion: 1.56, scale: 0.9,
+  barclays: {
+    category: "Banks",
+    dark: new URL("./barclays.svg", import.meta.url).href,
+    light: new URL("./barclays.svg", import.meta.url).href,
+    name: "Barclays",
+    proportion: 1,
+    scale: 0.8,
   },
-  'paypal': {
-    name: "PayPal", category: 'Payments',
-    light: new URL('./paypal.svg', import.meta.url).href,
-    dark: new URL('./paypal.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
+  bitcoin: {
+    category: "Crypto",
+    dark: new URL("./bitcoin.svg", import.meta.url).href,
+    light: new URL("./bitcoin.svg", import.meta.url).href,
+    name: "Bitcoin",
+    proportion: 1,
+    scale: 0.68,
   },
-  'stripe': {
-    name: "Stripe", category: 'Payments',
-    light: new URL('./stripe.svg', import.meta.url).href,
-    dark: new URL('./stripe.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
+  chase: {
+    category: "Banks",
+    dark: new URL("./chase.svg", import.meta.url).href,
+    light: new URL("./chase.svg", import.meta.url).href,
+    name: "Chase",
+    proportion: 1,
+    scale: 0.8,
   },
-  'notion': {
-    name: "Notion", category: 'Apps',
-    light: new URL('./notion.svg', import.meta.url).href,
-    dark: new URL('./notion.svg', import.meta.url).href,
-    proportion: 1, scale: 0.68,
+  discover: {
+    category: "Payments",
+    dark: new URL("./discover.svg", import.meta.url).href,
+    light: new URL("./discover.svg", import.meta.url).href,
+    name: "Discover",
+    proportion: 1.56,
+    scale: 0.9,
   },
-  'gmail': {
-    name: "Gmail", category: 'Apps',
-    light: new URL('./gmail.svg', import.meta.url).href,
-    dark: new URL('./gmail.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
-  },
-  'google-calendar': {
-    name: "Google Calendar", category: 'Apps',
-    light: new URL('./google-calendar.svg', import.meta.url).href,
-    dark: new URL('./google-calendar.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
-  },
-  'google-docs': {
-    name: "Google Docs", category: 'Apps',
-    light: new URL('./google-docs.svg', import.meta.url).href,
-    dark: new URL('./google-docs.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
-  },
-  '1password': {
-    name: "1Password", category: 'Apps',
-    light: new URL('./1password.svg', import.meta.url).href,
-    dark: new URL('./1password-dark.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
-  },
-  'figma': {
-    name: "Figma", category: 'Apps',
-    light: new URL('./figma.svg', import.meta.url).href,
-    dark: new URL('./figma.svg', import.meta.url).href,
-    proportion: 1, scale: 0.68,
-  },
-  'slack': {
-    name: "Slack", category: 'Apps',
-    light: new URL('./slack.svg', import.meta.url).href,
-    dark: new URL('./slack.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
-  },
-  'github': {
-    name: "GitHub", category: 'Apps',
-    light: new URL('./github.svg', import.meta.url).href,
-    dark: new URL('./github-dark.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
-  },
-  'linear': {
-    name: "Linear", category: 'Apps',
-    light: new URL('./linear.svg', import.meta.url).href,
-    dark: new URL('./linear-dark.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
-  },
-  'dropbox': {
-    name: "Dropbox", category: 'Apps',
+  dropbox: {
+    name: "Dropbox",
+    category: "Apps",
     // The source artwork is the glyph on a square blue field; shown as the
     // blue glyph alone, so it sits on a tile like the other app marks
-    light: new URL('./dropbox-glyph.svg', import.meta.url).href,
-    dark: new URL('./dropbox-glyph.svg', import.meta.url).href,
-    proportion: 1, scale: 0.72,
+    light: new URL("./dropbox-glyph.svg", import.meta.url).href,
+    dark: new URL("./dropbox-glyph.svg", import.meta.url).href,
+    proportion: 1,
+    scale: 0.72,
   },
-  'google-drive': {
-    name: "Google Drive", category: 'Apps',
-    light: new URL('./google-drive.svg', import.meta.url).href,
-    dark: new URL('./google-drive.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
+  ethereum: {
+    category: "Crypto",
+    dark: new URL("./ethereum.svg", import.meta.url).href,
+    light: new URL("./ethereum.svg", import.meta.url).href,
+    name: "Ethereum",
+    proportion: 1,
+    scale: 0.68,
   },
-  'google-sheets': {
-    name: "Google Sheets", category: 'Apps',
-    light: new URL('./google-sheets.svg', import.meta.url).href,
-    dark: new URL('./google-sheets.svg', import.meta.url).href,
-    proportion: 1, scale: 0.74,
+  figma: {
+    category: "Apps",
+    dark: new URL("./figma.svg", import.meta.url).href,
+    light: new URL("./figma.svg", import.meta.url).href,
+    name: "Figma",
+    proportion: 1,
+    scale: 0.68,
   },
-  'google-slides': {
-    name: "Google Slides", category: 'Apps',
-    light: new URL('./google-slides.svg', import.meta.url).href,
-    dark: new URL('./google-slides.svg', import.meta.url).href,
-    proportion: 1, scale: 0.74,
+  github: {
+    category: "Apps",
+    dark: new URL("./github-dark.svg", import.meta.url).href,
+    light: new URL("./github.svg", import.meta.url).href,
+    name: "GitHub",
+    proportion: 1,
+    scale: 0.64,
   },
-  'google-meet': {
-    name: "Google Meet", category: 'Apps',
-    light: new URL('./google-meet.svg', import.meta.url).href,
-    dark: new URL('./google-meet.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
+  gmail: {
+    category: "Apps",
+    dark: new URL("./gmail.svg", import.meta.url).href,
+    light: new URL("./gmail.svg", import.meta.url).href,
+    name: "Gmail",
+    proportion: 1,
+    scale: 0.64,
   },
-  'zoom': {
-    name: "Zoom", category: 'Apps',
-    light: new URL('./zoom.svg', import.meta.url).href,
-    dark: new URL('./zoom.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
+  "google-calendar": {
+    category: "Apps",
+    dark: new URL("./google-calendar.svg", import.meta.url).href,
+    light: new URL("./google-calendar.svg", import.meta.url).href,
+    name: "Google Calendar",
+    proportion: 1,
+    scale: 0.64,
   },
-  'vercel': {
-    name: "Vercel", category: 'Apps',
-    light: new URL('./vercel.svg', import.meta.url).href,
-    dark: new URL('./vercel-dark.svg', import.meta.url).href,
-    proportion: 1, scale: 0.64,
+  "google-docs": {
+    category: "Apps",
+    dark: new URL("./google-docs.svg", import.meta.url).href,
+    light: new URL("./google-docs.svg", import.meta.url).href,
+    name: "Google Docs",
+    proportion: 1,
+    scale: 0.64,
   },
-  'shopify': {
-    name: "Shopify", category: 'Apps',
-    light: new URL('./shopify.svg', import.meta.url).href,
-    dark: new URL('./shopify.svg', import.meta.url).href,
-    proportion: 1, scale: 0.68,
+  "google-drive": {
+    category: "Apps",
+    dark: new URL("./google-drive.svg", import.meta.url).href,
+    light: new URL("./google-drive.svg", import.meta.url).href,
+    name: "Google Drive",
+    proportion: 1,
+    scale: 0.64,
   },
-  'bitcoin': {
-    name: 'Bitcoin', category: 'Crypto',
-    light: new URL('./bitcoin.svg', import.meta.url).href,
-    dark: new URL('./bitcoin.svg', import.meta.url).href,
-    proportion: 1, scale: 0.68,
+  "google-meet": {
+    category: "Apps",
+    dark: new URL("./google-meet.svg", import.meta.url).href,
+    light: new URL("./google-meet.svg", import.meta.url).href,
+    name: "Google Meet",
+    proportion: 1,
+    scale: 0.64,
   },
-  'ethereum': {
-    name: 'Ethereum', category: 'Crypto',
-    light: new URL('./ethereum.svg', import.meta.url).href,
-    dark: new URL('./ethereum.svg', import.meta.url).href,
-    proportion: 1, scale: 0.68,
+  "google-sheets": {
+    category: "Apps",
+    dark: new URL("./google-sheets.svg", import.meta.url).href,
+    light: new URL("./google-sheets.svg", import.meta.url).href,
+    name: "Google Sheets",
+    proportion: 1,
+    scale: 0.74,
   },
-  'solana': {
-    name: 'Solana', category: 'Crypto',
-    light: new URL('./solana.svg', import.meta.url).href,
-    dark: new URL('./solana.svg', import.meta.url).href,
-    proportion: 1, scale: 0.68,
+  "google-slides": {
+    category: "Apps",
+    dark: new URL("./google-slides.svg", import.meta.url).href,
+    light: new URL("./google-slides.svg", import.meta.url).href,
+    name: "Google Slides",
+    proportion: 1,
+    scale: 0.74,
   },
-  'usdc': {
-    name: 'USDC', category: 'Crypto',
-    light: new URL('./usdc.svg', import.meta.url).href,
-    dark: new URL('./usdc.svg', import.meta.url).href,
-    proportion: 1, scale: 0.8,
+  hsbc: {
+    category: "Banks",
+    dark: new URL("./hsbc.svg", import.meta.url).href,
+    light: new URL("./hsbc.svg", import.meta.url).href,
+    name: "HSBC",
+    proportion: 1,
+    scale: 0.8,
   },
-  'tether': {
-    name: 'Tether', category: 'Crypto',
-    light: new URL('./tether.svg', import.meta.url).href,
-    dark: new URL('./tether.svg', import.meta.url).href,
-    proportion: 1, scale: 0.68,
+  linear: {
+    category: "Apps",
+    dark: new URL("./linear-dark.svg", import.meta.url).href,
+    light: new URL("./linear.svg", import.meta.url).href,
+    name: "Linear",
+    proportion: 1,
+    scale: 0.64,
   },
-  'chase': {
-    name: "Chase", category: 'Banks',
-    light: new URL('./chase.svg', import.meta.url).href,
-    dark: new URL('./chase.svg', import.meta.url).href,
-    proportion: 1, scale: 0.8,
+  mastercard: {
+    category: "Payments",
+    dark: new URL("./mastercard.svg", import.meta.url).href,
+    light: new URL("./mastercard.svg", import.meta.url).href,
+    name: "Mastercard",
+    proportion: 1.56,
+    scale: 0.9,
   },
-  'wellsfargo': {
-    name: "Wells Fargo", category: 'Banks',
-    light: new URL('./wellsfargo.svg', import.meta.url).href,
-    dark: new URL('./wellsfargo.svg', import.meta.url).href,
-    proportion: 1, scale: 0.8,
+  monzo: {
+    category: "Banks",
+    dark: new URL("./monzo-dark.svg", import.meta.url).href,
+    light: new URL("./monzo.svg", import.meta.url).href,
+    name: "Monzo",
+    proportion: 1,
+    scale: 0.8,
   },
-  'bankofamerica': {
-    name: "Bank of America", category: 'Banks',
-    light: new URL('./bankofamerica.svg', import.meta.url).href,
-    dark: new URL('./bankofamerica-dark.svg', import.meta.url).href,
-    proportion: 1, scale: 0.8,
+  notion: {
+    category: "Apps",
+    dark: new URL("./notion.svg", import.meta.url).href,
+    light: new URL("./notion.svg", import.meta.url).href,
+    name: "Notion",
+    proportion: 1,
+    scale: 0.68,
   },
-  'barclays': {
-    name: "Barclays", category: 'Banks',
-    light: new URL('./barclays.svg', import.meta.url).href,
-    dark: new URL('./barclays.svg', import.meta.url).href,
-    proportion: 1, scale: 0.8,
+  paypal: {
+    category: "Payments",
+    dark: new URL("./paypal.svg", import.meta.url).href,
+    light: new URL("./paypal.svg", import.meta.url).href,
+    name: "PayPal",
+    proportion: 1,
+    scale: 0.64,
   },
-  'hsbc': {
-    name: "HSBC", category: 'Banks',
-    light: new URL('./hsbc.svg', import.meta.url).href,
-    dark: new URL('./hsbc.svg', import.meta.url).href,
-    proportion: 1, scale: 0.8,
+  revolut: {
+    category: "Banks",
+    dark: new URL("./revolut-dark.svg", import.meta.url).href,
+    light: new URL("./revolut.svg", import.meta.url).href,
+    name: "Revolut",
+    proportion: 1,
+    scale: 0.8,
   },
-  'monzo': {
-    name: "Monzo", category: 'Banks',
-    light: new URL('./monzo.svg', import.meta.url).href,
-    dark: new URL('./monzo-dark.svg', import.meta.url).href,
-    proportion: 1, scale: 0.8,
+  shopify: {
+    category: "Apps",
+    dark: new URL("./shopify.svg", import.meta.url).href,
+    light: new URL("./shopify.svg", import.meta.url).href,
+    name: "Shopify",
+    proportion: 1,
+    scale: 0.68,
   },
-  'revolut': {
-    name: "Revolut", category: 'Banks',
-    light: new URL('./revolut.svg', import.meta.url).href,
-    dark: new URL('./revolut-dark.svg', import.meta.url).href,
-    proportion: 1, scale: 0.8,
+  slack: {
+    category: "Apps",
+    dark: new URL("./slack.svg", import.meta.url).href,
+    light: new URL("./slack.svg", import.meta.url).href,
+    name: "Slack",
+    proportion: 1,
+    scale: 0.64,
   },
-} as const satisfies Record<string, BrandAsset>
+  solana: {
+    category: "Crypto",
+    dark: new URL("./solana.svg", import.meta.url).href,
+    light: new URL("./solana.svg", import.meta.url).href,
+    name: "Solana",
+    proportion: 1,
+    scale: 0.68,
+  },
+  stripe: {
+    category: "Payments",
+    dark: new URL("./stripe.svg", import.meta.url).href,
+    light: new URL("./stripe.svg", import.meta.url).href,
+    name: "Stripe",
+    proportion: 1,
+    scale: 0.64,
+  },
+  tether: {
+    category: "Crypto",
+    dark: new URL("./tether.svg", import.meta.url).href,
+    light: new URL("./tether.svg", import.meta.url).href,
+    name: "Tether",
+    proportion: 1,
+    scale: 0.68,
+  },
+  usdc: {
+    category: "Crypto",
+    dark: new URL("./usdc.svg", import.meta.url).href,
+    light: new URL("./usdc.svg", import.meta.url).href,
+    name: "USDC",
+    proportion: 1,
+    scale: 0.8,
+  },
+  vercel: {
+    category: "Apps",
+    dark: new URL("./vercel-dark.svg", import.meta.url).href,
+    light: new URL("./vercel.svg", import.meta.url).href,
+    name: "Vercel",
+    proportion: 1,
+    scale: 0.64,
+  },
+  visa: {
+    category: "Payments",
+    dark: new URL("./visa.svg", import.meta.url).href,
+    light: new URL("./visa.svg", import.meta.url).href,
+    name: "Visa",
+    proportion: 1.56,
+    scale: 0.9,
+  },
+  wellsfargo: {
+    category: "Banks",
+    dark: new URL("./wellsfargo.svg", import.meta.url).href,
+    light: new URL("./wellsfargo.svg", import.meta.url).href,
+    name: "Wells Fargo",
+    proportion: 1,
+    scale: 0.8,
+  },
+  zoom: {
+    category: "Apps",
+    dark: new URL("./zoom.svg", import.meta.url).href,
+    light: new URL("./zoom.svg", import.meta.url).href,
+    name: "Zoom",
+    proportion: 1,
+    scale: 0.64,
+  },
+} as const satisfies Record<string, BrandAsset>;
 
-export type BrandName = keyof typeof brandMarks
+export type BrandName = keyof typeof brandMarks;

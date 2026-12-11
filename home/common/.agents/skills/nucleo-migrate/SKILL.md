@@ -28,24 +28,24 @@ If `nucleo_list_families` is unavailable, the skills packages are not installed.
 
 Any import from a package named `nucleo-…`, including the public `*-essential` previews. Strip `-essential` before reading family, fill, and size. These are not the AI integration.
 
-| Package | Family | Fill | Size |
-|---------|--------|------|------|
-| `nucleo-core-fill-24` / `outline-24` | `core` | glyph / outline | 24px |
-| `nucleo-core-fill-32` / `outline-32` | `core` | glyph / outline | 32px |
-| `nucleo-core-fill-48` / `outline-48` | `core` | glyph / outline | 48px |
-| `nucleo-ui-fill-12` / `outline-12` | `ui` | glyph / outline | 12px |
-| `nucleo-ui-fill-18` / `outline-18` | `ui` | glyph / outline | 18px |
-| `nucleo-ui-fill-duo-18` | `ui` | glyph-duo | 18px |
-| `nucleo-ui-outline-duo-18` | `ui` | outline-duo | 18px |
-| `nucleo-sharp` | `sharp` | outline | 24px |
-| `nucleo-pixel` | `pixel` | outline | 24px |
-| `nucleo-micro-bold` | `micro` | glyph | 20px |
-| `nucleo-glass` | `glass` | (the glass icon) | 24px |
-| `nucleo-arcade` | `arcade` | (the arcade icon) | 30px |
-| `nucleo-isometric` | `isometric` | (the isometric icon) | 24px |
-| `nucleo-flags` | `flags` | (the flag) | 32px |
-| `nucleo-social-media` | `social-media` | glyph | 32px |
-| `nucleo-credit-cards` | `credit-cards` | (the card mark) | 32px |
+| Package                              | Family         | Fill                 | Size |
+| ------------------------------------ | -------------- | -------------------- | ---- |
+| `nucleo-core-fill-24` / `outline-24` | `core`         | glyph / outline      | 24px |
+| `nucleo-core-fill-32` / `outline-32` | `core`         | glyph / outline      | 32px |
+| `nucleo-core-fill-48` / `outline-48` | `core`         | glyph / outline      | 48px |
+| `nucleo-ui-fill-12` / `outline-12`   | `ui`           | glyph / outline      | 12px |
+| `nucleo-ui-fill-18` / `outline-18`   | `ui`           | glyph / outline      | 18px |
+| `nucleo-ui-fill-duo-18`              | `ui`           | glyph-duo            | 18px |
+| `nucleo-ui-outline-duo-18`           | `ui`           | outline-duo          | 18px |
+| `nucleo-sharp`                       | `sharp`        | outline              | 24px |
+| `nucleo-pixel`                       | `pixel`        | outline              | 24px |
+| `nucleo-micro-bold`                  | `micro`        | glyph                | 20px |
+| `nucleo-glass`                       | `glass`        | (the glass icon)     | 24px |
+| `nucleo-arcade`                      | `arcade`       | (the arcade icon)    | 30px |
+| `nucleo-isometric`                   | `isometric`    | (the isometric icon) | 24px |
+| `nucleo-flags`                       | `flags`        | (the flag)           | 32px |
+| `nucleo-social-media`                | `social-media` | glyph                | 32px |
+| `nucleo-credit-cards`                | `credit-cards` | (the card mark)      | 32px |
 
 On the old packages, “fill” means glyph. `micro-bold` is the `micro` family.
 
@@ -53,21 +53,21 @@ On the old packages, “fill” means glyph. `micro-bold` is the `micro` family.
 
 Old components are named `Icon` + PascalCase label, plus a style suffix when the package name includes fill and size.
 
-| Old import | Look up |
-|------------|---------|
-| `IconAccessibilityFill48` from `nucleo-core-fill-48` | `core`, label `accessibility`, fill `glyph`, size `48px` |
-| `IconAccessibilityOutline18` from `nucleo-ui-outline-18` | `ui`, `accessibility`, `outline`, `18px` |
-| `IconAccessibilityFillDuo18` from `nucleo-ui-fill-duo-18` | `ui`, `accessibility`, `glyph-duo`, `18px` |
-| `IconAccessibilityOutlineDuo18` from `nucleo-ui-outline-duo-18` | `ui`, `accessibility`, `outline-duo`, `18px` |
-| `IconKey` from `nucleo-sharp` | `sharp`, `key`, `outline`, `24px` |
-| `IconKey` from `nucleo-pixel` | `pixel`, `key`, `outline`, `24px` |
-| `IconAccessibility` from `nucleo-micro-bold` | `micro`, `accessibility`, `glyph`, `20px` |
-| `IconAppStack` from `nucleo-glass` | `glass`, label `app-stack` |
-| `IconFloppyDisk` from `nucleo-arcade` | `arcade`, `floppy-disk` |
-| `IconLaptop` from `nucleo-isometric` | `isometric`, `laptop` |
-| `IconItaly` from `nucleo-flags` | `flags`, `italy` |
-| `IconPatreon` from `nucleo-social-media` | `social-media`, `patreon` |
-| `IconAlipay` from `nucleo-credit-cards` | `credit-cards`, `alipay` |
+| Old import                                                      | Look up                                                  |
+| --------------------------------------------------------------- | -------------------------------------------------------- |
+| `IconAccessibilityFill48` from `nucleo-core-fill-48`            | `core`, label `accessibility`, fill `glyph`, size `48px` |
+| `IconAccessibilityOutline18` from `nucleo-ui-outline-18`        | `ui`, `accessibility`, `outline`, `18px`                 |
+| `IconAccessibilityFillDuo18` from `nucleo-ui-fill-duo-18`       | `ui`, `accessibility`, `glyph-duo`, `18px`               |
+| `IconAccessibilityOutlineDuo18` from `nucleo-ui-outline-duo-18` | `ui`, `accessibility`, `outline-duo`, `18px`             |
+| `IconKey` from `nucleo-sharp`                                   | `sharp`, `key`, `outline`, `24px`                        |
+| `IconKey` from `nucleo-pixel`                                   | `pixel`, `key`, `outline`, `24px`                        |
+| `IconAccessibility` from `nucleo-micro-bold`                    | `micro`, `accessibility`, `glyph`, `20px`                |
+| `IconAppStack` from `nucleo-glass`                              | `glass`, label `app-stack`                               |
+| `IconFloppyDisk` from `nucleo-arcade`                           | `arcade`, `floppy-disk`                                  |
+| `IconLaptop` from `nucleo-isometric`                            | `isometric`, `laptop`                                    |
+| `IconItaly` from `nucleo-flags`                                 | `flags`, `italy`                                         |
+| `IconPatreon` from `nucleo-social-media`                        | `social-media`, `patreon`                                |
+| `IconAlipay` from `nucleo-credit-cards`                         | `credit-cards`, `alipay`                                 |
 
 Turn the PascalCase label into a kebab-case Nucleo label (`AppStack` → `app-stack`). Drop a trailing `FillDuo`, `OutlineDuo`, `Fill`, or `Outline` plus the pixel size when the package already encodes them.
 
@@ -81,14 +81,14 @@ The new component name looks like `AccessibilityGlyph48`, `AccessibilityOutline1
 
 Copy the JSX props onto the new component, with these changes:
 
-| Old | New |
-|-----|-----|
-| `size={32}` | `width={32} height={32}` — the AI components have no `size` prop |
-| `className` (including `size-8`, `text-[blue]`, and `**:data-[color="color-2"]:…`) | same `className` |
-| `strokeWidth`, `corners` | same props. Outline core, outline / outline-duo ui, and arcade only |
-| `style` CSS variables on glass (`--nc-gradient-*`, `--nc-light`) and arcade (`--nc-arcade-color-1`, `--nc-arcade-color-2`, `--nc-arcade-color-3`) | same `style` |
-| `uniqueId` on glass | same prop |
-| `title`, `aria-label`, `aria-hidden` | same props |
+| Old                                                                                                                                               | New                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `size={32}`                                                                                                                                       | `width={32} height={32}` — the AI components have no `size` prop    |
+| `className` (including `size-8`, `text-[blue]`, and `**:data-[color="color-2"]:…`)                                                                | same `className`                                                    |
+| `strokeWidth`, `corners`                                                                                                                          | same props. Outline core, outline / outline-duo ui, and arcade only |
+| `style` CSS variables on glass (`--nc-gradient-*`, `--nc-light`) and arcade (`--nc-arcade-color-1`, `--nc-arcade-color-2`, `--nc-arcade-color-3`) | same `style`                                                        |
+| `uniqueId` on glass                                                                                                                               | same prop                                                           |
+| `title`, `aria-label`, `aria-hidden`                                                                                                              | same props                                                          |
 
 Isometric is the exception. The old package recolored with `className` text color and `data-color="color-2"`. The AI isometric icons use `--nc-isometric-color-1` and `--nc-isometric-color-2` (**nucleo-customize**). Map a primary text color to color 1 and a `color-2` color to color 2. Leave size and other `className` utilities in place.
 

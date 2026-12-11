@@ -1,14 +1,6 @@
-import {
-  Bar,
-  Collapse,
-  Field,
-  Stage,
-  States,
-  Stream,
-  Text,
-  Window,
-  type Act,
-} from "../../kit";
+import { Bar, Collapse, Field, Stage, States, Stream, Text, Window } from '../../kit';
+import type { Act } from '../../kit';
+
 import "./chat.css";
 
 // An assistant answering in a desktop window. Beats: a question is typed into
@@ -32,27 +24,27 @@ const A =
   "Conversion fell from 3.4% to 2.7% after the new address step went live on Tuesday. Mobile Safari accounts for most of the drop: the postcode field rejects spaces, so UK customers see an error and leave. Allowing spaces should recover most of it.";
 const WORDS = A.split(" ").length;
 
-type S = {
+interface S {
   draft: string;
   sent: boolean;
   phase: "idle" | "thinking" | "answer";
   words: number;
   sources: boolean;
-};
+}
 
 const initial: S = {
   draft: "",
-  sent: false,
   phase: "idle",
-  words: 0,
+  sent: false,
   sources: false,
+  words: 0,
 };
 const poster: S = {
   draft: "",
-  sent: true,
   phase: "answer",
-  words: WORDS,
+  sent: true,
   sources: true,
+  words: WORDS,
 };
 
 async function script(a: Act<S>) {
@@ -61,7 +53,7 @@ async function script(a: Act<S>) {
   await a.type("draft", Q, { interval: 38 });
   await a.wait(400);
   a.mark("send");
-  a.put({ sent: true, draft: "" });
+  a.put({ draft: "", sent: true });
   await a.wait(450);
   a.put({ phase: "thinking" });
   await a.wait(1100);
@@ -82,7 +74,7 @@ export default function AiChat() {
     <Stage
       width={640}
       height={420}
-      compact={{ below: 600, width: 358, height: 520 }}
+      compact={{ below: 600, height: 520, width: 358 }}
       initial={initial}
       poster={poster}
       script={script}
@@ -107,14 +99,16 @@ export default function AiChat() {
                   Thinking closes, so the thread grows once, smoothly, and the
                   earlier turns move up with it. Before the send neither takes
                   any room */}
-              <Collapse open={s.phase === 'thinking'}>
+              <Collapse open={s.phase === "thinking"}>
                 <Text className="ac-thinking">Thinking</Text>
               </Collapse>
-              <Collapse open={s.phase === 'answer'}>
+              <Collapse open={s.phase === "answer"}>
                 <div className="ac-a" data-on>
                   <Stream className="ac-stream" text={A} count={s.words} />
                   <div className="ac-sources" data-on={s.sources || undefined}>
-                    <span className="ac-source">Checkout funnel, last 14 days</span>
+                    <span className="ac-source">
+                      Checkout funnel, last 14 days
+                    </span>
                     <span className="ac-source">Errors by field</span>
                   </div>
                 </div>

@@ -19,16 +19,10 @@ import {
   Type,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import {
-  Bar,
-  Menu,
-  Popover,
-  Stage,
-  Text,
-  Window,
-  type Act,
-  type Layout,
-} from "../../kit";
+
+import { Bar, Menu, Popover, Stage, Text, Window } from '../../kit';
+import type { Act, Layout } from '../../kit';
+
 import "./notion.css";
 
 // Notion's slash command. Beats: click into an empty line, press "/", the
@@ -36,7 +30,7 @@ import "./notion.css";
 // task stays checked until the host's Replay starts on the empty line.
 // Real words: the page title, the placeholder, the menu, the task.
 
-type S = {
+interface S {
   focus: boolean;
   slash: boolean;
   menu: boolean;
@@ -45,31 +39,31 @@ type S = {
   task: string;
   typing: boolean;
   done: boolean;
-};
+}
 
 const initial: S = {
-  focus: false,
-  slash: false,
-  menu: false,
   active: 0,
-  todo: false,
-  task: "",
-  typing: false,
   done: false,
+  focus: false,
+  menu: false,
+  slash: false,
+  task: "",
+  todo: false,
+  typing: false,
 };
 
 const TITLE = "Launch plan";
 const TASK = "Send launch email";
 
-type Item = { label: string; hint: string; icon: LucideIcon };
+interface Item { label: string; hint: string; icon: LucideIcon }
 const ITEMS: Item[] = [
-  { label: "Text", hint: "", icon: Type },
-  { label: "Heading 1", hint: "#", icon: Heading1 },
-  { label: "Heading 2", hint: "##", icon: Heading2 },
-  { label: "Heading 3", hint: "###", icon: Heading3 },
-  { label: "Bulleted list", hint: "-", icon: List },
-  { label: "Numbered list", hint: "1.", icon: ListOrdered },
-  { label: "To-do list", hint: "[]", icon: SquareCheck },
+  { hint: "", icon: Type, label: "Text" },
+  { hint: "#", icon: Heading1, label: "Heading 1" },
+  { hint: "##", icon: Heading2, label: "Heading 2" },
+  { hint: "###", icon: Heading3, label: "Heading 3" },
+  { hint: "-", icon: List, label: "Bulleted list" },
+  { hint: "1.", icon: ListOrdered, label: "Numbered list" },
+  { hint: "[]", icon: SquareCheck, label: "To-do list" },
 ];
 const TODO = ITEMS.findIndex((i) => i.label === "To-do list");
 
@@ -306,12 +300,12 @@ export default function NotionSlash() {
       play="once"
       width={720}
       height={538}
-      compact={{ below: 600, width: 400, height: 494 }}
+      compact={{ below: 600, height: 494, width: 400 }}
       initial={initial}
-      poster={{ ...initial, todo: true, task: TASK, done: true }}
+      poster={{ ...initial, done: true, task: TASK, todo: true }}
       script={script}
       cursor={{ at: { at: "rest", x: 0.5, y: 0.5 } }}
-      keys={{ wide: "bottom-left", compact: "bottom-right" }}
+      keys={{ compact: "bottom-right", wide: "bottom-left" }}
       accent="#2383e2"
       className="nt"
     >

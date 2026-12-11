@@ -1,6 +1,28 @@
-import { ChevronLeft, ChevronRight, CirclePlus, Clock3, House, Library, ListMusic, MicVocal, MonitorSpeaker, Pause, Play, Plus, Repeat, Search, Shuffle, SkipBack, SkipForward, Volume2 } from 'lucide-react'
-import { Bar, Stage, Swap, Text, Window, type Act } from '../../kit'
-import './spotify.css'
+import {
+  ChevronLeft,
+  ChevronRight,
+  CirclePlus,
+  Clock3,
+  House,
+  Library,
+  ListMusic,
+  MicVocal,
+  MonitorSpeaker,
+  Pause,
+  Play,
+  Plus,
+  Repeat,
+  Search,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Volume2,
+} from "lucide-react";
+
+import { Bar, Stage, Swap, Text, Window } from '../../kit';
+import type { Act } from '../../kit';
+
+import "./spotify.css";
 
 // Spotify desktop, dark, about 860 wide. A hero loop.
 //
@@ -17,69 +39,73 @@ import './spotify.css'
 // Icons: Spotify's own set isn't available, so lucide, chosen for its plain
 // geometric strokes, which are close to Spotify's; play and pause are filled.
 
-type Id = 'a' | 'b'
-type S = { playing: Id; sel: Id; elapsed: number }
+type Id = "a" | "b";
+interface S { playing: Id; sel: Id; elapsed: number }
 
-const initial: S = { playing: 'a', sel: 'a', elapsed: 0 }
+const initial: S = { elapsed: 0, playing: "a", sel: "a" };
 
-const SONGS: Record<Id, { title: string; artist: string; art: number; dur: number }> = {
-  a: { title: 'Low Tide', artist: 'Marlo', art: 2, dur: 196 },
-  b: { title: 'Neon Harbor', artist: 'The Vales', art: 4, dur: 168 },
-}
+const SONGS: Record<
+  Id,
+  { title: string; artist: string; art: number; dur: number }
+> = {
+  a: { art: 2, artist: "Marlo", dur: 196, title: "Low Tide" },
+  b: { art: 4, artist: "The Vales", dur: 168, title: "Neon Harbor" },
+};
 
 // Rows of the playlist. Real text only on the two songs the story plays.
 const ROWS: { id?: Id; art: number; t: number; ar: number; al: number }[] = [
-  { id: 'a', art: 2, t: 0, ar: 0, al: 58 },
-  { art: 3, t: 52, ar: 46, al: 82 },
-  { id: 'b', art: 4, t: 0, ar: 0, al: 64 },
-  { art: 1, t: 64, ar: 40, al: 70 },
-  { art: 5, t: 70, ar: 34, al: 50 },
-  { art: 6, t: 58, ar: 44, al: 74 },
-]
+  { al: 58, ar: 0, art: 2, id: "a", t: 0 },
+  { al: 82, ar: 46, art: 3, t: 52 },
+  { al: 64, ar: 0, art: 4, id: "b", t: 0 },
+  { al: 70, ar: 40, art: 1, t: 64 },
+  { al: 50, ar: 34, art: 5, t: 70 },
+  { al: 74, ar: 44, art: 6, t: 58 },
+];
 
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const fmt = (s: number) =>
+  `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 async function script(a: Act<S>) {
   // The song keeps playing under everything the cursor does
-  let live = true
-  ;(async () => {
+  let live = true;
+  (async () => {
     try {
       while (live) {
-        await a.wait(1000)
-        if (live) a.put((s) => ({ elapsed: s.elapsed + 1 }))
+        await a.wait(1000);
+        if (live) {a.put((s) => ({ elapsed: s.elapsed + 1 }));}
       }
     } catch {
       /* stopped */
     }
-  })()
+  })();
 
-  await a.wait(1400)
+  await a.wait(1400);
 
   // Play Neon Harbor
-  a.mark('play')
-  await a.move({ at: 'row-b', x: 0.72, y: 0.5 })
-  await a.wait(350)
-  await a.click(undefined, { double: true })
-  await a.set({ playing: 'b', sel: 'b', elapsed: 0 })
-  await a.wait(1100)
+  a.mark("play");
+  await a.move({ at: "row-b", x: 0.72, y: 0.5 });
+  await a.wait(350);
+  await a.click(undefined, { double: true });
+  await a.set({ elapsed: 0, playing: "b", sel: "b" });
+  await a.wait(1100);
 
   // Down to the player, where the new song is running: hovering the
   // progress bar lights it green and shows its handle, as Spotify does
-  a.mark('progress')
-  await a.move({ at: 'progress', x: 0.62, y: 0.5 })
-  await a.wait(4400)
+  a.mark("progress");
+  await a.move({ at: "progress", x: 0.62, y: 0.5 });
+  await a.wait(4400);
 
   // Back to Low Tide, which starts again from the top: the opening frame
-  a.mark('back')
-  await a.move({ at: 'row-a', x: 0.72, y: 0.5 })
-  await a.wait(350)
-  await a.click(undefined, { double: true })
-  live = false
-  await a.set({ playing: 'a', sel: 'a', elapsed: 0 })
+  a.mark("back");
+  await a.move({ at: "row-a", x: 0.72, y: 0.5 });
+  await a.wait(350);
+  await a.click(undefined, { double: true });
+  live = false;
+  await a.set({ elapsed: 0, playing: "a", sel: "a" });
 }
 
-function Art({ n, className = '' }: { n: number; className?: string }) {
-  return <span className={`spt-art spt-art--${n} ${className}`} />
+function Art({ n, className = "" }: { n: number; className?: string }) {
+  return <span className={`spt-art spt-art--${n} ${className}`} />;
 }
 
 function Eq() {
@@ -90,7 +116,7 @@ function Eq() {
       <i />
       <i />
     </span>
-  )
+  );
 }
 
 export default function SpotifyDemo() {
@@ -98,17 +124,17 @@ export default function SpotifyDemo() {
     <Stage
       width={860}
       height={600}
-      compact={{ below: 600, width: 400, height: 520 }}
+      compact={{ below: 600, height: 520, width: 400 }}
       initial={initial}
       script={script}
       theme="dark"
       accent="#1ed760"
-      cursor={{ at: { at: 'row-a', x: 0.72, y: 0.5 } }}
+      cursor={{ at: { at: "row-a", x: 0.72, y: 0.5 } }}
       className="spt-stage"
     >
       {(s, _rect, layout) => {
-        const song = SONGS[s.playing]
-        const compact = layout === 'compact'
+        const song = SONGS[s.playing];
+        const compact = layout === "compact";
         return (
           <Window
             className="spt-window"
@@ -117,7 +143,11 @@ export default function SpotifyDemo() {
               <>
                 <span className="spt-nav">
                   <ChevronLeft size={18} strokeWidth={2} />
-                  <ChevronRight size={18} strokeWidth={2} className="spt-faint" />
+                  <ChevronRight
+                    size={18}
+                    strokeWidth={2}
+                    className="spt-faint"
+                  />
                 </span>
                 <span className="spt-center">
                   <span className="spt-home">
@@ -155,15 +185,19 @@ export default function SpotifyDemo() {
                 )}
                 <div className="spt-lib-list" data-crop>
                   {[
-                    { art: 7, t: 72, m: 50, on: true },
-                    { art: 3, t: 54, m: 62 },
-                    { art: 8, t: 66, m: 40 },
-                    { art: 5, t: 48, m: 56 },
-                    { art: 1, t: 60, m: 44 },
-                    { art: 6, t: 52, m: 58 },
-                    { art: 2, t: 68, m: 42 },
+                    { art: 7, m: 50, on: true, t: 72 },
+                    { art: 3, m: 62, t: 54 },
+                    { art: 8, m: 40, t: 66 },
+                    { art: 5, m: 56, t: 48 },
+                    { art: 1, m: 44, t: 60 },
+                    { art: 6, m: 58, t: 52 },
+                    { art: 2, m: 42, t: 68 },
                   ].map((p, i) => (
-                    <div key={i} className="spt-lib-row" data-on={p.on || undefined}>
+                    <div
+                      key={i}
+                      className="spt-lib-row"
+                      data-on={p.on || undefined}
+                    >
                       <Art n={p.art} className="spt-art--lib" />
                       {!compact && (
                         <span className="spt-lines">
@@ -194,8 +228,16 @@ export default function SpotifyDemo() {
                   <span className="spt-bigplay">
                     <Pause size={18} strokeWidth={0} fill="currentColor" />
                   </span>
-                  <Shuffle size={20} strokeWidth={2} className="spt-faint-icon" />
-                  <CirclePlus size={20} strokeWidth={2} className="spt-faint-icon" />
+                  <Shuffle
+                    size={20}
+                    strokeWidth={2}
+                    className="spt-faint-icon"
+                  />
+                  <CirclePlus
+                    size={20}
+                    strokeWidth={2}
+                    className="spt-faint-icon"
+                  />
                   <span className="spt-more">
                     <i />
                     <i />
@@ -208,11 +250,15 @@ export default function SpotifyDemo() {
                     <span className="spt-num">#</span>
                     <Bar w={30} h={4} tone={3} />
                     {!compact && <Bar w={34} h={4} tone={3} />}
-                    <Clock3 size={14} strokeWidth={2} className="spt-faint-icon spt-dur" />
+                    <Clock3
+                      size={14}
+                      strokeWidth={2}
+                      className="spt-faint-icon spt-dur"
+                    />
                   </div>
                   {ROWS.map((r, i) => {
-                    const real = r.id ? SONGS[r.id] : null
-                    const on = r.id === s.playing
+                    const real = r.id ? SONGS[r.id] : null;
+                    const on = r.id === s.playing;
                     return (
                       <div
                         key={i}
@@ -229,8 +275,12 @@ export default function SpotifyDemo() {
                           <Art n={r.art} className="spt-art--row" />
                           {real ? (
                             <span className="spt-song-text">
-                              <span className="spt-song-title">{real.title}</span>
-                              <span className="spt-song-artist">{real.artist}</span>
+                              <span className="spt-song-title">
+                                {real.title}
+                              </span>
+                              <span className="spt-song-artist">
+                                {real.artist}
+                              </span>
                             </span>
                           ) : (
                             <span className="spt-lines">
@@ -244,7 +294,7 @@ export default function SpotifyDemo() {
                           <Bar w={24} h={4} tone={2} />
                         </span>
                       </div>
-                    )
+                    );
                   })}
                 </div>
               </main>
@@ -257,30 +307,63 @@ export default function SpotifyDemo() {
                     edges, and the column is as wide as the longer title, so the
                     + after it stays put */}
                 <span className="spt-now-art">
-                  {(['a', 'b'] as Id[]).map((id) => (
-                    <Art key={id} n={SONGS[id].art} className={`spt-art--now${s.playing === id ? ' is-on' : ''}`} />
+                  {(["a", "b"] as Id[]).map((id) => (
+                    <Art
+                      key={id}
+                      n={SONGS[id].art}
+                      className={`spt-art--now${s.playing === id ? " is-on" : ""}`}
+                    />
                   ))}
                 </span>
                 <span className="spt-now-text">
-                  {(['a', 'b'] as Id[]).map((id) => (
-                    <span key={id} className="spt-now-song" data-on={s.playing === id || undefined} aria-hidden={s.playing !== id || undefined}>
+                  {(["a", "b"] as Id[]).map((id) => (
+                    <span
+                      key={id}
+                      className="spt-now-song"
+                      data-on={s.playing === id || undefined}
+                      aria-hidden={s.playing !== id || undefined}
+                    >
                       <span className="spt-now-title">{SONGS[id].title}</span>
                       <span className="spt-now-artist">{SONGS[id].artist}</span>
                     </span>
                   ))}
                 </span>
-                {!compact && <CirclePlus size={16} strokeWidth={2} className="spt-faint-icon" />}
+                {!compact && (
+                  <CirclePlus
+                    size={16}
+                    strokeWidth={2}
+                    className="spt-faint-icon"
+                  />
+                )}
               </div>
 
               <div className="spt-transport">
                 <div className="spt-controls">
-                  <Shuffle size={16} strokeWidth={2} className="spt-faint-icon" />
-                  <SkipBack size={16} strokeWidth={0} fill="currentColor" className="spt-ctl" />
+                  <Shuffle
+                    size={16}
+                    strokeWidth={2}
+                    className="spt-faint-icon"
+                  />
+                  <SkipBack
+                    size={16}
+                    strokeWidth={0}
+                    fill="currentColor"
+                    className="spt-ctl"
+                  />
                   <span className="spt-playbtn">
                     <Pause size={14} strokeWidth={0} fill="currentColor" />
                   </span>
-                  <SkipForward size={16} strokeWidth={0} fill="currentColor" className="spt-ctl" />
-                  <Repeat size={16} strokeWidth={2} className="spt-faint-icon" />
+                  <SkipForward
+                    size={16}
+                    strokeWidth={0}
+                    fill="currentColor"
+                    className="spt-ctl"
+                  />
+                  <Repeat
+                    size={16}
+                    strokeWidth={2}
+                    className="spt-faint-icon"
+                  />
                 </div>
                 <div className="spt-progress">
                   <span className="spt-t spt-t--start">{fmt(s.elapsed)}</span>
@@ -288,9 +371,17 @@ export default function SpotifyDemo() {
                     <span
                       key={s.playing}
                       className="spt-fill"
-                      style={{ clipPath: `inset(0 ${(1 - s.elapsed / song.dur) * 100}% 0 0 round 2px)` }}
+                      style={{
+                        clipPath: `inset(0 ${(1 - s.elapsed / song.dur) * 100}% 0 0 round 2px)`,
+                      }}
                     />
-                    <span key={`k${s.playing}`} className="spt-knob" style={{ transform: `translateX(${(s.elapsed / song.dur) * 100}%)` }}>
+                    <span
+                      key={`k${s.playing}`}
+                      className="spt-knob"
+                      style={{
+                        transform: `translateX(${(s.elapsed / song.dur) * 100}%)`,
+                      }}
+                    >
                       <i />
                     </span>
                   </span>
@@ -303,9 +394,21 @@ export default function SpotifyDemo() {
               </div>
 
               <div className="spt-extras" hidden={compact}>
-                <MicVocal size={16} strokeWidth={2} className="spt-faint-icon" />
-                <ListMusic size={16} strokeWidth={2} className="spt-faint-icon" />
-                <MonitorSpeaker size={16} strokeWidth={2} className="spt-faint-icon" />
+                <MicVocal
+                  size={16}
+                  strokeWidth={2}
+                  className="spt-faint-icon"
+                />
+                <ListMusic
+                  size={16}
+                  strokeWidth={2}
+                  className="spt-faint-icon"
+                />
+                <MonitorSpeaker
+                  size={16}
+                  strokeWidth={2}
+                  className="spt-faint-icon"
+                />
                 <Volume2 size={16} strokeWidth={2} className="spt-faint-icon" />
                 <span className="spt-volume">
                   <span />
@@ -313,8 +416,8 @@ export default function SpotifyDemo() {
               </div>
             </footer>
           </Window>
-        )
+        );
       }}
     </Stage>
-  )
+  );
 }

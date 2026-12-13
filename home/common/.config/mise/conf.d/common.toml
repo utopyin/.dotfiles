@@ -19,3 +19,49 @@ node = "26.7.0"
 "npm:@withgraphite/graphite-cli" = "stable"
 "npm:open-computer-use" = "0.3.2"
 pi = "latest"
+
+# DBDelve ships a .dmg on macOS, which mise downloads but does not unpack:
+# postinstall mounts it, keeps the .app in the install dir, exposes its binary
+# as `dbdelve`, and links it into ~/Applications for Spotlight/Raycast. On
+# Linux it adds the tarball's desktop entry and icons, the part of the bundled
+# install.sh we want without its second copy of the binary in ~/.local/bin.
+[tools."github:ShayanAbbas1/dbdelve"]
+version = "latest"
+postinstall = '''
+set -eu
+cd "$MISE_TOOL_INSTALL_PATH"
+case "$(uname -s)" in
+Darwin)
+  dmg="$(find . -name '*.dmg' | head -1)"
+  mnt="$(mktemp -d)"
+  hdiutil attach -nobrowse -readonly -quiet -mountpoint "$mnt" "$dmg"
+  rm -rf DBDelve.app && ditto "$mnt/DBDelve.app" DBDelve.app
+  hdiutil detach -quiet "$mnt"
+  rm -f "$dmg"
+  mkdir -p bin && ln -sf ../DBDelve.app/Contents/MacOS/DBDelve bin/dbdelve
+  mkdir -p "$HOME/Applications"
+  ln -sfn "$MISE_TOOL_INSTALL_PATH/DBDelve.app" "$HOME/Applications/DBDelve.app"
+  ;;
+Linux)
+  data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  apps="$data/applications"
+  icons="$data/icons/hicolor"
+  mkdir -p "$apps"
+  # Absolute Exec: desktop launchers don't see mise's PATH.
+  sed "s|^Exec=dbdelve |Exec=$MISE_TOOL_INSTALL_PATH/dbdelve |" dbdelve.desktop > "$apps/dbdelve.desktop"
+  chmod 644 "$apps/dbdelve.desktop"
+  for size in 16 32 64 128 256 512; do
+    mkdir -p "$icons/${size}x${size}/apps"
+    install -m 644 "icons/dbdelve-$size.png" "$icons/${size}x${size}/apps/dbdelve.png"
+  done
+  if command -v update-desktop-database >/dev/null; then update-desktop-database "$apps" || true; fi
+  if command -v gtk-update-icon-cache >/dev/null; then gtk-update-icon-cache -qtf "$icons" || true; fi
+  ;;
+esac
+'''
+
+[tools."github:ShayanAbbas1/dbdelve".platforms]
+macos-arm64 = { asset_pattern = "DBDelve-*.dmg", bin_path = "bin" }
+macos-x64 = { asset_pattern = "DBDelve-*.dmg", bin_path = "bin" }
+linux-x64 = { asset_pattern = "dbdelve-*-linux-x86_64.tar.gz" }
+linux-arm64 = { asset_pattern = "dbdelve-*-linux-aarch64.tar.gz" }

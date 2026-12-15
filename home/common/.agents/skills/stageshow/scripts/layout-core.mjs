@@ -39,23 +39,26 @@ export function auditLayout(root) {
       r.right <= 0 ||
       r.top >= innerHeight ||
       r.left >= innerWidth
-    )
-      {return false;}
+    ) {
+      return false;
+    }
     for (let a = el; a; a = a.parentElement) {
       const cs = getComputedStyle(a);
       if (
         cs.display === "none" ||
         cs.visibility === "hidden" ||
         Number(cs.opacity) < 0.05
-      )
-        {return false;}
+      ) {
+        return false;
+      }
     }
     return true;
   };
   const inFlow = (el, boundary) => {
     for (let a = el; a && a !== boundary; a = a.parentElement) {
-      if (["absolute", "fixed"].includes(getComputedStyle(a).position))
-        {return false;}
+      if (["absolute", "fixed"].includes(getComputedStyle(a).position)) {
+        return false;
+      }
     }
     return true;
   };
@@ -102,7 +105,9 @@ export function auditLayout(root) {
       rule,
     });
   for (const el of all.filter(control)) {
-    if (!visible(el)) {continue;}
+    if (!visible(el)) {
+      continue;
+    }
     if (moving(el)) {
       deferred.push(`${name(el)}: control geometry is moving`);
       continue;
@@ -114,7 +119,9 @@ export function auditLayout(root) {
     }
     // A label trimmed to its letters (text-box: trim-both cap alphabetic) is
     // meant to be shorter than its line box; its parent holds the padding
-    if (cs.textBoxTrim && cs.textBoxTrim !== "none") {continue;}
+    if (cs.textBoxTrim && cs.textBoxTrim !== "none") {
+      continue;
+    }
     const atoms = [];
     let movingText = false;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -123,14 +130,17 @@ export function auditLayout(root) {
         !text.textContent.trim() ||
         !visible(text.parentElement) ||
         !inFlow(text.parentElement, el)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       movingText ||= moving(text.parentElement);
       const range = document.createRange();
       range.selectNodeContents(text);
       const line = px(getComputedStyle(text.parentElement).lineHeight);
       for (const box of range.getClientRects()) {
-        if (box.width < 0.1 || box.height < 0.1) {continue;}
+        if (box.width < 0.1 || box.height < 0.1) {
+          continue;
+        }
         const height = Math.max(box.height / sy, line);
         atoms.push({
           bottom: (box.top + box.bottom) / 2 + (height * sy) / 2,
@@ -163,7 +173,9 @@ export function auditLayout(root) {
         });
       }
     }
-    if (!atoms.length) {continue;}
+    if (!atoms.length) {
+      continue;
+    }
     checked.controls++;
     // A label's outgoing/incoming copies may overlap inside one clipped line.
     // Their moving paint bounds are not extra layout rows. Still enforce the
@@ -180,20 +192,21 @@ export function auditLayout(root) {
     const needed = contentHeight + top + bottom + borders;
     // A full line box must fit even when its ink looks optically centered.
     // One CSS pixel of tolerance covers font metrics and fractional rounding.
-    if (needed > h + 1)
-      {add(
+    if (needed > h + 1) {
+      add(
         "control-block-fit",
         el,
         `is ${round(h)}px high but its content, padding and borders need ${round(needed)}px`,
         {
-          height: round(h),
-          contentHeight: round(contentHeight),
-          paddingTop: top,
-          paddingBottom: bottom,
           borders,
+          contentHeight: round(contentHeight),
+          height: round(h),
+          paddingBottom: bottom,
+          paddingTop: top,
           requiredHeight: round(needed),
         }
-      );}
+      );
+    }
     if (movingText) {
       deferred.push(
         `${name(el)}: text is moving; checked minimum line fit, deferred combined bounds`
@@ -235,20 +248,24 @@ export function auditLayout(root) {
       !visible(el) ||
       el.matches("html, body, .ss-stage, .ss-fit") ||
       el.closest("[data-crop]")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const { cs, r, sy } = metrics(el);
     const padding = px(cs.paddingBottom);
     if (
       padding < 6 ||
       cs.display === "inline" ||
       ["auto", "scroll"].includes(cs.overflowY)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const children = [...el.children].filter(
       (child) => visible(child) && inFlow(child, el)
     );
-    if (!children.length) {continue;}
+    if (!children.length) {
+      continue;
+    }
     const last = children.reduce((a, b) =>
       a.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom
         ? a
@@ -267,9 +284,13 @@ export function auditLayout(root) {
       a && a !== root.parentElement;
       a = a.parentElement
     ) {
-      if (a.matches(".ss-stage, .ss-fit") || Object.hasOwn(a.dataset, "crop")) {break;}
+      if (a.matches(".ss-stage, .ss-fit") || Object.hasOwn(a.dataset, "crop")) {
+        break;
+      }
       const ac = getComputedStyle(a);
-      if (["auto", "scroll"].includes(ac.overflowY)) {break;}
+      if (["auto", "scroll"].includes(ac.overflowY)) {
+        break;
+      }
       if (["hidden", "clip"].includes(ac.overflowY)) {
         const ar = a.getBoundingClientRect(),
           asy = metrics(a).sy;
@@ -279,22 +300,25 @@ export function auditLayout(root) {
           boundary = a;
         }
       }
-      if (a === root) {break;}
+      if (a === root) {
+        break;
+      }
     }
     checked.paddedContainers++;
     const available = (edge - last.getBoundingClientRect().bottom) / sy;
-    if (available < padding - 2)
-      {add(
+    if (available < padding - 2) {
+      add(
         "container-block-inset",
         el,
         `leaves ${round(available)}px below its last child inside ${name(boundary)}, short of its ${padding}px bottom padding`,
         {
-          paddingBottom: padding,
           availableBottom: round(available),
           boundary: name(boundary),
           lastChild: name(last),
+          paddingBottom: padding,
         }
-      );}
+      );
+    }
   }
   // A deliberate outer crop does not excuse a second, unexplained cut inside
   // it. A complete small window is fine; only a window actually crossing the
@@ -304,7 +328,9 @@ export function auditLayout(root) {
   )) {
     const stage = window.closest(".ss-stage");
     const tile = stage?.parentElement?.closest("[data-crop]");
-    if (!stage || !tile || !root.contains(tile)) {continue;}
+    if (!stage || !tile || !root.contains(tile)) {
+      continue;
+    }
     if (moving(window) || moving(stage)) {
       deferred.push(`${name(window)}: composition crop geometry is moving`);
       continue;
@@ -319,35 +345,39 @@ export function auditLayout(root) {
       ["hidden", "clip"].includes(cs.overflowX) &&
       w.right > s.right + 2 &&
       t.right > s.right + 4
-    )
-      {axes.push("right");}
+    ) {
+      axes.push("right");
+    }
     if (
       ["hidden", "clip"].includes(cs.overflowY) &&
       w.bottom > s.bottom + 2 &&
       t.bottom > s.bottom + 4
-    )
-      {axes.push("bottom");}
-    if (axes.length)
-      {add(
+    ) {
+      axes.push("bottom");
+    }
+    if (axes.length) {
+      add(
         "nested-composition-crop",
         window,
         `is cut at the inner Stage's ${axes.join(" and ")} edge before the outer composition ends; inspect this internal crop`,
         {
           axes,
+          bottomRemainder: round(t.bottom - s.bottom),
+          rightRemainder: round(t.right - s.right),
           stage: name(stage),
           tile: name(tile),
-          rightRemainder: round(t.right - s.right),
-          bottomRemainder: round(t.bottom - s.bottom),
         }
-      );}
+      );
+    }
   }
   const frames = all.filter(
     (el) => el.tagName === "IFRAME" && visible(el)
   ).length;
-  if (frames)
-    {manual.push(
+  if (frames) {
+    manual.push(
       `${frames} visible iframe(s) were not inspected; check their direct content URLs separately.`
-    );}
+    );
+  }
   manual.push(
     "This snapshot checks box fit and authored insets; inspect optical centering, shape contours, interaction states and motion visually."
   );
@@ -375,13 +405,13 @@ export function layoutResult(scopes, errors = [], strict = false) {
           ...errors,
           "no supported visible controls or padded containers were checked",
         ],
-    exitCode: incomplete ? 2 : strict && issues ? 1 : 0,
+    exitCode: incomplete ? 2 : (strict && issues ? 1 : 0),
     manualReviewRequired: true,
     scopes,
     status: incomplete
       ? "inconclusive"
-      : issues
+      : (issues
         ? "issues"
-        : "no-issues-detected",
+        : "no-issues-detected"),
   };
 }

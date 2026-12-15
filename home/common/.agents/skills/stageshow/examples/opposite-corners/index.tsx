@@ -1,5 +1,5 @@
-import { Bubble, Stage, Text, Thread } from '../../kit';
-import type { Act } from '../../kit';
+import { Bubble, Stage, Text, Thread } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./corners.css";
 
@@ -21,7 +21,9 @@ import "./corners.css";
 //
 // Real strings: the copy and the three messages.
 
-interface S { n: number }
+interface S {
+  n: number;
+}
 
 const MESSAGES = [
   { from: "them", text: "Is the Lisbon offsite still on?" },

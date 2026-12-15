@@ -39,15 +39,23 @@ export function bezier(e: EaseName | Bezier): (t: number) => number {
   const x = (u: number) => ((ax * u + bx) * u + cx) * u;
   const dx = (u: number) => (3 * ax * u + 2 * bx) * u + cx;
   return (t: number) => {
-    if (t <= 0) {return 0;}
-    if (t >= 1) {return 1;}
+    if (t <= 0) {
+      return 0;
+    }
+    if (t >= 1) {
+      return 1;
+    }
     // Newton, falling back to bisection where the slope is flat
     let u = t;
     for (let i = 0; i < 8; i++) {
       const d = dx(u);
-      if (Math.abs(d) < 1e-6) {break;}
+      if (Math.abs(d) < 1e-6) {
+        break;
+      }
       const next = u - (x(u) - t) / d;
-      if (next < 0 || next > 1) {break;}
+      if (next < 0 || next > 1) {
+        break;
+      }
       u = next;
     }
     if (Math.abs(x(u) - t) > 1e-6) {
@@ -55,8 +63,11 @@ export function bezier(e: EaseName | Bezier): (t: number) => number {
         hi = 1;
       for (let i = 0; i < 40; i++) {
         u = (lo + hi) / 2;
-        if (x(u) < t) {lo = u;}
-        else {hi = u;}
+        if (x(u) < t) {
+          lo = u;
+        } else {
+          hi = u;
+        }
       }
     }
     return ((ay * u + by) * u + cy) * u;

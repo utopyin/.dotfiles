@@ -43,7 +43,9 @@ export interface ClockControl {
   flushLayout(): Promise<void>;
 }
 
-interface Host { __stageshow?: { clock?: ClockControl } }
+interface Host {
+  __stageshow?: { clock?: ClockControl };
+}
 
 /**
  * The clock the kit and its scenes read. Each call goes to the page's global
@@ -60,9 +62,12 @@ export const clock = {
   layoutRaf: (fn: FrameRequestCallback): number =>
     clock.recording?.requestLayoutFrame(fn) ?? requestAnimationFrame(fn),
   cancelLayoutRaf: (id: number): void => {
-    const {recording} = clock;
-    if (recording) {recording.cancelLayoutFrame(id);}
-    else {cancelAnimationFrame(id);}
+    const { recording } = clock;
+    if (recording) {
+      recording.cancelLayoutFrame(id);
+    } else {
+      cancelAnimationFrame(id);
+    }
   },
   timeout: (fn: () => void, ms: number): number => window.setTimeout(fn, ms),
   clearTimeout: (id: number): void => window.clearTimeout(id),
@@ -86,7 +91,9 @@ export function installVirtualClock(
   opts: { fps?: number; epoch?: number; onLayout?: () => void } = {}
 ): ClockControl {
   const w = window as any;
-  if (w.__stageshow?.clock) {return w.__stageshow.clock;}
+  if (w.__stageshow?.clock) {
+    return w.__stageshow.clock;
+  }
   const fps = opts.fps ?? 60;
   const RealDate = Date;
   const epoch = opts.epoch ?? RealDate.now();
@@ -138,7 +145,9 @@ export function installVirtualClock(
   performance.now = () => vt;
   const dateNow = () => Math.floor(epoch + (vt - BASE));
   const VDate = function (this: unknown, ...a: unknown[]) {
-    if (!new.target) {return new RealDate(dateNow()).toString();}
+    if (!new.target) {
+      return new RealDate(dateNow()).toString();
+    }
     return a.length ? new (RealDate as any)(...a) : new RealDate(dateNow());
   } as unknown as DateConstructor;
   Object.assign(VDate, {
@@ -164,13 +173,17 @@ export function installVirtualClock(
     });
   // Anything that started meanwhile is held from here on (see scan below).
   const settle = async () => {
-    for (let i = 0; i < 4; i++) {await tick();}
+    for (let i = 0; i < 4; i++) {
+      await tick();
+    }
     scan();
   };
   const run = (fn: unknown, args: unknown[]) => {
     try {
       // String callbacks are ignored: running them would need eval
-      if (typeof fn === "function") {fn(...args);}
+      if (typeof fn === "function") {
+        fn(...args);
+      }
     } catch (error) {
       console.error(error);
     }
@@ -180,13 +193,18 @@ export function installVirtualClock(
   // the moment it is first seen, and its own clock is moved by hand with the
   // virtual one. One that turned paused in CSS stays put; one that reaches its
   // end is finished, so transitionend and animationend still fire.
-  interface Held { local: number; rate: number; born: number }
+  interface Held {
+    local: number;
+    rate: number;
+    born: number;
+  }
   const held = new WeakMap<Animation, Held>();
   const live = new Set<Animation>();
   const scan = () => {
     for (const a of document.getAnimations()) {
-      if (held.has(a) || a.playState === "finished" || a.playState === "idle")
-        {continue;}
+      if (held.has(a) || a.playState === "finished" || a.playState === "idle") {
+        continue;
+      }
       held.set(a, { born: vt, local: 0, rate: a.playbackRate || 1 });
       a.playbackRate = 0;
       a.currentTime = 0;
@@ -201,8 +219,9 @@ export function installVirtualClock(
         live.delete(a);
         continue;
       }
-      if (a.playState !== "paused")
-        {h.local += (vt - Math.max(from, h.born)) * h.rate;}
+      if (a.playState !== "paused") {
+        h.local += (vt - Math.max(from, h.born)) * h.rate;
+      }
       const end = a.effect?.getComputedTiming().endTime;
       if (typeof end === "number" && Number.isFinite(end) && h.local >= end) {
         // Cancel a pending play task before restoring the rate. Otherwise a
@@ -225,16 +244,20 @@ export function installVirtualClock(
     // frame by a rounding error
     for (let guard = 0; guard < 10_000; guard++) {
       let next: Timer | null = null;
-      for (const t of [...timers.values()])
-        {if (
+      for (const t of [...timers.values()]) {
+        if (
           t.at <= to + 1e-6 &&
           (!next || t.at < next.at || (t.at === next.at && t.seq < next.seq))
         )
-          next = t;}
-      if (!next) {break;}
+          {next = t;}
+      }
+      if (!next) {
+        break;
+      }
       vt = next.at;
-      if (next.every === null) {timers.delete(next.id);}
-      else {
+      if (next.every === null) {
+        timers.delete(next.id);
+      } else {
         next.at += next.every;
         next.seq = seq++;
       }
@@ -247,8 +270,12 @@ export function installVirtualClock(
     const layout = layoutCbs;
     frameCbs = new Map();
     layoutCbs = new Map();
-    for (const fn of [...layout.values()]) {run(fn, [vt]);}
-    for (const fn of [...cbs.values()]) {run(fn, [vt]);}
+    for (const fn of [...layout.values()]) {
+      run(fn, [vt]);
+    }
+    for (const fn of [...cbs.values()]) {
+      run(fn, [vt]);
+    }
     await settle();
     moveAnimations(from);
   };
@@ -256,10 +283,10 @@ export function installVirtualClock(
   const control: ClockControl = {
     async advance(milliseconds) {
       if (!Number.isFinite(milliseconds) || milliseconds < 0)
-        throw new RangeError(
+        {throw new RangeError(
           "Clock advance must be a finite, non-negative duration"
-        );
-      if (milliseconds === 0) return;
+        );}
+      if (milliseconds === 0) {return;}
       await stepTo(vt + milliseconds);
       // A manual fixed step after live playback starts at the current time.
       fixedAnchor = vt;
@@ -272,7 +299,7 @@ export function installVirtualClock(
       // paint, rather than an unbounded drain in this task.
       const callbacks = layoutCbs;
       layoutCbs = new Map();
-      for (const fn of Array.from(callbacks.values())) run(fn, [vt]);
+      for (const fn of [...callbacks.values()]) {run(fn, [vt]);}
       await settle();
     },
     fps,
@@ -289,14 +316,14 @@ export function installVirtualClock(
       layoutCbs.set(id, callback);
       // A paused React/ResizeObserver commit can enqueue measurement work
       // without changing any observed DOM attributes. Wake its host directly.
-      if (empty) opts.onLayout?.();
+      if (empty) {opts.onLayout?.();}
       return id;
     },
     settle,
     async step(n = 1) {
       // Keep recorder timestamps exact, without accumulating rounded deltas.
       for (let i = 0; i < n; i++)
-        await stepTo(fixedAnchor + (++fixedFrame * 1000) / fps);
+        {await stepTo(fixedAnchor + (++fixedFrame * 1000) / fps);}
     },
   };
   w.__stageshow = { ...w.__stageshow, clock: control };

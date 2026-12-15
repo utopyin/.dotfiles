@@ -46,7 +46,9 @@ function Viewer() {
   useEffect(() => {
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const change = () => {
-      if (!motionOverride.current) {setStill(preference.matches);}
+      if (!motionOverride.current) {
+        setStill(preference.matches);
+      }
     };
     preference.addEventListener("change", change);
     return () => preference.removeEventListener("change", change);
@@ -57,25 +59,30 @@ function Viewer() {
         event.origin !== location.origin ||
         event.source !== iframe.current?.contentWindow ||
         event.data?.type !== "stageshow:status"
-      )
-        {return;}
+      ) {
+        return;
+      }
       if (typeof event.data.lesson === "string") {
         lesson.current = event.data.lesson;
         const url = new URL(location.href);
         url.searchParams.set("lesson", event.data.lesson);
         history.replaceState(null, "", url);
       }
-      if (Number.isFinite(event.data.elapsed)) {setElapsed(event.data.elapsed);}
+      if (Number.isFinite(event.data.elapsed)) {
+        setElapsed(event.data.elapsed);
+      }
       if (typeof event.data.annotation === "string") {
         annotation.current = event.data.annotation;
         const url = new URL(location.href);
         url.searchParams.set("annotation", event.data.annotation);
         history.replaceState(null, "", url);
       }
-      if (typeof event.data.staticScene === "boolean")
-        {setStaticScene(event.data.staticScene);}
-      if (Number.isFinite(event.data.height))
-        {setHeight(Math.max(1, event.data.height));}
+      if (typeof event.data.staticScene === "boolean") {
+        setStaticScene(event.data.staticScene);
+      }
+      if (Number.isFinite(event.data.height)) {
+        setHeight(Math.max(1, event.data.height));
+      }
       if (event.data.error) {
         setError(String(event.data.error));
         setReady(false);
@@ -96,7 +103,9 @@ function Viewer() {
       visible.current = entry.isIntersecting;
       send({ visible: visible.current });
     });
-    if (iframe.current) {observer.observe(iframe.current);}
+    if (iframe.current) {
+      observer.observe(iframe.current);
+    }
     return () => observer.disconnect();
   }, [name, revision, still]);
   useEffect(() => {

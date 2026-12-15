@@ -19,16 +19,20 @@ export function splitSelectors(value) {
       continue;
     }
     if (quote) {
-      if (char === quote) {quote = null;}
+      if (char === quote) {
+        quote = null;
+      }
       continue;
     }
     if (char === '"' || char === "'") {
       quote = char;
       continue;
     }
-    if (char === "(" || char === "[") {depth++;}
-    else if (char === ")" || char === "]") {depth--;}
-    else if (char === "," && depth === 0) {
+    if (char === "(" || char === "[") {
+      depth++;
+    } else if (char === ")" || char === "]") {
+      depth--;
+    } else if (char === "," && depth === 0) {
       parts.push(value.slice(start, i).trim());
       start = i + 1;
     }
@@ -57,12 +61,18 @@ function withoutConditions(selector) {
         continue;
       }
       if (quote) {
-        if (char === quote) {quote = null;}
+        if (char === quote) {
+          quote = null;
+        }
         continue;
       }
-      if (char === '"' || char === "'") {quote = char;}
-      else if (char === "(") {depth++;}
-      else if (char === ")") {depth--;}
+      if (char === '"' || char === "'") {
+        quote = char;
+      } else if (char === "(") {
+        depth++;
+      } else if (char === ")") {
+        depth--;
+      }
     }
     i--;
   }
@@ -87,10 +97,14 @@ function unwrapAttributeWhere(selector) {
     }
     if (quote) {
       result += char;
-      if (char === quote) {quote = null;}
+      if (char === quote) {
+        quote = null;
+      }
       continue;
     }
-    if (char === '"' || char === "'") {quote = char;}
+    if (char === '"' || char === "'") {
+      quote = char;
+    }
     if (!attributeDepth && char === ":") {
       const match = selector.slice(i).match(simple);
       if (match) {
@@ -99,8 +113,11 @@ function unwrapAttributeWhere(selector) {
         continue;
       }
     }
-    if (char === "[") {attributeDepth++;}
-    else if (char === "]") {attributeDepth--;}
+    if (char === "[") {
+      attributeDepth++;
+    } else if (char === "]") {
+      attributeDepth--;
+    }
     result += char;
   }
   return result;
@@ -111,7 +128,9 @@ export function classDefinitions(css, file, parse) {
   const definitions = [];
   const manual = [];
   const selectorsFor = (node) => {
-    if (!node || node.type === "root") {return [""];}
+    if (!node || node.type === "root") {
+      return [""];
+    }
     const parents = selectorsFor(node.parent);
     if (node.type === "rule") {
       return parents.flatMap((parent) =>
@@ -137,10 +156,13 @@ export function classDefinitions(css, file, parse) {
     return parents;
   };
   root.walkRules((rule) => {
-    for (let {parent} = rule; parent; ({ parent } = parent))
-      {if (parent.type === "atrule" && /keyframes$/i.test(parent.name)) return;}
+    for (let { parent } = rule; parent; { parent } = parent) {
+      if (parent.type === "atrule" && /keyframes$/i.test(parent.name)) {return;}
+    }
     // A nesting-only block doesn't itself paint a selector.
-    if (!rule.nodes.some((node) => node.type === "decl")) {return;}
+    if (!rule.nodes.some((node) => node.type === "decl")) {
+      return;
+    }
     for (const selector of selectorsFor(rule)) {
       const stripped = withoutConditions(unwrapAttributeWhere(selector));
       const branch = stripped.search(/:(?:is|where)\(/);
@@ -150,16 +172,19 @@ export function classDefinitions(css, file, parse) {
       if (
         /\\|:(?:global|local)\(/.test(stripped) ||
         (branch >= 0 && !scopedBranch)
-      )
-        {manual.push(
+      ) {
+        manual.push(
           `selector at ${file}:${rule.source.start.line} uses escapes or branching logic without a clear root; inspect namespace overlap: ${selector}`
-        );}
+        );
+      }
       // Quoted attribute values may contain dots that are not classes.
       const structural = stripped.replaceAll(/\[[^\]]*\]/g, "");
       const classes = [...structural.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)];
       for (let i = 0; i < classes.length; i++) {
         const name = classes[i][1];
-        if (name.startsWith("ss-")) {continue;}
+        if (name.startsWith("ss-")) {
+          continue;
+        }
         const before = structural.slice(0, classes[i].index);
         const anchor = before.match(/[.#](-?[_a-zA-Z][\w-]*)/)?.[0] || "";
         definitions.push({
@@ -188,25 +213,27 @@ export function findClashes(definitions) {
   const findings = [];
   for (const [name, group] of groups) {
     const overlaps = new Map();
-    for (let a = 0; a < group.length; a++)
-      {for (let b = a + 1; b < group.length; b++) {
+    for (let a = 0; a < group.length; a++) {
+      for (let b = a + 1; b < group.length; b++) {
         const left = group[a],
           right = group[b];
-        if (left.file === right.file) continue;
+        if (left.file === right.file) {continue;}
         // Explicit stylesheet bundles are one component's cascade. They may
         // share selectors internally, but still collide with another bundle.
-        if (left.owner && left.owner === right.owner) continue;
+        if (left.owner && left.owner === right.owner) {continue;}
         if (
           left.scope.startsWith("module:") ||
           right.scope.startsWith("module:")
         )
-          continue;
-        if (left.scope && right.scope && left.scope !== right.scope) continue;
+          {continue;}
+        if (left.scope && right.scope && left.scope !== right.scope) {continue;}
         for (const item of [left, right])
-          overlaps.set(`${item.file}:${item.line}`, item);
-      }}
-    if (overlaps.size)
-      {findings.push({ name, definitions: [...overlaps.values()] });}
+          {overlaps.set(`${item.file}:${item.line}`, item);}
+      }
+    }
+    if (overlaps.size) {
+      findings.push({ definitions: [...overlaps.values()], name });
+    }
   }
   return findings.toSorted((a, b) => a.name.localeCompare(b.name));
 }

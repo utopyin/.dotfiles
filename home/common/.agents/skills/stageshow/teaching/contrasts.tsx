@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import type { ReactNode } from 'react';
+import { useState } from "react";
+import type { ReactNode } from "react";
 
 import {
   ChoreographyComparison,
   choreographyLessons,
 } from "../examples/choreography";
-import { Collapse, Fly, Roll, Stage } from '../kit';
-import type { Act, Rect } from '../kit';
+import { Collapse, Fly, Roll, Stage } from "../kit";
+import type { Act, Rect } from "../kit";
 
 import "./contrasts.css";
 import { MacPointer } from "../kit/cursors";
@@ -265,7 +265,9 @@ function HandoffFlights({
   state: State;
   rect: (target: string) => Rect;
 }) {
-  if (state.phase === "followup") {return null;}
+  if (state.phase === "followup") {
+    return null;
+  }
   return (
     <>
       {[false, true].map((good) => {
@@ -368,17 +370,25 @@ function Scene({
   good: boolean;
   state: State;
 }) {
-  if (kind === "exit") {return <ExitScene good={good} state={state} />;}
-  if (kind === "interrupt") {return <InterruptScene good={good} state={state} />;}
-  if (kind === "handoff") {return <HandoffScene good={good} state={state} />;}
-  if (kind === "reset") {return <ResetScene good={good} state={state} />;}
+  if (kind === "exit") {
+    return <ExitScene good={good} state={state} />;
+  }
+  if (kind === "interrupt") {
+    return <InterruptScene good={good} state={state} />;
+  }
+  if (kind === "handoff") {
+    return <HandoffScene good={good} state={state} />;
+  }
+  if (kind === "reset") {
+    return <ResetScene good={good} state={state} />;
+  }
   const action = (children: ReactNode, icon = false) => (
     <Action state={state} good={good} kind={kind} icon={icon}>
       {children}
     </Action>
   );
-  if (kind === "label")
-    {return (
+  if (kind === "label") {
+    return (
       <div className="tc-card tc-label-card">
         {action(
           <span className="tc-label">
@@ -386,17 +396,18 @@ function Scene({
               <Roll variant="fade">
                 {state.done ? "Back to editor" : "Open preview"}
               </Roll>
-            ) : state.done ? (
+            ) : (state.done ? (
               "Back to editor"
             ) : (
               "Open preview"
-            )}
+            ))}
           </span>
         )}
       </div>
-    );}
-  if (kind === "press")
-    {return (
+    );
+  }
+  if (kind === "press") {
+    return (
       <div className="tc-card tc-press-card">
         {action(
           <span className="tc-label">
@@ -404,9 +415,10 @@ function Scene({
           </span>
         )}
       </div>
-    );}
-  if (kind === "space")
-    {return (
+    );
+  }
+  if (kind === "space") {
+    return (
       <div className="tc-card tc-space-card" data-good={good || undefined}>
         <div className="tc-delivery-heading">
           <h3>Delivery</h3>
@@ -422,7 +434,8 @@ function Scene({
           <span>Free</span>
         </div>
       </div>
-    );}
+    );
+  }
   return (
     <div
       className="tc-card tc-identity-card"
@@ -526,11 +539,12 @@ export default function Contrasts() {
     const url = new URL(location.href);
     url.searchParams.set("lesson", value);
     history.replaceState(null, "", url);
-    if (parent !== window)
-      {parent.postMessage(
-        { type: "stageshow:status", lesson: value },
+    if (parent !== window) {
+      parent.postMessage(
+        { lesson: value, type: "stageshow:status" },
         location.origin
-      );}
+      );
+    }
   };
   const original = cases.find((lesson) => lesson.kind === selected);
   return (

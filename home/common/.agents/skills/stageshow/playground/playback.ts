@@ -4,7 +4,11 @@ interface Clock {
   advance(milliseconds: number): Promise<void>;
   flushLayout(): Promise<void>;
 }
-interface Controls { playing?: boolean; visible?: boolean; speed?: number }
+interface Controls {
+  playing?: boolean;
+  visible?: boolean;
+  speed?: number;
+}
 
 /** One virtual frame at a time, so a control received during a frame takes
  * effect before the next. Manual steps share the same queue as playback. */
@@ -40,13 +44,18 @@ export function createPlayback(
         failed ||
         (kind === "play" && !canPlay()) ||
         (kind === "layout" && !canRender())
-      )
-        {return;}
+      ) {
+        return;
+      }
       try {
-        if (kind === "layout") {await clock.flushLayout();}
-        else {
-          if (kind === "play") {await clock.advance(elapsed);}
-          else {await clock.step(1);}
+        if (kind === "layout") {
+          await clock.flushLayout();
+        } else {
+          if (kind === "play") {
+            await clock.advance(elapsed);
+          } else {
+            await clock.step(1);
+          }
           onFrame();
         }
       } catch (error) {
@@ -67,13 +76,13 @@ export function createPlayback(
       return advance("layout");
     },
     set(controls: Controls) {
-      if (typeof controls.playing === "boolean") playing = controls.playing;
-      if (typeof controls.visible === "boolean") visible = controls.visible;
+      if (typeof controls.playing === "boolean") ({ playing } = controls);
+      if (typeof controls.visible === "boolean") ({ visible } = controls);
       if (
         controls.speed !== undefined &&
         [0.25, 0.5, 1, 2].includes(controls.speed)
       )
-        speed = controls.speed;
+        ({ speed } = controls);
       resetTime();
     },
     step() {
@@ -82,7 +91,7 @@ export function createPlayback(
       return advance("step");
     },
     async tick(timestamp = now()) {
-      if (ticking || failed) return;
+      if (ticking || failed) {return;}
       ticking = true;
       // Native RAF timestamps share one paint clock. Callback-entry times
       // include task jitter and can turn steady paints into repeated/skipped
@@ -90,7 +99,7 @@ export function createPlayback(
       const elapsed = Math.max(0, timestamp - previous);
       previous = timestamp;
       try {
-        if (!canPlay() || elapsed === 0) return;
+        if (!canPlay() || elapsed === 0) {return;}
         // Bound a stalled tab's work; pause never waits behind a catch-up
         // batch. Recording and manual Step retain their fixed frame size.
         await advance("play", Math.min(100, elapsed * speed));
@@ -119,7 +128,9 @@ export function createFrameDriver({
   let disposed = false;
   const sync = () => {
     if (disposed || !running()) {
-      if (frame !== null) {cancel(frame);}
+      if (frame !== null) {
+        cancel(frame);
+      }
       frame = null;
     } else if (frame === null && !ticking) {
       frame = request(async (timestamp) => {

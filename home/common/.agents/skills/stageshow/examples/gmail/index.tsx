@@ -1,5 +1,16 @@
-import { Avatar, Bar, BrandMark, Collapse, Roll, Stage, Text, Toast, Tooltip, Window } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Avatar,
+  Bar,
+  BrandMark,
+  Collapse,
+  Roll,
+  Stage,
+  Text,
+  Toast,
+  Tooltip,
+  Window,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./gmail.css";
 
@@ -7,7 +18,11 @@ import "./gmail.css";
 // clicks Archive, the row folds away and "Conversation archived" slides up.
 // The loop resets with a cause: Undo brings the row back.
 
-interface S { tip: boolean; archived: boolean; toast: boolean }
+interface S {
+  tip: boolean;
+  archived: boolean;
+  toast: boolean;
+}
 
 const initial: S = { archived: false, tip: false, toast: false };
 

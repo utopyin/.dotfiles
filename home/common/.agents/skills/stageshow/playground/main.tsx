@@ -55,7 +55,9 @@ async function boot() {
       location.origin
     );
   const fail = (error: unknown) => {
-    if (failed) {return;}
+    if (failed) {
+      return;
+    }
     failed = true;
     playback.set({ playing: false });
     driver.sync();
@@ -91,7 +93,7 @@ async function boot() {
         if (needsPlacement()) {
           await playback.place();
           syncScene();
-        } else await playback.tick(timestamp);
+        } else {await playback.tick(timestamp);}
       } catch (error) {
         fail(error);
       }
@@ -113,18 +115,26 @@ async function boot() {
       event.source !== parent ||
       event.data?.type !== "stageshow:control" ||
       failed
-    )
-      {return;}
-    const {data} = event;
-    if (typeof data.playing === "boolean") {paused = !data.playing;}
-    if (data.step) {paused = true;}
+    ) {
+      return;
+    }
+    const { data } = event;
+    if (typeof data.playing === "boolean") {
+      paused = !data.playing;
+    }
+    if (data.step) {
+      paused = true;
+    }
     playback.set({
       playing: data.playing,
       speed: data.speed,
       visible: data.visible,
     });
-    if (data.step) {void playback.step().then(() => send());}
-    else if (paused) {send();}
+    if (data.step) {
+      void playback.step().then(() => send());
+    } else if (paused) {
+      send();
+    }
     driver.sync();
   });
   try {
@@ -132,7 +142,9 @@ async function boot() {
     await mount(params.get("embed")!, params.get("still") === "1", fail);
     await clock.settle();
     const example = document.querySelector("#example");
-    if (!example) {throw new Error("The example did not mount");}
+    if (!example) {
+      throw new Error("The example did not mount");
+    }
     // Round up: a scaled stage is fractional (485.33px) and offsetHeight
     // rounds it to the nearest pixel, leaving the iframe a sliver short.
     new ResizeObserver(() =>
@@ -146,7 +158,9 @@ async function boot() {
       const next =
         stages.length > 0 &&
         stages.every((stage) => Object.hasOwn(stage.dataset, "still"));
-      placingScene = stages.some((stage) => Object.hasOwn(stage.dataset, "placing"));
+      placingScene = stages.some((stage) =>
+        Object.hasOwn(stage.dataset, "placing")
+      );
       if (staticScene !== next) {
         staticScene = next;
         playback.set({});
@@ -162,7 +176,9 @@ async function boot() {
     });
     ready = true;
     syncScene();
-    if (!failed) {send({ ready: true });}
+    if (!failed) {
+      send({ ready: true });
+    }
   } catch (error) {
     fail(error);
     showFailure(error);

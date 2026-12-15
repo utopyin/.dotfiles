@@ -1,5 +1,5 @@
-import { Bar, Connector, Roll, Stage, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Bar, Connector, Roll, Stage, Text, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./panel.css";
 
@@ -26,7 +26,10 @@ import "./panel.css";
 // Real strings: the merchant, the amount, Pay, the panel's title and its two
 // color rows.
 
-interface S { accent: number; linked: boolean }
+interface S {
+  accent: number;
+  linked: boolean;
+}
 
 const ACCENTS = [
   { hex: "#2563EB", name: "blue" },
@@ -71,10 +74,7 @@ export default function PanelAnnotation() {
         return (
           <>
             <Window url="checkout.northwind.co" className="pa-win">
-              <div
-                className="pa-checkout"
-                style={{ "--pa-accent": accent }}
-              >
+              <div className="pa-checkout" style={{ "--pa-accent": accent }}>
                 <Text className="pa-merchant">Northwind</Text>
                 <Text className="pa-amount">$60.00</Text>
                 <div className="pa-fields">

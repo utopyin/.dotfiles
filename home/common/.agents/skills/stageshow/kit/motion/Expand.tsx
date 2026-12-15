@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import type { Rect } from "../measure";
 import { useReducedMotion } from "../reduced-motion";
@@ -48,7 +48,9 @@ export function Expand({
   useLayoutEffect(() => {
     const p = ref.current?.parentElement;
     const stage = p?.closest<HTMLElement>(".ss-stage");
-    if (!p || !stage) {return;}
+    if (!p || !stage) {
+      return;
+    }
     const sr = stage.getBoundingClientRect();
     const pr = p.getBoundingClientRect();
     const s = sr.width / stage.offsetWidth || 1;
@@ -56,7 +58,9 @@ export function Expand({
     // Inside a Phone, open is the display's own corner, not square: the app
     // keeps its rounded corners all the way in and lands under the bezel's
     const r =
-      Number.parseFloat(getComputedStyle(p).getPropertyValue("--ss-screen-r")) || 0;
+      Number.parseFloat(
+        getComputedStyle(p).getPropertyValue("--ss-screen-r")
+      ) || 0;
     setBox({
       h: p.clientHeight,
       k: k / s,
@@ -117,8 +121,8 @@ export function Expand({
         data-launch=""
         style={{
           ...(open ? wide : shut),
-          "--ss-expand-ms": `${ms}ms`,
           "--ss-expand-ease": curve,
+          "--ss-expand-ms": `${ms}ms`,
           ...(moving ? null : { transition: "none" }),
           ...(unmeasured ? { visibility: "hidden" } : null),
           ...style,

@@ -1,5 +1,5 @@
-import { Badge, Roll, Stage, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Badge, Roll, Stage, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./table.css";
 

@@ -1,5 +1,5 @@
-import { Avatar, Stage, Phone, Thread, Bubble, Stamp } from '../../kit';
-import type { Act } from '../../kit';
+import { Avatar, Stage, Phone, Thread, Bubble, Stamp } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./telegram.css";
 
@@ -24,7 +24,12 @@ import "./telegram.css";
 // Real strings: the date pills, the messages, the typed reply, the times.
 
 type Tick = "clock" | "sent" | "read";
-interface S { draft: string; sent: boolean; tick: Tick; reply: boolean }
+interface S {
+  draft: string;
+  sent: boolean;
+  tick: Tick;
+  reply: boolean;
+}
 
 const initial: S = { draft: "", reply: false, sent: false, tick: "clock" };
 const poster: S = { ...initial, reply: true, sent: true, tick: "read" };
@@ -201,105 +206,103 @@ export default function Telegram() {
       cursor={{ at: REST, style: "touch" }}
       className="tg"
     >
-      {(s) => 
-        (
-          <Phone width={340} className="tg-phone">
-            <div className="tg-paper" aria-hidden />
-            <header className="tg-head">
-              <span className="tg-glass tg-back">
-                <Back />
-              </span>
-              <span className="tg-glass tg-title">
-                <span className="tg-name">Nika</span>
-                <span className="tg-status">online</span>
-              </span>
-              <Avatar
-                name="Nika"
-                size={48}
-                className="tg-avatar"
-                style={{ background: "linear-gradient(#f5a26b, #e9655e)" }}
-              />
-            </header>
+      {(s) => (
+        <Phone width={340} className="tg-phone">
+          <div className="tg-paper" aria-hidden />
+          <header className="tg-head">
+            <span className="tg-glass tg-back">
+              <Back />
+            </span>
+            <span className="tg-glass tg-title">
+              <span className="tg-name">Nika</span>
+              <span className="tg-status">online</span>
+            </span>
+            <Avatar
+              name="Nika"
+              size={48}
+              className="tg-avatar"
+              style={{ background: "linear-gradient(#f5a26b, #e9655e)" }}
+            />
+          </header>
 
-            <Thread className="tg-thread">
-              <Stamp className="tg-date">Yesterday</Stamp>
-              <Bubble from="them">
-                Did the new boots come?
-                <Meta time="21:04" />
+          <Thread className="tg-thread">
+            <Stamp className="tg-date">Yesterday</Stamp>
+            <Bubble from="them">
+              Did the new boots come?
+              <Meta time="21:04" />
+            </Bubble>
+            <Bubble from="me">
+              Yes! Breaking them in
+              <Meta time="21:10" tick="read" />
+            </Bubble>
+            <Stamp className="tg-date">Today</Stamp>
+            <Bubble from="them">
+              Free this weekend?
+              <Meta time="8:12" />
+            </Bubble>
+            <Bubble from="me">
+              Should be, why?
+              <Meta time="8:20" tick="read" />
+            </Bubble>
+            <Bubble from="them" className="tg-photo">
+              <Trail />
+              <span className="tg-photo__time">9:38</span>
+            </Bubble>
+            <Bubble from="them">
+              Sunrise hike on Saturday?
+              <Meta time="9:38" />
+            </Bubble>
+            {s.sent && (
+              <Bubble from="me" source="draft">
+                {MINE}
+                <Meta time="9:41" tick={s.tick} />
               </Bubble>
-              <Bubble from="me">
-                Yes! Breaking them in
-                <Meta time="21:10" tick="read" />
+            )}
+            {s.reply && (
+              <Bubble from="them" className="tg-big">
+                <span className="tg-emoji">🙌</span>
+                <span className="tg-big__time">9:42</span>
               </Bubble>
-              <Stamp className="tg-date">Today</Stamp>
-              <Bubble from="them">
-                Free this weekend?
-                <Meta time="8:12" />
-              </Bubble>
-              <Bubble from="me">
-                Should be, why?
-                <Meta time="8:20" tick="read" />
-              </Bubble>
-              <Bubble from="them" className="tg-photo">
-                <Trail />
-                <span className="tg-photo__time">9:38</span>
-              </Bubble>
-              <Bubble from="them">
-                Sunrise hike on Saturday?
-                <Meta time="9:38" />
-              </Bubble>
-              {s.sent && (
-                <Bubble from="me" source="draft">
-                  {MINE}
-                  <Meta time="9:41" tick={s.tick} />
-                </Bubble>
-              )}
-              {s.reply && (
-                <Bubble from="them" className="tg-big">
-                  <span className="tg-emoji">🙌</span>
-                  <span className="tg-big__time">9:42</span>
-                </Bubble>
-              )}
-            </Thread>
+            )}
+          </Thread>
 
-            <div className="tg-compose">
-              <span className="tg-glass tg-round">
-                <Clip />
+          <div className="tg-compose">
+            <span className="tg-glass tg-round">
+              <Clip />
+            </span>
+            <span className="tg-glass tg-field">
+              <span className="tg-field__text" data-target="draft">
+                {s.draft}
+                {s.draft && <i className="tg-caret" />}
               </span>
-              <span className="tg-glass tg-field">
-                <span className="tg-field__text" data-target="draft">
-                  {s.draft}
-                  {s.draft && <i className="tg-caret" />}
-                </span>
-                <span
-                  className="tg-field__ph"
-                  data-hide={s.draft ? "" : undefined}
-                >
-                  Message
-                </span>
-                <span className="tg-field__icon">
-                  <Sticker />
-                </span>
+              <span
+                className="tg-field__ph"
+                data-hide={s.draft ? "" : undefined}
+              >
+                Message
               </span>
-              <span className="tg-action">
-                <span
-                  className="tg-glass tg-round tg-mic"
-                  data-off={s.draft ? "" : undefined}
-                >
-                  <Mic />
-                </span>
-                <span
-                  className="tg-send"
-                  data-on={s.draft ? "" : undefined}
-                  data-target="send"
-                >
-                  <Send />
-                </span>
+              <span className="tg-field__icon">
+                <Sticker />
               </span>
-            </div>
-          </Phone>
-        )
-      }
+            </span>
+            <span className="tg-action">
+              <span
+                className="tg-glass tg-round tg-mic"
+                data-off={s.draft ? "" : undefined}
+              >
+                <Mic />
+              </span>
+              <span
+                className="tg-send"
+                data-on={s.draft ? "" : undefined}
+                data-target="send"
+              >
+                <Send />
+              </span>
+            </span>
+          </div>
+        </Phone>
+      )}
     </Stage>
   );
 }

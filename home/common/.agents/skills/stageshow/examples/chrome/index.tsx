@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { Icon, Prompt, Stage, Window } from '../../kit';
-import type { WindowProps } from '../../kit';
+import { Icon, Prompt, Stage, Window } from "../../kit";
+import type { WindowProps } from "../../kit";
 
 import "./chrome.css";
 
@@ -191,9 +191,13 @@ function Figure({ item }: { item: Specimen }) {
   const [width, setWidth] = useState(288);
   useLayoutEffect(() => {
     const node = ref.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const measure = () => {
-      if (node.clientWidth) {setWidth(node.clientWidth);}
+      if (node.clientWidth) {
+        setWidth(node.clientWidth);
+      }
     };
     measure();
     const observer = new ResizeObserver(measure);

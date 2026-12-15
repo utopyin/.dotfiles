@@ -1,8 +1,8 @@
-import { useId, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import { useId, useRef } from "react";
+import type { CSSProperties } from "react";
 
-import { Phone, LockScreen, Roll, Stage, Swap } from '../../kit';
-import type { Act } from '../../kit';
+import { Phone, LockScreen, Roll, Stage, Swap } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./island.css";
 
@@ -46,7 +46,13 @@ const GROW = { ease: spring(0.7, 15, 500), ms: 500 };
 const SHRINK = { ease: spring(0.98, 19, 380), ms: 380 };
 
 type Mode = "idle" | "compact" | "open" | "split";
-interface Box { l: number; t: number; w: number; h: number; r: number }
+interface Box {
+  l: number;
+  t: number;
+  w: number;
+  h: number;
+  r: number;
+}
 
 const CX = 201;
 const BASE: Box = { h: 37, l: 153.5, r: 18.5, t: 14.5, w: 95 };
@@ -114,12 +120,13 @@ function Island({ s }: { s: S }) {
     grow: true,
     mode: s.mode,
   });
-  if (last.current.mode !== s.mode)
-    {last.current = {
-      mode: s.mode,
+  if (last.current.mode !== s.mode) {
+    last.current = {
       grow: SIZE[s.mode] > SIZE[last.current.mode],
-    };}
-  const {grow} = last.current;
+      mode: s.mode,
+    };
+  }
+  const { grow } = last.current;
   // In the plain pill, tuck the dormant circle inside its trailing cap.
   // Its compact position would protrude beyond the narrower idle shape.
   const budLeft =

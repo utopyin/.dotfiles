@@ -1,5 +1,5 @@
-import { useLayoutEffect, useState } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useLayoutEffect, useState } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import { Roll } from "../motion/Roll";
 
@@ -50,9 +50,13 @@ export function Button({
   const [open, setOpen] = useState(!!icon);
   const has = !!icon;
   useLayoutEffect(() => {
-    if (!has) {return setOpen(false);}
+    if (!has) {
+      return setOpen(false);
+    }
     setLast(icon);
-    if (open) {return;}
+    if (open) {
+      return;
+    }
     const id = requestAnimationFrame(() => setOpen(true));
     return () => cancelAnimationFrame(id);
   }, [has]);
@@ -72,7 +76,9 @@ export function Button({
           className="ss-button__icon ss-button__lead"
           data-open={open || undefined}
           onTransitionEnd={(e) => {
-            if (!has && e.propertyName === "width") {setLast(null);}
+            if (!has && e.propertyName === "width") {
+              setLast(null);
+            }
           }}
         >
           {icon ?? last}

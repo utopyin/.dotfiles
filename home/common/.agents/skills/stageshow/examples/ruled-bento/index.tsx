@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import {
   Count,
@@ -36,7 +36,10 @@ import "./grid.css";
 const STEP = 110;
 const LEAD = 450;
 
-interface Beat { on: boolean; fill?: boolean }
+interface Beat {
+  on: boolean;
+  fill?: boolean;
+}
 const before: Beat = { on: false };
 const after: Beat = { fill: true, on: true };
 const beat = (i: number) => async (a: Act<Beat>) => {
@@ -75,7 +78,9 @@ function usePictureWidth() {
   const [width, setWidth] = useState(340);
   useLayoutEffect(() => {
     const node = ref.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const measure = () => setWidth(node.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);
@@ -138,11 +143,7 @@ function Terminal({
           <span className="dim">{wide ? "DATABASE_URL  " : ""}</span>
           {wide ? "halite://shop.demo.example" : "halite://shop.demo…"}
         </div>
-        <Prompt
-          path="~/demo"
-          className="rb-out"
-          style={{ "--i": 4 }}
-        >
+        <Prompt path="~/demo" className="rb-out" style={{ "--i": 4 }}>
           <Caret />
         </Prompt>
       </div>
@@ -195,11 +196,15 @@ function useInView<T extends Element>(delay: number) {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     let t = 0;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting) {return;}
+        if (!e.isIntersecting) {
+          return;
+        }
         io.disconnect();
         t = window.setTimeout(() => setSeen(true), delay);
       },
@@ -317,7 +322,7 @@ function Regions() {
                   <span
                     key={r.id}
                     className="rb-node"
-                    style={{ left: r.x, top: r.y, "--i": i }}
+                    style={{ "--i": i, left: r.x, top: r.y }}
                   >
                     <span className="rb-node__dot" />
                     {r.id}
@@ -389,8 +394,8 @@ function Restore() {
                   <div
                     className="rb-track"
                     style={{
-                      "--n": bars.length,
                       "--drop": drop,
+                      "--n": bars.length,
                     }}
                   >
                     {bars.map((h, i) => (
@@ -406,10 +411,7 @@ function Restore() {
                     </span>
                     <span className="rb-handle" />
                   </div>
-                  <div
-                    className="rb-axis"
-                    style={{ "--n": bars.length }}
-                  >
+                  <div className="rb-axis" style={{ "--n": bars.length }}>
                     {(wide
                       ? [
                           ["13:00", 0],

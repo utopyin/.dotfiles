@@ -1,7 +1,17 @@
 import type { ReactNode } from "react";
 
-import { Avatar, BrandMark, Chip, Expand, Icon, Menu, Meter, Stage, Swap } from '../../kit';
-import type { Act, IconName, Rect } from '../../kit';
+import {
+  Avatar,
+  BrandMark,
+  Chip,
+  Expand,
+  Icon,
+  Menu,
+  Meter,
+  Stage,
+  Swap,
+} from "../../kit";
+import type { Act, IconName, Rect } from "../../kit";
 
 import "../parts/parts.css";
 import "./extras.css";

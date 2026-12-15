@@ -17,8 +17,18 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Avatar, Bar, Camera, Collapse, Field, Popover, Stage, Text, Window } from '../../kit';
-import type { Act, Layout, Rect } from '../../kit';
+import {
+  Avatar,
+  Bar,
+  Camera,
+  Collapse,
+  Field,
+  Popover,
+  Stage,
+  Text,
+  Window,
+} from "../../kit";
+import type { Act, Layout, Rect } from "../../kit";
 
 import "./linear.css";
 

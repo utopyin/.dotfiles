@@ -1,8 +1,8 @@
 import { ChevronDown, ChevronLeft, Ellipsis } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { Stage } from '../kit';
-import type { Act } from '../kit';
+import { Stage } from "../kit";
+import type { Act } from "../kit";
 
 import "./details.css";
 
@@ -60,7 +60,10 @@ export const detailLessons = [
 ] as const;
 
 type Id = (typeof detailLessons)[number]["id"];
-interface S { phase: number; role: number }
+interface S {
+  phase: number;
+  role: number;
+}
 
 const ROLES = ["Can view", "Can edit", "Full access"];
 
@@ -309,7 +312,9 @@ function Pin({ s, good }: { s: S; good: boolean }) {
 export function DetailComparison({ lessonId }: { lessonId: string }) {
   const [revision, replay] = useState(0);
   const lesson = detailLessons.find((item) => item.id === lessonId);
-  if (!lesson) {return null;}
+  if (!lesson) {
+    return null;
+  }
   const id = lesson.id as Id;
   const script = SCRIPT[id];
   const height = 252;
@@ -378,13 +383,17 @@ function Emoji({ char, size = 15 }: { char: string; size?: number }) {
   const [box, setBox] = useState<[number, number]>([size, size]);
   useLayoutEffect(() => {
     const out = ref.current;
-    if (!out) {return;}
+    if (!out) {
+      return;
+    }
     const k = Math.max(2, Math.ceil(devicePixelRatio)) * 2;
     const n = Math.ceil(size * 2 * k);
     const c = document.createElement("canvas");
     c.width = c.height = n;
     const g = c.getContext("2d", { willReadFrequently: true });
-    if (!g) {return;}
+    if (!g) {
+      return;
+    }
     g.font = `${size * k}px ${getComputedStyle(out).fontFamily}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -394,16 +403,19 @@ function Emoji({ char, size = 15 }: { char: string; size?: number }) {
       x1 = -1,
       y0 = n,
       y1 = -1;
-    for (let y = 0; y < n; y++)
-      {for (let x = 0; x < n; x++) {
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
         if (data[(y * n + x) * 4 + 3]! > 8) {
-          if (x < x0) x0 = x;
-          if (x > x1) x1 = x;
-          if (y < y0) y0 = y;
-          if (y > y1) y1 = y;
+          if (x < x0) {x0 = x;}
+          if (x > x1) {x1 = x;}
+          if (y < y0) {y0 = y;}
+          if (y > y1) {y1 = y;}
         }
-      }}
-    if (x1 < 0) {return;}
+      }
+    }
+    if (x1 < 0) {
+      return;
+    }
     const w = x1 - x0 + 1,
       h = y1 - y0 + 1;
     out.width = w;

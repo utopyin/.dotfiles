@@ -16,10 +16,12 @@
 // color(srgb r g b / a), so that form is read as well as rgb()/rgba().
 export function rgbaOf(color) {
   const m = color && color.match(/rgba?\(([^)]+)\)|color\(srgb\s+([^)]+)\)/);
-  if (!m) {return null;}
+  if (!m) {
+    return null;
+  }
   const p = (m[1] ?? m[2]).split(/[ ,/]+/).filter(Boolean);
   return {
-    a: p.length > 3 ? parseFloat(p[3]) : 1,
+    a: p.length > 3 ? Number.parseFloat(p[3]) : 1,
     b: Number(p[2]),
     g: Number(p[1]),
     r: Number(p[0]),
@@ -50,14 +52,19 @@ export function paintsSurface(
     shadow = true,
   } = {}
 ) {
-  if (alphaOf(cs.backgroundColor, 0) > minAlpha) {return true;}
-  if (image && cs.backgroundImage !== "none") {return true;}
+  if (alphaOf(cs.backgroundColor, 0) > minAlpha) {
+    return true;
+  }
+  if (image && cs.backgroundImage !== "none") {
+    return true;
+  }
   if (
     border &&
     Number.parseFloat(cs.borderTopWidth) > 0 &&
     (!styled || cs.borderTopStyle !== "none")
-  )
-    {return true;}
+  ) {
+    return true;
+  }
   return shadow && !!cs.boxShadow && cs.boxShadow !== "none";
 }
 // A fill or shadow (the near-tangent, pill and padding checks)
@@ -86,7 +93,9 @@ export function visibleThrough(n, root, clipped = false) {
   const r = clipped ? n.getBoundingClientRect() : null;
   for (let a = n; a && a !== root.parentElement; a = a.parentElement) {
     const c = getComputedStyle(a);
-    if (c.display === "none" || c.visibility === "hidden") {return false;}
+    if (c.display === "none" || c.visibility === "hidden") {
+      return false;
+    }
     f *= Number(c.opacity);
     if (clipped && a !== n && /hidden|clip/.test(c.overflowX + c.overflowY)) {
       const b = a.getBoundingClientRect();
@@ -95,8 +104,9 @@ export function visibleThrough(n, root, clipped = false) {
         r.top >= b.bottom - 0.5 ||
         r.right <= b.left + 0.5 ||
         r.left >= b.right - 0.5
-      )
-        {return false;}
+      ) {
+        return false;
+      }
     }
   }
   return f >= 0.5;
@@ -111,8 +121,9 @@ function shown(n, root) {
 // Opacity through every layer from the node up to (not including) stop
 function fadeThrough(n, stop) {
   let o = 1;
-  for (let a = n; a && a !== stop; a = a.parentElement)
-    {o *= Number(getComputedStyle(a).opacity);}
+  for (let a = n; a && a !== stop; a = a.parentElement) {
+    o *= Number(getComputedStyle(a).opacity);
+  }
   return o;
 }
 
@@ -121,7 +132,7 @@ function labelOf(n) {
   const cls =
     typeof n.className === "string" ? n.className.trim().split(/\s+/)[0] : "";
   const text = (n.textContent || "").trim().slice(0, 24);
-  return `${n.tagName.toLowerCase()}${cls ? `.${  cls}` : ""}${text ? ` "${text}"` : ""}`;
+  return `${n.tagName.toLowerCase()}${cls ? `.${cls}` : ""}${text ? ` "${text}"` : ""}`;
 }
 // tag.first-class, for svg too
 function tagOf(n) {
@@ -129,7 +140,7 @@ function tagOf(n) {
     typeof n.className === "string"
       ? n.className.trim().split(/\s+/)[0]
       : (n.className?.baseVal || "").split(/\s+/)[0];
-  return `${n.tagName.toLowerCase()}${cls ? `.${  cls}` : ""}`;
+  return `${n.tagName.toLowerCase()}${cls ? `.${cls}` : ""}`;
 }
 function px(v) {
   return Math.round(v);
@@ -151,7 +162,9 @@ function stageContext(root) {
     : null;
   // The focus on screen, mapped through the zoom
   const focusRect = (() => {
-    if (!zoomView?.dataset.focus) {return null;}
+    if (!zoomView?.dataset.focus) {
+      return null;
+    }
     const [fx, fy, fw, fh] = zoomView.dataset.focus.split(",").map(Number);
     const c = cam.getBoundingClientRect();
     const k = c.width / cam.offsetWidth;
@@ -168,9 +181,8 @@ function stageContext(root) {
     root.closest("[data-specimen]") || root.querySelector("[data-specimen]")
   );
   const fidelity =
-    (
-      root.closest("[data-fidelity]") || root.querySelector("[data-fidelity]")
-    ).dataset.fidelity || "standard";
+    (root.closest("[data-fidelity]") || root.querySelector("[data-fidelity]"))
+      .dataset.fidelity || "standard";
   const gridish =
     '.ss-cursor, .ss-keys, .ss-kb, svg, .ss-chart, .ss-code, .ss-keyboard, [role="grid"], .ss-sheet, .ss-calendar, [data-grid]';
   return {
@@ -212,32 +224,47 @@ function detectClipped({ root, S }) {
     if (
       n.closest(".ss-roll, .ss-count, .ss-cursor, .ss-keys") ||
       (n.closest("svg") && n.tagName.toLowerCase() !== "svg")
-    )
-      {continue;}
-    if (n.children.length && n.tagName.toLowerCase() !== "svg") {continue;}
+    ) {
+      continue;
+    }
+    if (n.children.length && n.tagName.toLowerCase() !== "svg") {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) {continue;}
+    if (r.width < 2 || r.height < 2) {
+      continue;
+    }
     const cs = getComputedStyle(n);
-    if (cs.visibility === "hidden" || Number(cs.opacity) === 0) {continue;}
+    if (cs.visibility === "hidden" || Number(cs.opacity) === 0) {
+      continue;
+    }
     for (let a = n.parentElement; a && root.contains(a); a = a.parentElement) {
       const o = getComputedStyle(a);
-      if (Number(o.opacity) === 0 || Object.hasOwn(a.dataset, "crop")) {break;}
+      if (Number(o.opacity) === 0 || Object.hasOwn(a.dataset, "crop")) {
+        break;
+      }
       const c = a.getBoundingClientRect();
       const visW = Math.min(r.right, c.right) - Math.max(r.left, c.left);
       const visH = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top);
-      if (visW <= 0 || visH <= 0) {break;}
+      if (visW <= 0 || visH <= 0) {
+        break;
+      }
       const cuts = [];
       if (o.overflowX !== "visible") {
-        if (r.left < c.left - 0.5 && c.left > S.left + 2)
-          {cuts.push(`left by ${Math.round(c.left - r.left)}px`);}
-        if (r.right > c.right + 0.5 && c.right < S.right - 2)
-          {cuts.push(`right by ${Math.round(r.right - c.right)}px`);}
+        if (r.left < c.left - 0.5 && c.left > S.left + 2) {
+          cuts.push(`left by ${Math.round(c.left - r.left)}px`);
+        }
+        if (r.right > c.right + 0.5 && c.right < S.right - 2) {
+          cuts.push(`right by ${Math.round(r.right - c.right)}px`);
+        }
       }
       if (o.overflowY !== "visible") {
-        if (r.top < c.top - 0.5 && c.top > S.top + 2)
-          {cuts.push(`top by ${Math.round(c.top - r.top)}px`);}
-        if (r.bottom > c.bottom + 0.5 && c.bottom < S.bottom - 2)
-          {cuts.push(`bottom by ${Math.round(r.bottom - c.bottom)}px`);}
+        if (r.top < c.top - 0.5 && c.top > S.top + 2) {
+          cuts.push(`top by ${Math.round(c.top - r.top)}px`);
+        }
+        if (r.bottom > c.bottom + 0.5 && c.bottom < S.bottom - 2) {
+          cuts.push(`bottom by ${Math.round(r.bottom - c.bottom)}px`);
+        }
       }
       if (cuts.length) {
         out.push(
@@ -245,7 +272,9 @@ function detectClipped({ root, S }) {
         );
         break;
       }
-      if (a === root) {break;}
+      if (a === root) {
+        break;
+      }
     }
   }
   return out;
@@ -261,27 +290,37 @@ function detectPaddingRunIns({ root }) {
     if (
       n.closest(".ss-roll, .ss-count, .ss-cursor, .ss-keys, svg") &&
       n.tagName.toLowerCase() !== "svg"
-    )
-      {continue;}
-    if (n.children.length && n.tagName.toLowerCase() !== "svg") {continue;}
+    ) {
+      continue;
+    }
+    if (n.children.length && n.tagName.toLowerCase() !== "svg") {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) {continue;}
+    if (r.width < 2 || r.height < 2) {
+      continue;
+    }
     const ncs = getComputedStyle(n);
     if (
       ncs.visibility === "hidden" ||
       Number(ncs.opacity) === 0 ||
       ncs.position === "absolute" ||
       ncs.position === "fixed"
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // Faded with its container (a card not shown yet, a row still opening)
-    if (fadeThrough(n, root) < 0.5) {continue;}
+    if (fadeThrough(n, root) < 0.5) {
+      continue;
+    }
     // Spinning or animating leaves: their box swells as they turn (the motion checks judge them)
     if (
       ncs.animationName !== "none" ||
-      (ncs.transform !== "none" && !ncs.transform.startsWith('matrix(1, 0, 0, 1,'))
-    )
-      {continue;}
+      (ncs.transform !== "none" &&
+        !ncs.transform.startsWith("matrix(1, 0, 0, 1,"))
+    ) {
+      continue;
+    }
     let floated = false;
     for (
       let a = n.parentElement;
@@ -291,7 +330,9 @@ function detectPaddingRunIns({ root }) {
       const o = getComputedStyle(a);
       // Past an out-of-flow layer (a popover hanging from a card) the
       // containers above don't own its padding: it is laid over them
-      if (floated) {break;}
+      if (floated) {
+        break;
+      }
       floated = o.position === "absolute" || o.position === "fixed";
       // Pulled out on purpose, or zoomed (its rects are in another scale)
       if (
@@ -299,8 +340,9 @@ function detectPaddingRunIns({ root }) {
         Number.parseFloat(o.marginRight) < 0 ||
         Number.parseFloat(o.marginTop) < 0 ||
         (o.zoom && o.zoom !== "1" && o.zoom !== "normal")
-      )
-        {break;}
+      ) {
+        break;
+      }
       const c = a.getBoundingClientRect();
       // Already hidden by something that clips it (rows scrolled away)
       if (o.overflowX !== "visible" || o.overflowY !== "visible") {
@@ -309,28 +351,40 @@ function detectPaddingRunIns({ root }) {
           r.top >= c.bottom - 1 ||
           r.right <= c.left + 1 ||
           r.left >= c.right - 1
-        )
-          {break;}
+        ) {
+          break;
+        }
       }
       // Padding at the scale the surface is drawn (a phone screen is scaled down)
       const k = a.offsetWidth ? c.width / a.offsetWidth : 1;
       const pad = ["Top", "Right", "Bottom", "Left"].map(
-        (p) => Number.parseFloat(o["padding" + p]) * k
+        (p) => Number.parseFloat(o[`padding${  p}`]) * k
       );
-      if (!surface(o) || Math.max(...pad) < 4 * k) {continue;}
+      if (!surface(o) || Math.max(...pad) < 4 * k) {
+        continue;
+      }
       // An icon tile or chip centers its glyph by design; its padding is not a gutter
-      if (a.offsetWidth < 48 && a.offsetHeight < 48) {break;}
+      if (a.offsetWidth < 48 && a.offsetHeight < 48) {
+        break;
+      }
       const sides = [];
-      if (pad[0] >= 4 * k && r.top < c.top + pad[0] - 2) {sides.push("top");}
-      if (pad[1] >= 4 * k && r.right > c.right - pad[1] + 2)
-        {sides.push("right");}
-      if (pad[2] >= 4 * k && r.bottom > c.bottom - pad[2] + 2)
-        {sides.push("bottom");}
-      if (pad[3] >= 4 * k && r.left < c.left + pad[3] - 2) {sides.push("left");}
-      if (sides.length)
-        {out.push(
+      if (pad[0] >= 4 * k && r.top < c.top + pad[0] - 2) {
+        sides.push("top");
+      }
+      if (pad[1] >= 4 * k && r.right > c.right - pad[1] + 2) {
+        sides.push("right");
+      }
+      if (pad[2] >= 4 * k && r.bottom > c.bottom - pad[2] + 2) {
+        sides.push("bottom");
+      }
+      if (pad[3] >= 4 * k && r.left < c.left + pad[3] - 2) {
+        sides.push("left");
+      }
+      if (sides.length) {
+        out.push(
           `uneven: ${labelOf(n).split(' "')[0]} runs into the ${sides.join(" and ")} padding of ${labelOf(a).split(' "')[0]}`
-        );}
+        );
+      }
       break;
     }
   }
@@ -344,13 +398,19 @@ function detectCoveredCopy({ root }) {
   const out = [];
   const cur = root.querySelector(".ss-cursor[data-pressed]");
   const hit = root.querySelector("[data-pressed]:not(.ss-cursor)");
-  if (!cur || !hit) {return out;}
+  if (!cur || !hit) {
+    return out;
+  }
   let g = null;
   for (const c of cur.querySelectorAll("svg")) {
     const cs = getComputedStyle(c);
-    if (cs.display === "none" || Number(cs.opacity) === 0) {continue;}
+    if (cs.display === "none" || Number(cs.opacity) === 0) {
+      continue;
+    }
     const b = c.getBoundingClientRect();
-    if (b.width < 2) {continue;}
+    if (b.width < 2) {
+      continue;
+    }
     // The glyph's ink fills roughly the middle of its box
     const ix = b.width * 0.2;
     const iy = b.height * 0.15;
@@ -362,12 +422,15 @@ function detectCoveredCopy({ root }) {
     if (
       !t.textContent.trim() ||
       Number(getComputedStyle(t.parentElement).opacity) === 0
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const rg = document.createRange();
     rg.selectNodeContents(t);
     const b = rg.getBoundingClientRect();
-    if (b.width < 1) {continue;}
+    if (b.width < 1) {
+      continue;
+    }
     const w = Math.max(0, Math.min(b.right, g.r) - Math.max(b.left, g.l));
     const h = Math.max(0, Math.min(b.bottom, g.b) - Math.max(b.top, g.t));
     if (w * h > b.width * b.height * 0.12) {
@@ -386,10 +449,17 @@ function detectCoveredCopy({ root }) {
 function detectLopsidedPills({ root, scale }) {
   const out = [];
   const pills = [...root.querySelectorAll("*")].filter((n) => {
-    if (n.closest(".ss-cursor, .ss-keys")) {return false;}
+    if (n.closest(".ss-cursor, .ss-keys")) {
+      return false;
+    }
     const cs = getComputedStyle(n);
-    if (!surface(cs) || cs.visibility === "hidden" || Number(cs.opacity) === 0)
-      {return false;}
+    if (
+      !surface(cs) ||
+      cs.visibility === "hidden" ||
+      Number(cs.opacity) === 0
+    ) {
+      return false;
+    }
     const r = n.getBoundingClientRect();
     // Its own scale (a notification inside a scaled phone screen)
     const k = n.offsetWidth ? r.width / n.offsetWidth : scale;
@@ -429,30 +499,41 @@ function detectLopsidedPills({ root, scale }) {
       "[role=menuitem], [role=option], [role=menuitemradio], [role=menuitemcheckbox], .ss-menu__item"
     ) || !!p.parentElement?.closest("[role=menu], [role=listbox]");
   for (const p of pills) {
-    if (field(p) || row(p)) {continue;}
+    if (field(p) || row(p)) {
+      continue;
+    }
     const r = p.getBoundingClientRect();
     let l = Infinity;
     let rt = -Infinity;
     // Bare text counts as content too (a badge's label)
     // Faded out anywhere up to the pill (a States option not showing) isn't content
     const hid = (e) => {
-      for (let a = e; a && a !== p; a = a.parentElement)
-        {if (Number(getComputedStyle(a).opacity) < 0.05) return true;}
+      for (let a = e; a && a !== p; a = a.parentElement) {
+        if (Number(getComputedStyle(a).opacity) < 0.05) {return true;}
+      }
       return false;
     };
     const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
-      if (!t.textContent.trim() || hid(t.parentElement)) {continue;}
+      if (!t.textContent.trim() || hid(t.parentElement)) {
+        continue;
+      }
       const rg = document.createRange();
       rg.selectNodeContents(t);
       const b = rg.getBoundingClientRect();
-      if (b.width < 1) {continue;}
+      if (b.width < 1) {
+        continue;
+      }
       l = Math.min(l, b.left);
       rt = Math.max(rt, b.right);
     }
     for (const c of p.querySelectorAll("*")) {
-      if (c.children.length && c.tagName.toLowerCase() !== "svg") {continue;}
-      if (c.closest("svg") && c.tagName.toLowerCase() !== "svg") {continue;}
+      if (c.children.length && c.tagName.toLowerCase() !== "svg") {
+        continue;
+      }
+      if (c.closest("svg") && c.tagName.toLowerCase() !== "svg") {
+        continue;
+      }
       const b = c.getBoundingClientRect();
       const ccs = getComputedStyle(c);
       // A knob or thumb is placed on purpose (a switch, a slider)
@@ -461,17 +542,21 @@ function detectLopsidedPills({ root, scale }) {
         Number(ccs.opacity) === 0 ||
         ccs.position === "absolute" ||
         hid(c)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       l = Math.min(l, b.left);
       rt = Math.max(rt, b.right);
     }
-    if (!isFinite(l)) {continue;}
+    if (!isFinite(l)) {
+      continue;
+    }
     const off = Math.abs(l - r.left - (r.right - rt)) / scale;
-    if (off > 3)
-      {out.push(
-        `lopsided: ${labelOf(p).split(' "')[0]}${(p.textContent || "").trim() ? ` "${p.textContent.trim().slice(0, 20)}"` : ""} has ${Math.round((l - r.left) / scale)}px on the left and ${Math.round((r.right - rt) / scale)}px on the right${parseFloat(getComputedStyle(p).flexGrow) > 0 ? "; it is stretched by flex-grow to fill its row, so let it hug its content (flex: none) and fix any overflow by fitting the content, not widening the container" : ""}`
-      );}
+    if (off > 3) {
+      out.push(
+        `lopsided: ${labelOf(p).split(' "')[0]}${(p.textContent || "").trim() ? ` "${p.textContent.trim().slice(0, 20)}"` : ""} has ${Math.round((l - r.left) / scale)}px on the left and ${Math.round((r.right - rt) / scale)}px on the right${Number.parseFloat(getComputedStyle(p).flexGrow) > 0 ? "; it is stretched by flex-grow to fill its row, so let it hug its content (flex: none) and fix any overflow by fitting the content, not widening the container" : ""}`
+      );
+    }
   }
   return out;
 }
@@ -483,7 +568,9 @@ function detectLopsidedPills({ root, scale }) {
 function collectSurfaces({ root, scale }) {
   const surfs = [...root.querySelectorAll("*")]
     .filter((n) => {
-      if (n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")) {return false;}
+      if (n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")) {
+        return false;
+      }
       const cs = getComputedStyle(n);
       // Faded out through a parent counts as faded: a parked popup isn't a surface anyone sees
       if (
@@ -491,11 +578,16 @@ function collectSurfaces({ root, scale }) {
         cs.visibility === "hidden" ||
         fadeThrough(n, root.parentElement) < 0.5 ||
         cs.position === "fixed"
-      )
-        {return false;}
+      ) {
+        return false;
+      }
       // Tilted (a lifted card): its box is never 'almost aligned' with anything
-      if (cs.transform !== "none" && !cs.transform.startsWith('matrix(1, 0, 0, 1,'))
-        {return false;}
+      if (
+        cs.transform !== "none" &&
+        !cs.transform.startsWith("matrix(1, 0, 0, 1,")
+      ) {
+        return false;
+      }
       const r = n.getBoundingClientRect();
       return r.width >= 40 * scale && r.height >= 24 * scale;
     })
@@ -509,7 +601,9 @@ function collectSurfaces({ root, scale }) {
         a = a.parentElement
       ) {
         const o = getComputedStyle(a);
-        if (o.overflowX === "visible" && o.overflowY === "visible") {continue;}
+        if (o.overflowX === "visible" && o.overflowY === "visible") {
+          continue;
+        }
         const c = a.getBoundingClientRect();
         r = {
           bottom: Math.min(r.bottom, c.bottom),
@@ -543,10 +637,11 @@ function detectEdgeTangents({ S, scale }, surfs) {
       ["top", r.top - S.top],
       ["bottom", S.bottom - r.bottom],
     ].filter(([, d]) => nearTangent(d / scale));
-    if (e.length)
-      {out.push(
+    if (e.length) {
+      out.push(
         `near-tangent: ${labelOf(n).split(' "')[0]} sits ${Math.round(e[0][1] / scale)}px from the stage's ${e[0][0]} edge`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -560,7 +655,9 @@ function detectUnclipped({ root, S, scale }, surfs) {
     const o = getComputedStyle(root);
     return o.overflowX !== "visible" || o.overflowY !== "visible";
   })();
-  if (stageClips) {return out;}
+  if (stageClips) {
+    return out;
+  }
   for (const { n, r } of surfs) {
     const past = [
       ["right", r.right - S.right],
@@ -584,13 +681,14 @@ function detectTightBars({ root, scale }) {
   const out = [];
   const bars = [...root.querySelectorAll(".ss-bar")].filter((e) => {
     const r = e.getBoundingClientRect();
-    for (let a = e; a && a !== root; a = a.parentElement)
-      {if (Number(getComputedStyle(a).opacity) < 0.1) return false;}
+    for (let a = e; a && a !== root; a = a.parentElement) {
+      if (Number(getComputedStyle(a).opacity) < 0.1) {return false;}
+    }
     return r.height / scale <= 9 && r.width / scale > 20;
   });
-  outer: for (const a of bars)
-    {for (const c of bars) {
-      if (a === c) continue;
+  outer: for (const a of bars) {
+    for (const c of bars) {
+      if (a === c) {continue;}
       const A = a.getBoundingClientRect(),
         C = c.getBoundingClientRect();
       const k = a.offsetHeight ? A.height / a.offsetHeight : scale;
@@ -607,7 +705,8 @@ function detectTightBars({ root, scale }) {
         );
         break outer;
       }
-    }}
+    }
+  }
   return out;
 }
 
@@ -618,15 +717,16 @@ function detectDoubleCorner({ root }) {
   const clips = [];
   for (let a = root; a && clips.length < 6; a = a.parentElement) {
     const o = getComputedStyle(a);
-    if (o.overflowX !== "visible" || o.overflowY !== "visible")
-      {clips.push({
+    if (o.overflowX !== "visible" || o.overflowY !== "visible") {
+      clips.push({
         a,
         r: a.getBoundingClientRect(),
         rad:
-          parseFloat(o.borderTopLeftRadius) ||
-          parseFloat(o.borderBottomRightRadius) ||
+          Number.parseFloat(o.borderTopLeftRadius) ||
+          Number.parseFloat(o.borderBottomRightRadius) ||
           0,
-      });}
+      });
+    }
   }
   for (let i = 0; i + 1 < clips.length; i++) {
     const A = clips[i],
@@ -648,18 +748,18 @@ function detectDoubleCorner({ root }) {
 function detectPairTangents({ root, scale }, surfs) {
   const out = [];
   const seen = new Set();
-  for (let i = 0; i < surfs.length; i++)
-    {for (let j = i + 1; j < surfs.length; j++) {
+  for (let i = 0; i < surfs.length; i++) {
+    for (let j = i + 1; j < surfs.length; j++) {
       const A = surfs[i],
         B = surfs[j];
-      if (A.n.contains(B.n) || B.n.contains(A.n)) continue;
+      if (A.n.contains(B.n) || B.n.contains(A.n)) {continue;}
       // Inside a floating layer laid over the other (a popover's field over
       // a table): different layers, so only the layer's own edge can graze it,
       // and that pair is checked on its own
       const over = (x, y) => {
         for (let p = x.parentElement; p && p !== root; p = p.parentElement) {
-          if (p.contains(y)) return false;
-          if (!/absolute|fixed/.test(getComputedStyle(p).position)) continue;
+          if (p.contains(y)) {return false;}
+          if (!/absolute|fixed/.test(getComputedStyle(p).position)) {continue;}
           const P = p.getBoundingClientRect(),
             Y = y.getBoundingClientRect();
           if (
@@ -668,11 +768,11 @@ function detectPairTangents({ root, scale }, surfs) {
             P.top < Y.bottom &&
             P.bottom > Y.top
           )
-            return true;
+            {return true;}
         }
         return false;
       };
-      if (over(A.n, B.n) || over(B.n, A.n)) continue;
+      if (over(A.n, B.n) || over(B.n, A.n)) {continue;}
       // Items of one list keep their own rhythm
       // (messages of one thread are one list, though each sits in its own row)
       const thread = A.n.closest(".ss-thread");
@@ -684,27 +784,27 @@ function detectPairTangents({ root, scale }, surfs) {
       const ov = (p, q, P, Q) => Math.min(q, Q) - Math.max(p, P) > 8 * scale;
       const pairs = [];
       if (ov(a.top, a.bottom, b.top, b.bottom))
-        pairs.push(
+        {pairs.push(
           ["left", a.left - b.left],
           ["right", a.right - b.right],
           ["side", b.left - a.right],
           ["side", a.left - b.right]
-        );
+        );}
       if (ov(a.left, a.right, b.left, b.right))
-        pairs.push(
+        {pairs.push(
           ["top", a.top - b.top],
           ["bottom", a.bottom - b.bottom],
           ["gap", b.top - a.bottom],
           ["gap", a.top - b.bottom]
-        );
+        );}
       const hit = pairs.find(
         ([k, d]) =>
           nearTangent(Math.abs(d) / scale) &&
           !(sibs && (k === "gap" || k === "side"))
       );
-      if (!hit) continue;
+      if (!hit) {continue;}
       const key = `${labelOf(A.n)}|${labelOf(B.n)}`;
-      if (seen.has(key)) continue;
+      if (seen.has(key)) {continue;}
       seen.add(key);
       const what =
         hit[0] === "side" || hit[0] === "gap"
@@ -713,7 +813,8 @@ function detectPairTangents({ root, scale }, surfs) {
       out.push(
         `near-tangent: ${labelOf(A.n).split(' "')[0]} and ${labelOf(B.n).split(' "')[0]} ${what} ${Math.round(Math.abs(hit[1]) / scale)}px apart`
       );
-    }}
+    }
+  }
   return out;
 }
 
@@ -728,8 +829,9 @@ function detectTranslucentIcons({ root, S }) {
       svg.closest(
         ".ss-connector, .ss-spinner, .ss-check, .ss-cursor, .ss-keys, .ss-phone__glyphs"
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const r = svg.getBoundingClientRect();
     // Visible and icon-sized: a drawing (an illustration, a faded-out
     // layer) blends its own strokes on purpose
@@ -740,13 +842,15 @@ function detectTranslucentIcons({ root, S }) {
       r.height > 40 * k ||
       r.width / r.height > 2 ||
       r.height / r.width > 2
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     if (
       fadeThrough(svg, root.parentElement) < 0.5 ||
       getComputedStyle(svg).visibility === "hidden"
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     for (const shape of svg.querySelectorAll(
       "path, circle, line, polyline, polygon, rect, ellipse"
     )) {
@@ -762,7 +866,7 @@ function detectTranslucentIcons({ root, S }) {
           : 1;
       if (strokeA < 0.99 || fillA < 0.99) {
         out.push(
-          `translucent icon: ${labelOf(svg.parentElement ?? svg).split(' "')[0]} > svg${svg.getAttribute("class") ? `.${  svg.getAttribute("class").split(" ")[0]}` : ""} (use an opaque color such as --ss-icon, or opacity on the whole svg)`
+          `translucent icon: ${labelOf(svg.parentElement ?? svg).split(' "')[0]} > svg${svg.getAttribute("class") ? `.${svg.getAttribute("class").split(" ")[0]}` : ""} (use an opaque color such as --ss-icon, or opacity on the whole svg)`
         );
         break;
       }
@@ -776,20 +880,23 @@ function detectTranslucentIcons({ root, S }) {
 function detectSkeletonLadder({ root, S, specimen, fidelity, gridish }) {
   const out = [];
   for (const n of specimen ? [] : root.querySelectorAll("*")) {
-    if (n.children.length < 4 || n.closest(gridish) || !painted(n, root))
-      {continue;}
+    if (n.children.length < 4 || n.closest(gridish) || !painted(n, root)) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     if (
       !/flex|grid|block/.test(cs.display) ||
       (cs.display.includes("flex") && cs.flexDirection !== "column")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // A grid of cells (a sheet, a calendar, a board) is not a column of rows
     if (
       cs.display.includes("grid") &&
       cs.gridTemplateColumns.split(" ").length >= 3
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // Rows the crop cuts are the list running off, not a ladder
     const kids = [...n.children].filter((k) => {
       const r = k.getBoundingClientRect();
@@ -801,9 +908,13 @@ function detectSkeletonLadder({ root, S, specimen, fidelity, gridish }) {
         r.top >= S.top - 1
       );
     });
-    if (kids.length < 4) {continue;}
+    if (kids.length < 4) {
+      continue;
+    }
     // A grid, a sheet or a calendar: rows made of cells, not lines of text
-    if (kids.every((k) => k.children.length >= 4)) {continue;}
+    if (kids.every((k) => k.children.length >= 4)) {
+      continue;
+    }
     // Bars are the product's filler. The list the story touches (it holds a
     // target) is judged; so is a still whose frame is mostly this one list.
     // Every other column of bars is furniture and fine
@@ -812,7 +923,9 @@ function detectSkeletonLadder({ root, S, specimen, fidelity, gridish }) {
     // words at all, or a still that is one bar list, is a ladder;
     // realistic is real content everywhere, so any list in frame that is
     // mostly bars is
-    if (fidelity !== "realistic") {break;}
+    if (fidelity !== "realistic") {
+      break;
+    }
     const wordy = (k) =>
       [...k.querySelectorAll("*"), k].some(
         (e) =>
@@ -829,13 +942,17 @@ function detectSkeletonLadder({ root, S, specimen, fidelity, gridish }) {
       const w = wordy(k);
       run = w ? 0 : run + 1;
       best = Math.max(best, run);
-      if (w) {words++;}
-      else {blank++;}
+      if (w) {
+        words++;
+      } else {
+        blank++;
+      }
     }
-    if (fidelity === "realistic" && blank >= 3 && blank > words)
-      {out.push(
+    if (fidelity === "realistic" && blank >= 3 && blank > words) {
+      out.push(
         `skeleton ladder: ${blank} of ${kids.length} rows inside ${labelOf(n).split(' "')[0]} have no words in them at realistic fidelity, where content is real everywhere; give the rows in frame words (Text filler shows them at this fidelity) or drop to standard`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -845,19 +962,22 @@ function detectSkeletonLadder({ root, S, specimen, fidelity, gridish }) {
 function detectLooseList({ root, S, specimen, gridish }) {
   const out = [];
   for (const n of specimen ? [] : root.querySelectorAll("*")) {
-    if (n.children.length < 3 || n.closest(gridish) || !painted(n, root))
-      {continue;}
+    if (n.children.length < 3 || n.closest(gridish) || !painted(n, root)) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     if (
       !/flex|grid|block/.test(cs.display) ||
       (cs.display.includes("flex") && cs.flexDirection !== "column")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     if (
       /^(MAIN|SECTION|ARTICLE|HEADER|FOOTER|FORM)$/.test(n.tagName) ||
       n.classList.contains("ss-thread")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const rows = [...n.children]
       .map((k) => k.getBoundingClientRect())
       .filter(
@@ -868,15 +988,18 @@ function detectLooseList({ root, S, specimen, gridish }) {
           r.bottom <= S.bottom + 1 &&
           r.top >= S.top - 1
       );
-    if (rows.length < 3) {continue;}
+    if (rows.length < 3) {
+      continue;
+    }
     // Alike in size, or they are sections, not rows
     const hs = rows.map((r) => r.height),
       ws = rows.map((r) => r.width);
     if (
       Math.max(...hs) > Math.min(...hs) * 1.5 ||
       Math.max(...ws) > Math.min(...ws) * 1.3
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     rows.sort((a, b) => a.top - b.top);
     const heights = rows.map((r) => r.height).toSorted((a, b) => a - b),
       gaps = rows
@@ -885,10 +1008,11 @@ function detectLooseList({ root, S, specimen, gridish }) {
         .toSorted((a, b) => a - b);
     const h = heights[Math.floor(heights.length / 2)],
       g = gaps[Math.floor(gaps.length / 2)];
-    if (g > Math.max(24, h))
-      {out.push(
+    if (g > Math.max(24, h)) {
+      out.push(
         `loose list: rows inside ${labelOf(n).split(' "')[0]} sit ${Math.round(g)}px apart for ${Math.round(h)}px of row; a list keeps its rows a few pixels apart (the row's padding carries the air) and fills its pane with more rows, not more space`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -911,17 +1035,22 @@ function detectTightControl({ root, S, specimen }) {
       ) ||
       !painted(n, root) ||
       n.querySelector("button")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cs = getComputedStyle(n);
-    if (!surfaced(cs)) {continue;}
+    if (!surfaced(cs)) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width < 24 || r.height < 16 || r.top < S.top || r.bottom > S.bottom)
-      {continue;}
+    if (r.width < 24 || r.height < 16 || r.top < S.top || r.bottom > S.bottom) {
+      continue;
+    }
     if (
       n.getAnimations({ subtree: true }).some((x) => x.playState === "running")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // The nearest painted box whose bottom sits just above this control, overlapping it horizontally
     let worst = null;
     for (const d of root.querySelectorAll("*")) {
@@ -931,31 +1060,39 @@ function detectTightControl({ root, S, specimen }) {
         n.contains(d) ||
         d.closest(".ss-cursor, .ss-keys, svg") ||
         !painted(d, root)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const ds = getComputedStyle(d);
       if (
         !surfaced(ds) &&
         !(Number.parseFloat(ds.borderBottomWidth) > 0) &&
         !/^(INPUT|TEXTAREA)$/.test(d.tagName)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const b = d.getBoundingClientRect();
       if (
         b.width < 24 ||
         b.height < 12 ||
         b.bottom > r.top + 1 ||
         b.bottom < r.top - 8
-      )
-        {continue;}
-      if (Math.min(b.right, r.right) - Math.max(b.left, r.left) < 16) {continue;}
+      ) {
+        continue;
+      }
+      if (Math.min(b.right, r.right) - Math.max(b.left, r.left) < 16) {
+        continue;
+      }
       if (
         d.contains(n) ||
         (d.getBoundingClientRect().height > r.height * 6 && d.contains(n))
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const gap = r.top - b.bottom;
-      if (!worst || gap < worst.gap) {worst = { d, gap };}
+      if (!worst || gap < worst.gap) {
+        worst = { d, gap };
+      }
     }
     if (worst && worst.gap < 8) {
       out.push(
@@ -978,21 +1115,31 @@ function detectInventedMark({ root, specimen }) {
       n.children.length ||
       n.closest(".ss-brand, svg, .ss-cursor, .ss-keys, .ss-avatar") ||
       !painted(n, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const t = (n.textContent || "").trim();
-    if (!/^[A-Z0-9]$/.test(t)) {continue;}
+    if (!/^[A-Z0-9]$/.test(t)) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width < 14 || r.width > 44 || r.height < 14 || r.height > 44)
-      {continue;}
+    if (r.width < 14 || r.width > 44 || r.height < 14 || r.height > 44) {
+      continue;
+    }
     // The tile is the letter's own box or its parent
     const tile = [n, n.parentElement].find((e) => {
-      if (!e) {return false;}
+      if (!e) {
+        return false;
+      }
       const bg = rgbaOf(getComputedStyle(e).backgroundColor);
-      if (!bg || bg.a < 0.5) {return false;}
+      if (!bg || bg.a < 0.5) {
+        return false;
+      }
       return Math.max(bg.r, bg.g, bg.b) - Math.min(bg.r, bg.g, bg.b) > 60;
     });
-    if (!tile) {continue;}
+    if (!tile) {
+      continue;
+    }
     const row = tile.parentElement;
     const words = row ? (row.textContent || "").replace(t, " ") : "";
     const hit = words.match(BRANDS);
@@ -1018,14 +1165,16 @@ function detectNearAligned({ root, specimen }) {
         '.ss-cursor, .ss-keys, .ss-kb, svg, .ss-code, .ss-term, .ss-chart, table, [role="grid"]'
       ) ||
       !painted(n, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     if (
       !/flex|grid|block/.test(cs.display) ||
       (cs.display.includes("flex") && cs.flexDirection !== "column")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     if (
       n
         .getAnimations({ subtree: true })
@@ -1034,16 +1183,18 @@ function detectNearAligned({ root, specimen }) {
             x.playState === "running" &&
             !(x.effect?.getTiming?.().iterations === Infinity)
         )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const firstWords = (k) => {
       for (const e of [k, ...k.querySelectorAll("*")]) {
         if (
           e.closest("svg, .ss-avatar, .ss-bar, .ss-draft[data-editing]") ||
           getComputedStyle(e).display === "none" ||
           getComputedStyle(e).visibility === "hidden"
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         if (
           [...e.childNodes].some(
             (t) => t.nodeType === 3 && t.textContent.trim().length > 1
@@ -1054,21 +1205,26 @@ function detectNearAligned({ root, specimen }) {
             r.width > 8 &&
             getComputedStyle(e).textAlign !== "center" &&
             getComputedStyle(e).textAlign !== "right"
-          )
-            {return { e, r };}
+          ) {
+            return { e, r };
+          }
         }
       }
       return null;
     };
     // Only a small card (a comment, a note): a head line over a body line on one surface
-    if (!visible(n) || n.children.length > 4) {continue;}
+    if (!visible(n) || n.children.length > 4) {
+      continue;
+    }
     const kids = [...n.children].filter(
       (k) => painted(k, root) && k.getBoundingClientRect().height >= 10
     );
     for (let i = 1; i < kids.length; i++) {
       const a = firstWords(kids[i - 1]),
         b = firstWords(kids[i]);
-      if (!a || !b) {continue;}
+      if (!a || !b) {
+        continue;
+      }
       const d = Math.abs(a.r.left - b.r.left);
       // A head line with an avatar, and a body starting under the avatar instead of under the name
       const av = kids[i - 1].querySelector('.ss-avatar, [class*="avatar"]');
@@ -1082,16 +1238,20 @@ function detectNearAligned({ root, specimen }) {
           continue;
         }
       }
-      if (d < 3 || d > 14) {continue;}
+      if (d < 3 || d > 14) {
+        continue;
+      }
       // Both start in the container's left half and overlap horizontally
       const nr = n.getBoundingClientRect();
       if (
         a.r.left > nr.left + nr.width / 2 ||
         b.r.left > nr.left + nr.width / 2
-      )
-        {continue;}
-      if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) < 20)
-        {continue;}
+      ) {
+        continue;
+      }
+      if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) < 20) {
+        continue;
+      }
       out.push(
         `near aligned: ${labelOf(a.e)} and ${labelOf(b.e)} start ${d.toFixed(1)}px apart in ${labelOf(n).split(' "')[0]}; lines in a card share one left edge, or one is indented on purpose by a column (an avatar's width and gap), never by a few pixels`
       );
@@ -1113,8 +1273,9 @@ function detectUnevenInset({ root, S, specimen }) {
         ".ss-cursor, .ss-keys, .ss-kb, .ss-phone__status, svg, .ss-chart"
       ) ||
       !painted(n, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const br = n.getBoundingClientRect();
     if (
       br.width < 120 ||
@@ -1122,8 +1283,9 @@ function detectUnevenInset({ root, S, specimen }) {
       br.height > 80 ||
       br.right > S.right + 1 ||
       br.left < S.left - 1
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     // A fill (over 0.03), a top border or a shadow
     const surfaced = paintsSurface(cs, { border: true, minAlpha: 0.03 });
@@ -1133,16 +1295,22 @@ function detectUnevenInset({ root, S, specimen }) {
       win &&
       br.top - win.getBoundingClientRect().top < 64 &&
       br.width >= win.getBoundingClientRect().width * 0.8;
-    if (!surfaced && !isBar) {continue;}
+    if (!surfaced && !isBar) {
+      continue;
+    }
     const kids = [...n.children].filter((d) => {
       const r = d.getBoundingClientRect();
       return r.width >= 6 && r.height >= 6 && painted(d, root);
     });
-    if (kids.length < 2) {continue;}
+    if (kids.length < 2) {
+      continue;
+    }
     const rows = new Set(
       kids.map((d) => Math.round(d.getBoundingClientRect().top / 8))
     );
-    if (rows.size > 1) {continue;}
+    if (rows.size > 1) {
+      continue;
+    }
     const leftIn =
       Math.min(...kids.map((d) => d.getBoundingClientRect().left)) - br.left;
     const rightIn =
@@ -1152,7 +1320,9 @@ function detectUnevenInset({ root, S, specimen }) {
       (Math.max(...kids.map((d) => d.getBoundingClientRect().right)) -
         Math.min(...kids.map((d) => d.getBoundingClientRect().left))) /
       br.width;
-    if (fill < 0.7) {continue;}
+    if (fill < 0.7) {
+      continue;
+    }
     const lo = Math.min(leftIn, rightIn),
       hi = Math.max(leftIn, rightIn);
     if (hi >= 16 && lo >= 0 && lo < hi * 0.55 && hi - lo >= 6) {
@@ -1175,18 +1345,28 @@ function detectMixedIcons({ root, specimen }) {
         "path, rect, circle, ellipse, polygon, line, polyline"
       ),
     ];
-    if (!shapes.length) {return null;}
+    if (!shapes.length) {
+      return null;
+    }
     let filled = 0,
       stroked = 0;
     for (const s of shapes) {
       const c = getComputedStyle(s);
       const hasFill = c.fill !== "none" && !/rgba\(0, 0, 0, 0\)/.test(c.fill);
-      const hasStroke = c.stroke !== "none" && Number.parseFloat(c.strokeWidth) > 0;
-      if (hasStroke && !hasFill) {stroked++;}
-      else if (hasFill && !hasStroke) {filled++;}
+      const hasStroke =
+        c.stroke !== "none" && Number.parseFloat(c.strokeWidth) > 0;
+      if (hasStroke && !hasFill) {
+        stroked++;
+      } else if (hasFill && !hasStroke) {
+        filled++;
+      }
     }
-    if (filled && !stroked) {return "filled";}
-    if (stroked && !filled) {return "outline";}
+    if (filled && !stroked) {
+      return "filled";
+    }
+    if (stroked && !filled) {
+      return "outline";
+    }
     return null;
   };
   for (const n of specimen
@@ -1194,7 +1374,9 @@ function detectMixedIcons({ root, specimen }) {
     : root.querySelectorAll(
         'nav, aside, ul, [role="list"], [role="toolbar"], .ss-window__side'
       )) {
-    if (n.closest(".ss-cursor, .ss-keys, .ss-kb, .ss-chart")) {continue;}
+    if (n.closest(".ss-cursor, .ss-keys, .ss-kb, .ss-chart")) {
+      continue;
+    }
     const icons = [...n.querySelectorAll("svg")].filter((s) => {
       const r = s.getBoundingClientRect();
       return (
@@ -1208,7 +1390,9 @@ function detectMixedIcons({ root, specimen }) {
         painted(s, root)
       );
     });
-    if (icons.length < 3) {continue;}
+    if (icons.length < 3) {
+      continue;
+    }
     const kinds = icons.map(kind).filter(Boolean);
     const f = kinds.filter((k) => k === "filled").length,
       o = kinds.filter((k) => k === "outline").length;
@@ -1234,12 +1418,17 @@ function detectEmojiIcon({ root, specimen }) {
       n.closest(
         ".ss-cursor, .ss-keys, .ss-kb, svg, .ss-bubble, .ss-tapback, .ss-reaction, .ss-thread, [data-emoji], .ss-notification__body, .ss-message"
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const t = (n.textContent || "").trim();
-    if (!t || t.length > 3 || !emojiRe.test(t)) {continue;}
+    if (!t || t.length > 3 || !emojiRe.test(t)) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width < 8 || r.height < 8 || !painted(n, root)) {continue;}
+    if (r.width < 8 || r.height < 8 || !painted(n, root)) {
+      continue;
+    }
     // Standing alone in a small box beside words, or in a tab or tile: an icon's seat
     const box = n.parentElement;
     const br = box ? box.getBoundingClientRect() : r;
@@ -1266,19 +1455,22 @@ function detectEmojiIcon({ root, specimen }) {
 function detectFatRow({ root, S, specimen, gridish }) {
   const out = [];
   for (const n of specimen ? [] : root.querySelectorAll("*")) {
-    if (n.children.length < 3 || n.closest(gridish) || !painted(n, root))
-      {continue;}
+    if (n.children.length < 3 || n.closest(gridish) || !painted(n, root)) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     if (
       !/flex|grid|block/.test(cs.display) ||
       (cs.display.includes("flex") && cs.flexDirection !== "column")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     if (
       cs.display.includes("grid") &&
       cs.gridTemplateColumns.split(" ").length >= 2
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     let fat = 0,
       rows = 0,
       worst = null;
@@ -1290,37 +1482,48 @@ function detectFatRow({ root, S, specimen, gridish }) {
         r.bottom > S.bottom + 1 ||
         r.top < S.top - 1 ||
         !painted(k, root)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const leaves = [...k.querySelectorAll("*"), k].filter((e) =>
         [...e.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim())
       );
       if (
         !leaves.length ||
         k.querySelector(".ss-bar, .ss-chart, svg + svg, textarea, input")
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const tops = new Set(
         leaves.map((e) => Math.round(e.getBoundingClientRect().top / 6))
       );
-      if (tops.size > 1 || k.textContent.trim().length < 4) {continue;}
+      if (tops.size > 1 || k.textContent.trim().length < 4) {
+        continue;
+      }
       rows++;
       const fs = Math.max(
-        ...leaves.map((e) => Number.parseFloat(getComputedStyle(e).fontSize) || 14)
+        ...leaves.map(
+          (e) => Number.parseFloat(getComputedStyle(e).fontSize) || 14
+        )
       );
       const tw = Math.max(
         ...leaves.map((e) => e.getBoundingClientRect().width)
       );
-      if (tw < r.width * 0.4 || r.width < 120) {continue;}
+      if (tw < r.width * 0.4 || r.width < 120) {
+        continue;
+      }
       if (r.height > fs * 3.4 && r.height > 48) {
         fat++;
-        if (!worst || r.height > worst.h) {worst = { k, h: r.height, fs };}
+        if (!worst || r.height > worst.h) {
+          worst = { fs, h: r.height, k };
+        }
       }
     }
-    if (rows >= 3 && fat >= 2)
-      {out.push(
+    if (rows >= 3 && fat >= 2) {
+      out.push(
         `fat row: ${labelOf(worst.k)} is ${Math.round(worst.h)}px tall for one ${Math.round(worst.fs)}px line (${fat} of ${rows} rows in ${labelOf(n).split(' "')[0]} are); a one-line row is its words plus 8 to 12px of padding each side, and a list fills its pane with more rows, not taller ones`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -1335,11 +1538,15 @@ function detectEmptyPane({ root, S, specimen, fidelity }) {
     : root.querySelectorAll(
         ".ss-phone__screen, .ss-phone__content, .ss-window__body, .ss-window aside, .ss-window nav, [data-pane]"
       )) {
-    if (!painted(n, root) || n.closest(".ss-cursor")) {continue;}
+    if (!painted(n, root) || n.closest(".ss-cursor")) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
     const bottom = Math.min(r.bottom, S.bottom),
       top = Math.max(r.top, S.top);
-    if (bottom - top < 120 || r.width < 80) {continue;}
+    if (bottom - top < 120 || r.width < 80) {
+      continue;
+    }
     // Clipped away by its own window (a side panel slid shut): not in frame
     const vis = { left: r.left, right: r.right };
     for (let a = n.parentElement; a && a !== root; a = a.parentElement) {
@@ -1350,17 +1557,22 @@ function detectEmptyPane({ root, S, specimen, fidelity }) {
         vis.right = Math.min(vis.right, c.right);
       }
     }
-    if (vis.right - vis.left < r.width * 0.5) {continue;}
+    if (vis.right - vis.left < r.width * 0.5) {
+      continue;
+    }
     let low = top;
     for (const d of n.querySelectorAll("*")) {
       if (
         d.closest(
           ".ss-cursor, .ss-keys, .ss-phone__home, .ss-phone__status, .ss-phone__island, .ss-phone__glyphs, .ss-phone__time-bar"
         )
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const dr = d.getBoundingClientRect();
-      if (dr.width < 4 || dr.height < 4 || dr.top >= bottom) {continue;}
+      if (dr.width < 4 || dr.height < 4 || dr.top >= bottom) {
+        continue;
+      }
       const cs = getComputedStyle(d);
       const text = [...d.childNodes].some(
         (t) => t.nodeType === 3 && t.textContent.trim()
@@ -1373,7 +1585,9 @@ function detectEmptyPane({ root, S, specimen, fidelity }) {
       });
       const inked =
         filled || d.tagName === "svg" || d.tagName === "IMG" || text;
-      if (!inked || !painted(d, root)) {continue;}
+      if (!inked || !painted(d, root)) {
+        continue;
+      }
       // A container's own fill is the pane's surface, not content: only a
       // leaf fill (a bar, a disc, a tile) or something small counts
       const paneBg = getComputedStyle(n).backgroundColor;
@@ -1385,19 +1599,22 @@ function detectEmptyPane({ root, S, specimen, fidelity }) {
         d.children.length &&
         dr.height > (bottom - top) * 0.25 &&
         (cs.backgroundColor === paneBg || dr.height >= (bottom - top) * 0.9)
-      )
-        {continue;}
-      if (dr.height >= (bottom - top) * 0.9 && cs.backgroundColor === paneBg)
-        {continue;}
+      ) {
+        continue;
+      }
+      if (dr.height >= (bottom - top) * 0.9 && cs.backgroundColor === paneBg) {
+        continue;
+      }
       low = Math.max(low, Math.min(dr.bottom, bottom));
     }
     const gap = bottom - low;
     const tol =
       fidelity === "realistic" ? 0.3 : (fidelity === "minimal" ? 0.75 : 0.65);
-    if (gap > Math.max(100, (bottom - top) * tol))
-      {out.push(
+    if (gap > Math.max(100, (bottom - top) * tol)) {
+      out.push(
         `empty pane: ${labelOf(n).split(' "')[0]} has ${Math.round(gap)}px of nothing under its last content (${Math.round((gap / (bottom - top)) * 100)}% of its height); fill it with more of the product (rows, a card, the next section) or crop the pane so its content runs off the edge`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -1412,8 +1629,9 @@ function detectTightInset({ root, S, specimen }) {
       !n.children.length ||
       n.closest(".ss-cursor, .ss-keys, .ss-kb, svg") ||
       Object.hasOwn(n.dataset, "crop")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const isWindow =
       /^(ss-window|ss-window__body|ss-window__main|ss-window__side|ss-phone__screen|ss-phone__content)$/.test(
         [...n.classList].find((c) => /^ss-(window|phone)/.test(c)) || ""
@@ -1424,7 +1642,9 @@ function detectTightInset({ root, S, specimen }) {
       visible(n) &&
       (ncs.boxShadow !== "none" || Number.parseFloat(ncs.borderTopWidth) > 0) &&
       Number.parseFloat(ncs.borderTopLeftRadius) >= 6;
-    if ((!isWindow && !card) || specimen) {continue;}
+    if ((!isWindow && !card) || specimen) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
     if (
       r.width < 160 ||
@@ -1433,12 +1653,14 @@ function detectTightInset({ root, S, specimen }) {
       /seg|tab|pill|chip|toolbar/i.test(
         typeof n.className === "string" ? n.className : ""
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     if (
       n.getAnimations({ subtree: true }).some((x) => x.playState === "running")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     for (const d of n.querySelectorAll("*")) {
       if (
         d.children.length ||
@@ -1447,8 +1669,9 @@ function detectTightInset({ root, S, specimen }) {
           "svg, .ss-cursor, .ss-keys, .ss-kb, .ss-bar, .ss-count, [data-crop], .ss-phone__status, .ss-phone__time-bar, .ss-lock, .ss-notification, .ss-island"
         ) ||
         !painted(d, root)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       // Only words whose nearest surface is this one
       let a = d.parentElement,
         owner = null;
@@ -1463,9 +1686,13 @@ function detectTightInset({ root, S, specimen }) {
         }
         a = a.parentElement;
       }
-      if (owner) {continue;}
+      if (owner) {
+        continue;
+      }
       const dr = d.getBoundingClientRect();
-      if (dr.width < 6 || dr.height < 6) {continue;}
+      if (dr.width < 6 || dr.height < 6) {
+        continue;
+      }
       const left = dr.left - r.left,
         right = r.right - dr.right;
       if (left >= 0 && left < 8 && dr.left > S.left + 2) {
@@ -1505,7 +1732,9 @@ function inkedBox(cs) {
 
 function detectUnevenPadding({ root, S, specimen }) {
   const out = [];
-  if (specimen) {return out;}
+  if (specimen) {
+    return out;
+  }
   for (const n of root.querySelectorAll("*")) {
     if (
       !n.children.length ||
@@ -1514,8 +1743,9 @@ function detectUnevenPadding({ root, S, specimen }) {
         ".ss-cursor, .ss-keys, .ss-kb, svg, .ss-phone__status, .ss-phone__island, .ss-phone__home, .ss-phone__glyphs"
       ) ||
       /(^| )ss-(window|phone)/.test([...n.classList].join(" "))
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
     if (
       r.height < 44 ||
@@ -1524,15 +1754,22 @@ function detectUnevenPadding({ root, S, specimen }) {
       r.right > S.right ||
       r.top < S.top ||
       r.bottom > S.bottom
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // The plate or scene wrapper that is most of the stage is framing (a gutter), judged elsewhere
-    if (r.width * r.height >= S.width * S.height * 0.85) {continue;}
+    if (r.width * r.height >= S.width * S.height * 0.85) {
+      continue;
+    }
     const cs = getComputedStyle(n);
-    if (Number(cs.opacity) < 0.95) {continue;}
+    if (Number(cs.opacity) < 0.95) {
+      continue;
+    }
     // A clip-path draws a smaller card than the box (an expanding card held
     // in its slot): the box's edges aren't the card's, so padding can't be read
-    if (cs.clipPath && cs.clipPath !== "none") {continue;}
+    if (cs.clipPath && cs.clipPath !== "none") {
+      continue;
+    }
     // Mid-transition (an entrance slide, a fade) isn't a layout: judge it at rest
     const idle = (x) =>
       x.effect?.target?.closest?.(
@@ -1542,16 +1779,21 @@ function detectUnevenPadding({ root, S, specimen }) {
       n
         .getAnimations({ subtree: true })
         .some((x) => x.playState === "running" && !idle(x))
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // The kit's popover paints its surface on ::before, so it reads as bare to visible()
-    if (!visible(n) && !n.matches(".ss-popover")) {continue;}
+    if (!visible(n) && !n.matches(".ss-popover")) {
+      continue;
+    }
     let u = null;
     let svgOnly = true,
       leaves = 0;
     for (const d of n.querySelectorAll("*")) {
       const figure = d.matches(".ss-count, .ss-roll");
-      if (d.closest(".ss-count, .ss-roll") && !figure) {continue;}
+      if (d.closest(".ss-count, .ss-roll") && !figure) {
+        continue;
+      }
       // A box drawn on a container (a draft's typing ring) is content at its own edge
       const dcs = d.children.length ? getComputedStyle(d) : null;
       const ringed =
@@ -1566,9 +1808,12 @@ function detectUnevenPadding({ root, S, specimen }) {
         d.tagName.toLowerCase() !== "svg" &&
         !figure &&
         !ringed
-      )
-        {continue;}
-      if (d.closest("svg") && d.tagName.toLowerCase() !== "svg") {continue;}
+      ) {
+        continue;
+      }
+      if (d.closest("svg") && d.tagName.toLowerCase() !== "svg") {
+        continue;
+      }
       const dr = d.getBoundingClientRect();
       const ds = getComputedStyle(d);
       if (
@@ -1576,16 +1821,20 @@ function detectUnevenPadding({ root, S, specimen }) {
         dr.height < 2 ||
         ds.visibility === "hidden" ||
         Number(ds.opacity) === 0
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       // Faded out through a parent (a States option not showing) isn't content anyone sees
       let faded = false;
-      for (let a = d.parentElement; a && a !== n; a = a.parentElement)
-        {if (Number(getComputedStyle(a).opacity) < 0.05) {
+      for (let a = d.parentElement; a && a !== n; a = a.parentElement) {
+        if (Number(getComputedStyle(a).opacity) < 0.05) {
           faded = true;
           break;
-        }}
-      if (faded) {continue;}
+        }
+      }
+      if (faded) {
+        continue;
+      }
       // Wholly outside the box it is an overlay or a hidden piece, not content; an illustration
       // straddling the edge (a mascot on a card's rim) is clamped to the box
       if (
@@ -1593,10 +1842,13 @@ function detectUnevenPadding({ root, S, specimen }) {
         dr.top >= r.bottom ||
         dr.right <= r.left ||
         dr.left >= r.right
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       leaves++;
-      if (d.tagName.toLowerCase() !== "svg") {svgOnly = false;}
+      if (d.tagName.toLowerCase() !== "svg") {
+        svgOnly = false;
+      }
       // A bare text box (a label with its own padding) is judged by its words, not its box
       let ink = dr;
       if (
@@ -1608,13 +1860,14 @@ function detectUnevenPadding({ root, S, specimen }) {
         const rg = document.createRange();
         rg.selectNodeContents(d);
         const tr = rg.getBoundingClientRect();
-        if (tr.width > 0)
-          {ink = {
+        if (tr.width > 0) {
+          ink = {
+            bottom: Math.min(tr.bottom, dr.bottom),
             left: Math.max(tr.left, dr.left),
             right: Math.min(tr.right, dr.right),
             top: Math.max(tr.top, dr.top),
-            bottom: Math.min(tr.bottom, dr.bottom),
-          };}
+          };
+        }
       }
       const box =
         d.tagName.toLowerCase() === "svg" ||
@@ -1635,14 +1888,20 @@ function detectUnevenPadding({ root, S, specimen }) {
           }
         : { b: box.bottom, l: box.left, r: box.right, t: box.top };
     }
-    if (!u) {continue;}
+    if (!u) {
+      continue;
+    }
     // An icon tile or a chip (a small box) is sized by eye, not padded
-    if (r.width < 80 && r.height < 80) {continue;}
+    if (r.width < 80 && r.height < 80) {
+      continue;
+    }
     // An edge the container's own clip hides (a card running off its tile) is not judged
-    const vis = { top: r.top, bottom: r.bottom };
+    const vis = { bottom: r.bottom, top: r.top };
     for (let a = n.parentElement; a && a !== root; a = a.parentElement) {
       const o = getComputedStyle(a);
-      if (o.overflowY === "visible" && !Object.hasOwn(a.dataset, "crop")) {continue;}
+      if (o.overflowY === "visible" && !Object.hasOwn(a.dataset, "crop")) {
+        continue;
+      }
       const c = a.getBoundingClientRect();
       vis.top = Math.max(vis.top, c.top);
       vis.bottom = Math.min(vis.bottom, c.bottom);
@@ -1652,7 +1911,9 @@ function detectUnevenPadding({ root, S, specimen }) {
     const L = u.l - r.left,
       T = u.t - r.top,
       B = r.bottom - u.b;
-    if (L < 8) {continue;}
+    if (L < 8) {
+      continue;
+    }
     const tight = [];
     // A gap a quarter short of the side and at least 3px off reads as a
     // miss, not a choice (14px under a button with 24px at the side)
@@ -1664,14 +1925,17 @@ function detectUnevenPadding({ root, S, specimen }) {
     const proportion =
       (Math.abs(T - B) < 2 && Math.min(T, B) >= 6) ||
       (r.height < 72 && r.width > r.height * 4 && Math.abs(T - B) <= 3);
-    if (!proportion && !bottomHidden && short(B))
-      {tight.push(`bottom ${Math.round(B)}px`);}
-    if (!proportion && !topHidden && short(T))
-      {tight.push(`top ${Math.round(T)}px`);}
-    if (tight.length)
-      {out.push(
+    if (!proportion && !bottomHidden && short(B)) {
+      tight.push(`bottom ${Math.round(B)}px`);
+    }
+    if (!proportion && !topHidden && short(T)) {
+      tight.push(`top ${Math.round(T)}px`);
+    }
+    if (tight.length) {
+      out.push(
         `uneven padding: ${labelOf(n).split(' "')[0]} has ${tight.join(", ")} against ${Math.round(L)}px at the side; a card pads its content the same on every side (the outer radius is the inner radius plus the padding)`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -1687,12 +1951,17 @@ function detectUnevenGutters({ root, specimen }) {
       c.closest(".ss-cursor, .ss-keys, .ss-kb, svg, .ss-popover, .ss-toast") ||
       !visible(c) ||
       !painted(c, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // Cards inside an app's own panes are its layout; only a card, window or phone set on a tile or plate is framed
-    if (c.parentElement?.closest(".ss-window, .ss-phone")) {continue;}
+    if (c.parentElement?.closest(".ss-window, .ss-phone")) {
+      continue;
+    }
     const cr = c.getBoundingClientRect();
-    if (cr.width < 120 || cr.height < 60) {continue;}
+    if (cr.width < 120 || cr.height < 60) {
+      continue;
+    }
     // A satellite or overlay laid over another surface (a card straddling a window) is composed, not set on a tile
     const under = document.elementsFromPoint(
       cr.left + cr.width / 2,
@@ -1707,15 +1976,22 @@ function detectUnevenGutters({ root, specimen }) {
           visible(e) &&
           e.getBoundingClientRect().width >= 40
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // The surface it sits on may be outside the stage: a bento tile holding a stage per picture
     let p = c.parentElement;
-    while (p && p !== document.body && !visible(p)) {p = p.parentElement;}
-    if (!p || p === document.body) {continue;}
+    while (p && p !== document.body && !visible(p)) {
+      p = p.parentElement;
+    }
+    if (!p || p === document.body) {
+      continue;
+    }
     const pr = p.getBoundingClientRect();
     // The window or phone filling its plate is framing, judged elsewhere; a row in a list is a layout
-    if (cr.width > pr.width * 0.92 || cr.width < pr.width * 0.3) {continue;}
+    if (cr.width > pr.width * 0.92 || cr.width < pr.width * 0.3) {
+      continue;
+    }
     // Cut by any clip on the way up (an invisible stage, a cropped tile): a bleed, a deliberate crop
     let cut = false;
     for (
@@ -1724,7 +2000,9 @@ function detectUnevenGutters({ root, specimen }) {
       a = a.parentElement
     ) {
       if (getComputedStyle(a).overflow === "visible") {
-        if (a === p) {break;}
+        if (a === p) {
+          break;
+        }
         continue;
       }
       const ar = a.getBoundingClientRect();
@@ -1736,9 +2014,13 @@ function detectUnevenGutters({ root, specimen }) {
         cut = true;
         break;
       }
-      if (a === p) {break;}
+      if (a === p) {
+        break;
+      }
     }
-    if (cut) {continue;}
+    if (cut) {
+      continue;
+    }
     const vis = { bottom: pr.bottom, left: pr.left, right: pr.right };
     const gaps = {
       bottom: vis.bottom - cr.bottom,
@@ -1746,13 +2028,16 @@ function detectUnevenGutters({ root, specimen }) {
       right: vis.right - cr.right,
     };
     // Any edge at or past the visible edge is a bleed: a deliberate crop
-    if (Object.values(gaps).some((g) => g <= 1)) {continue;}
+    if (Object.values(gaps).some((g) => g <= 1)) {
+      continue;
+    }
     const lo = Math.min(gaps.left, gaps.right, gaps.bottom),
       hi = Math.max(gaps.left, gaps.right, gaps.bottom);
-    if (hi - lo >= 14 && hi > lo * 1.6)
-      {out.push(
+    if (hi - lo >= 14 && hi > lo * 1.6) {
+      out.push(
         `uneven gutters: ${labelOf(c).split(' "')[0]} sits ${Math.round(gaps.left)}px from the left of ${labelOf(p).split(' "')[0]}, ${Math.round(gaps.right)}px from the right and ${Math.round(gaps.bottom)}px from the bottom; bleed it off an edge, or keep one gutter on every side it doesn't bleed`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -1766,16 +2051,18 @@ function detectPillInset({ root, specimen }) {
       c.closest('.ss-cursor, .ss-keys, .ss-kb, svg, table, [role="grid"]') ||
       !visible(c) ||
       !painted(c, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cr = c.getBoundingClientRect();
     const cs = getComputedStyle(c);
     if (
       cr.height < 14 ||
       cr.height > 40 ||
       Number.parseFloat(cs.borderTopLeftRadius) < cr.height * 0.4
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     if (
       c
         .getAnimations({ subtree: true })
@@ -1784,31 +2071,40 @@ function detectPillInset({ root, specimen }) {
             x.playState === "running" &&
             !(x.effect?.getTiming?.().iterations === Infinity)
         )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     let p = c.parentElement;
-    while (p && p !== root && !visible(p)) {p = p.parentElement;}
-    if (!p || p === root) {continue;}
+    while (p && p !== root && !visible(p)) {
+      p = p.parentElement;
+    }
+    if (!p || p === root) {
+      continue;
+    }
     const pr = p.getBoundingClientRect();
     if (
       pr.height > 52 ||
       pr.height < cr.height + 4 ||
       Number.parseFloat(getComputedStyle(p).borderTopLeftRadius) < 4
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const v = (cr.top - pr.top + (pr.bottom - cr.bottom)) / 2;
     const l = cr.left - pr.left,
       r = pr.right - cr.right;
     const side = l <= r ? l : r;
     // Only a pill at one end of a field, button or bar: a tag in the middle of a row is a layout
-    if (side < 0 || v < 0 || side > Math.max(24, v * 3)) {continue;}
+    if (side < 0 || v < 0 || side > Math.max(24, v * 3)) {
+      continue;
+    }
     if (
       Math.abs(side - v) >= 3.5 &&
       Math.max(side, v) > Math.min(side, v) * 1.5
-    )
-      {out.push(
+    ) {
+      out.push(
         `uneven inset: ${labelOf(c).split(' "')[0]} sits ${Math.round(side)}px from the ${l <= r ? "left" : "right"} of ${labelOf(p).split(' "')[0]} but ${Math.round(v)}px from its top and bottom; a pill inside a field or button keeps one inset all round`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -1841,23 +2137,31 @@ function detectTightStack({ root }) {
         Number(c.opacity) < 0.05 ||
         c.visibility === "hidden" ||
         c.display === "none"
-      )
-        {return false;}
+      ) {
+        return false;
+      }
     }
     return true;
   };
   const leafOf = (d) => {
-    if (getComputedStyle(d).display === "inline") {return null;}
-    if (textLeaf(d)) {return d;}
+    if (getComputedStyle(d).display === "inline") {
+      return null;
+    }
+    if (textLeaf(d)) {
+      return d;
+    }
     if (
       d.querySelector("svg, img") ||
       d.closest(
         "svg, .ss-cursor, .ss-keys, .ss-kb, .ss-count, .ss-roll, .ss-code"
       )
-    )
-      {return null;}
+    ) {
+      return null;
+    }
     const r = d.getBoundingClientRect();
-    if (r.height > 40) {return null;}
+    if (r.height > 40) {
+      return null;
+    }
     return (
       [...d.querySelectorAll("*")].find(
         (e) => textLeaf(e) && showing(e) && e.getBoundingClientRect().width >= 8
@@ -1868,14 +2172,19 @@ function detectTightStack({ root }) {
     if (
       n.closest(".ss-cursor, .ss-keys, .ss-kb, svg, .ss-code") ||
       !painted(n, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const kids = [...n.children].map(leafOf).filter(Boolean);
-    if (kids.length < 2 || kids.length > 3) {continue;}
+    if (kids.length < 2 || kids.length > 3) {
+      continue;
+    }
     for (let i = 1; i < kids.length; i++) {
       const a = kids[i - 1],
         b = kids[i];
-      if (seen.has(b)) {continue;}
+      if (seen.has(b)) {
+        continue;
+      }
       const ar = a.getBoundingClientRect(),
         br = b.getBoundingClientRect();
       if (
@@ -1883,8 +2192,9 @@ function detectTightStack({ root }) {
         br.width < 8 ||
         br.top < ar.bottom - 1 ||
         Math.min(ar.right, br.right) - Math.max(ar.left, br.left) < 8
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       // Judge the first words of each line, not a wrapper row (a name beside its time)
       const lead_el = (d) =>
         [d, ...d.querySelectorAll("*")].find((e) =>
@@ -1898,13 +2208,14 @@ function detectTightStack({ root }) {
         ca.fontSize === cb.fontSize &&
         ca.color === cb.color &&
         ca.fontWeight === cb.fontWeight
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const lead = (c) =>
         Math.max(
           0,
-          (Number.parseFloat(c.lineHeight) || Number.parseFloat(c.fontSize) * 1.2) -
-            Number.parseFloat(c.fontSize)
+          (Number.parseFloat(c.lineHeight) ||
+            Number.parseFloat(c.fontSize) * 1.2) - Number.parseFloat(c.fontSize)
         ) / 2;
       const ink = br.top - ar.bottom + lead(ca) + lead(cb);
       if (ink < 3) {
@@ -1936,11 +2247,10 @@ function detectKitOverride() {
   const hits = [];
   for (const sheet of document.styleSheets) {
     const owner = sheet.ownerNode;
-    const id =
-      owner.dataset.viteDevId ||
-      owner?.getAttribute?.("href") ||
-      "";
-    if (!id || /\/kit\/|\/playground\//.test(id)) {continue;}
+    const id = owner.dataset.viteDevId || owner?.getAttribute?.("href") || "";
+    if (!id || /\/kit\/|\/playground\//.test(id)) {
+      continue;
+    }
     let rules;
     try {
       rules = sheet.cssRules;
@@ -1981,31 +2291,40 @@ function detectKitOverride() {
             /(^|[^-])(top|left|right|bottom|transform|position|inset)\s*:/.test(
               css
             );
-          if (/\.ss-(bar|text)\b/.test(subj)) {continue;}
+          if (/\.ss-(bar|text)\b/.test(subj)) {
+            continue;
+          }
           // The example's own class on the same element: a variant the author owns
           if (
             !inner.test(subj) &&
             /\.(?!ss-)[a-z][a-z0-9-]*\.ss-|\.ss-[a-z0-9-]+\.(?!ss-)[a-z]/.test(
               subj
             )
-          )
-            {continue;}
-          if (!guarded.test(subj)) {continue;}
+          ) {
+            continue;
+          }
+          if (!guarded.test(subj)) {
+            continue;
+          }
           if (
             (inner.test(subj) && (sized || moved)) ||
             (/\.ss-/.test(subj) && sized)
-          )
-            {hits.push(r.selectorText.trim().replace(/^&\s*/, "").slice(0, 60));}
+          ) {
+            hits.push(r.selectorText.trim().replace(/^&\s*/, "").slice(0, 60));
+          }
         }
-        if (r.cssRules) {walk(r.cssRules);}
+        if (r.cssRules) {
+          walk(r.cssRules);
+        }
       }
     };
     walk(rules);
   }
-  for (const sel of [...new Set(hits)].slice(0, 6))
-    {out.push(
+  for (const sel of [...new Set(hits)].slice(0, 6)) {
+    out.push(
       `kit override: ${sel} is restyled by the example's own CSS (position, size or spacing); a kit part's geometry is the kit's. Style your own class, pass the part's props, or set its tokens`
-    );}
+    );
+  }
   return out;
 }
 
@@ -2018,10 +2337,13 @@ function detectClippedGlyph({ root }) {
       svg.closest(
         ".ss-cursor, .ss-keys, .ss-kb, .ss-chart, .ss-connector, .ss-check, .ss-spinner, .ss-icon, .ss-window__bar, .ss-phone, .ss-toggle"
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const r = svg.getBoundingClientRect();
-    if (r.width < 8 || r.width > 160 || r.height > 160) {continue;}
+    if (r.width < 8 || r.width > 160 || r.height > 160) {
+      continue;
+    }
     let box;
     try {
       box = svg.getBBox();
@@ -2029,7 +2351,9 @@ function detectClippedGlyph({ root }) {
       continue;
     }
     const vb = (svg.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
-    if (vb.length !== 4 || !box.width) {continue;}
+    if (vb.length !== 4 || !box.width) {
+      continue;
+    }
     const over = Math.max(
       vb[0] - box.x,
       vb[1] - box.y,
@@ -2043,10 +2367,11 @@ function detectClippedGlyph({ root }) {
             svg
         ).strokeWidth
       ) || 0;
-    if (over > stroke / 2 + 0.25)
-      {out.push(
+    if (over > stroke / 2 + 0.25) {
+      out.push(
         `clipped glyph: ${labelOf(svg.parentElement ?? svg).split(' "')[0]} > svg draws ${over.toFixed(1)} units past its viewBox, so a stroke is cut off; fit the drawing inside the box`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -2069,9 +2394,13 @@ function detectUnsizedText({ root }) {
   root.style.fontSize = was;
   const seen = new Set();
   els.forEach((n, i) => {
-    if (before[i] !== "16px" || after[i] !== "17px") {return;}
+    if (before[i] !== "16px" || after[i] !== "17px") {
+      return;
+    }
     const label = labelOf(n);
-    if (seen.has(label)) {return;}
+    if (seen.has(label)) {
+      return;
+    }
     seen.add(label);
     out.push(
       `unsized text: ${label} is 16px only because nothing sized it, the stage's baseline, not the product's; app text inside a window is about 12 to 14px, so give it a size`
@@ -2088,25 +2417,35 @@ function detectUnitWrapped({ root }) {
     if (
       n.closest("svg, .ss-cursor, .ss-keys, .ss-kb, .ss-count, .ss-roll") ||
       !painted(n, root)
-    )
-      {continue;}
-    if (Number.parseFloat(getComputedStyle(n).fontSize) < 28) {continue;}
+    ) {
+      continue;
+    }
+    if (Number.parseFloat(getComputedStyle(n).fontSize) < 28) {
+      continue;
+    }
     const own = [...n.childNodes].find(
       (t) => t.nodeType === 3 && t.textContent.trim().length >= 2
     );
-    if (!own) {continue;}
+    if (!own) {
+      continue;
+    }
     for (const u of n.children) {
       const txt = u.textContent.trim();
-      if (!txt || txt.length > 4 || u.querySelector("*")) {continue;}
+      if (!txt || txt.length > 4 || u.querySelector("*")) {
+        continue;
+      }
       const range = document.createRange();
       range.selectNodeContents(own);
       const num = range.getBoundingClientRect(),
         ur = u.getBoundingClientRect();
-      if (ur.width < 2 || ur.height < 2) {continue;}
-      if (ur.top >= num.bottom - 2)
-        {out.push(
+      if (ur.width < 2 || ur.height < 2) {
+        continue;
+      }
+      if (ur.top >= num.bottom - 2) {
+        out.push(
           `unit wrapped: "${txt}" fell under ${labelOf(n)}; a stat is one line, so size the number to its tile with the unit on (or put the unit in the lead line) and keep the pair nowrap`
-        );}
+        );
+      }
     }
   }
   return out;
@@ -2122,8 +2461,9 @@ function detectOnionSkin({ root }) {
     if (
       n.closest("svg, .ss-cursor, .ss-keys, .ss-kb, .ss-facepile") ||
       !painted(n, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // Judged at rest: a bar fading out over the one fading in is a crossfade, not a fill
     const settled = (d) =>
       fadeThrough(d, root) >= 0.95 &&
@@ -2134,11 +2474,11 @@ function detectOnionSkin({ root }) {
       const a = alphaFill(d);
       return a > 0.02 && a < 0.98 && !d.closest(".ss-facepile") && settled(d);
     });
-    for (let i = 0; i < kids.length; i++)
-      {for (let j = i + 1; j < kids.length; j++) {
+    for (let i = 0; i < kids.length; i++) {
+      for (let j = i + 1; j < kids.length; j++) {
         const a = kids[i].getBoundingClientRect(),
           b = kids[j].getBoundingClientRect();
-        if (a.width < 6 || b.width < 6) continue;
+        if (a.width < 6 || b.width < 6) {continue;}
         const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left),
           oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox > 2 && oy > 2 && !reported.has(kids[j])) {
@@ -2147,7 +2487,8 @@ function detectOnionSkin({ root }) {
             `onion skin: ${labelOf(kids[i])} and ${labelOf(kids[j])} overlap with a see-through fill, so the overlap paints darker; a pile of faces is the kit's Facepile, and anything else that overlaps takes an opaque fill (--ss-fill)`
           );
         }
-      }}
+      }
+    }
   }
   return out;
 }
@@ -2162,8 +2503,9 @@ function detectTightMark({ root }) {
       n.closest(
         ".ss-cursor, .ss-keys, .ss-kb, svg, .ss-check, .ss-spinner, .ss-avatar"
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
     if (
       r.width < 4 ||
@@ -2171,29 +2513,40 @@ function detectTightMark({ root }) {
       r.height < 4 ||
       r.height > 10 ||
       Math.abs(r.width - r.height) > 1
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     if (
       Number.parseFloat(cs.borderRadius) < r.width / 2 - 0.5 ||
       alphaOf(cs.backgroundColor, 0) < 0.5 ||
       !painted(n, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     if (
       n.closest(
         ".ss-chart, .ss-menu, .ss-badge, .ss-toast, .ss-notification, .ss-phone__glyphs, .ss-segmented, .ss-toggle, .ss-window__bar, .ss-window__lights, .ss-seg"
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const row = n.parentElement;
-    if (!row) {continue;}
+    if (!row) {
+      continue;
+    }
     for (const c of row.children) {
-      if (c === n || c.closest(".ss-cursor")) {continue;}
+      if (c === n || c.closest(".ss-cursor")) {
+        continue;
+      }
       const cr = c.getBoundingClientRect();
-      if (cr.width < 8 || cr.height < 8 || !painted(c, root)) {continue;}
+      if (cr.width < 8 || cr.height < 8 || !painted(c, root)) {
+        continue;
+      }
       const vert = Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top);
-      if (vert <= 0) {continue;}
+      if (vert <= 0) {
+        continue;
+      }
       const gap = Math.max(cr.left - r.right, r.left - cr.right);
       if (gap >= 0 && gap < 5) {
         out.push(
@@ -2203,10 +2556,11 @@ function detectTightMark({ root }) {
       }
     }
     const rr = row.getBoundingClientRect();
-    if (visible(row) && (r.left < rr.left + 1 || r.right > rr.right - 1))
-      {out.push(
+    if (visible(row) && (r.left < rr.left + 1 || r.right > rr.right - 1)) {
+      out.push(
         `tight mark: ${labelOf(n)} sits outside ${labelOf(row)}'s fill; a status dot stays inside the row's own inset`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -2223,8 +2577,9 @@ function detectRowRhythm({ root, scale }) {
       const b = c.getBoundingClientRect();
       return b.height >= 1 && Number(getComputedStyle(c).opacity) > 0;
     });
-    if (kids.length < 2 || !n.className || typeof n.className !== "string")
-      {continue;}
+    if (kids.length < 2 || !n.className || typeof n.className !== "string") {
+      continue;
+    }
     // Its own scale (inside a Camera's zoom, a scaled phone)
     const k = n.offsetWidth
       ? n.getBoundingClientRect().width / n.offsetWidth
@@ -2233,15 +2588,21 @@ function detectRowRhythm({ root, scale }) {
     // a stack of surfaces; only a text line or a bar (or a row holding
     // bars, judged by the bars) counts as a line
     const line = (c) => {
-      if (c.classList.contains("ss-bar")) {return c.getBoundingClientRect();}
-      if (c.children.length === 0 && (c.textContent || "").trim())
-        {return c.getBoundingClientRect();}
-      if (surface(getComputedStyle(c)) || (c.textContent || "").trim())
-        {return null;}
+      if (c.classList.contains("ss-bar")) {
+        return c.getBoundingClientRect();
+      }
+      if (c.children.length === 0 && (c.textContent || "").trim()) {
+        return c.getBoundingClientRect();
+      }
+      if (surface(getComputedStyle(c)) || (c.textContent || "").trim()) {
+        return null;
+      }
       const bars = [...c.querySelectorAll(".ss-bar")].map((x) =>
         x.getBoundingClientRect()
       );
-      if (!bars.length) {return null;}
+      if (!bars.length) {
+        return null;
+      }
       return {
         bottom: Math.max(...bars.map((x) => x.bottom)),
         height:
@@ -2253,9 +2614,13 @@ function detectRowRhythm({ root, scale }) {
     };
     const a = line(kids[0]);
     const b = line(kids[1]);
-    if (!a || !b || a.height > 24 * k || b.height > 24 * k) {continue;}
+    if (!a || !b || a.height > 24 * k || b.height > 24 * k) {
+      continue;
+    }
     // Stacked and left-aligned, the way a block of lines sits
-    if (Math.abs(a.left - b.left) > 1 || b.top < a.bottom - 1) {continue;}
+    if (Math.abs(a.left - b.left) > 1 || b.top < a.bottom - 1) {
+      continue;
+    }
     const key = n.className.split(" ")[0];
     // Judged on the ink, not the boxes: a bar is all ink, a line of text
     // about its cap height around the line's middle. Equal pitch is wrong:
@@ -2279,16 +2644,18 @@ function detectRowRhythm({ root, scale }) {
       list.length < 3 ||
       !list.some((x) => x.real) ||
       list.every((x) => x.real)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const real = list.filter((x) => x.real).map((x) => x.gap);
     const fake = list.filter((x) => !x.real).map((x) => x.gap);
     const r = real.reduce((s, v) => s + v, 0) / real.length;
     const f = fake.reduce((s, v) => s + v, 0) / fake.length;
-    if (Math.abs(r - f) > 1.5)
-      {out.push(
+    if (Math.abs(r - f) > 1.5) {
+      out.push(
         `tight lines: .${key} leaves ${Math.round(r)}px between the lines' ink in a real row and ${Math.round(f)}px between the bars in a placeholder row; match the air between the marks, not the line pitch`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -2300,23 +2667,35 @@ function detectRowRhythm({ root, scale }) {
 function detectHalfPixelGlyph({ root }) {
   const out = [];
   for (const g of root.querySelectorAll("svg")) {
-    if (g.closest(".ss-cursor, .ss-keys") || g.parentElement?.closest("svg"))
-      {continue;}
+    if (g.closest(".ss-cursor, .ss-keys") || g.parentElement?.closest("svg")) {
+      continue;
+    }
     const box = g.parentElement;
-    if (!box || !shown(g, root)) {continue;}
+    if (!box || !shown(g, root)) {
+      continue;
+    }
     const moves = (c) =>
       (c.transitionDuration.split(",").some((d) => Number.parseFloat(d) > 0) &&
         /all|transform|scale/.test(c.transitionProperty)) ||
       c.animationName !== "none";
     let host = null;
-    for (let a = box, i = 0; a && i < 3 && a !== root; a = a.parentElement, i++)
-      {if (moves(getComputedStyle(a))) {
+    for (
+      let a = box, i = 0;
+      a && i < 3 && a !== root;
+      a = a.parentElement, i++
+    ) {
+      if (moves(getComputedStyle(a))) {
         host = a;
         break;
-      }}
-    if (!host) {continue;}
+      }
+    }
+    if (!host) {
+      continue;
+    }
     const bc = getComputedStyle(box);
-    if (!/flex|grid/.test(bc.display)) {continue;}
+    if (!/flex|grid/.test(bc.display)) {
+      continue;
+    }
     const gw = g.width?.baseVal?.value || g.getBoundingClientRect().width;
     const gh = g.height?.baseVal?.value || g.getBoundingClientRect().height;
     const iw =
@@ -2328,7 +2707,9 @@ function detectHalfPixelGlyph({ root }) {
       Number.parseFloat(bc.paddingTop) -
       Number.parseFloat(bc.paddingBottom);
     const odd = (room) => Number.isInteger(room) && Math.abs(room) % 2 === 1;
-    if (!Number.isInteger(gw) || !Number.isInteger(iw)) {continue;}
+    if (!Number.isInteger(gw) || !Number.isInteger(iw)) {
+      continue;
+    }
     if (odd(iw - gw) || odd(ih - gh)) {
       const even =
         gw % 2 ? `${gw - 1} or ${gw + 1}px` : `${gw}px in an even box`;
@@ -2345,9 +2726,13 @@ function detectHalfPixelGlyph({ root }) {
 function detectSqueezed({ root }) {
   const out = [];
   for (const n of root.querySelectorAll("*")) {
-    if (n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")) {continue;}
+    if (n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")) {
+      continue;
+    }
     const p = n.parentElement;
-    if (!p || !/flex/.test(getComputedStyle(p).display)) {continue;}
+    if (!p || !/flex/.test(getComputedStyle(p).display)) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     // A Bar line gives way in a narrow row by design (Bar shrink)
     if (
@@ -2356,19 +2741,25 @@ function detectSqueezed({ root }) {
       !hasSurface(cs) ||
       !shown(n, root) ||
       n.matches(".ss-bar[data-shrink]")
-    )
-      {continue;}
-    if ((n.textContent || "").trim().length > 3) {continue;}
+    ) {
+      continue;
+    }
+    if ((n.textContent || "").trim().length > 3) {
+      continue;
+    }
     const now = n.getBoundingClientRect();
-    if (now.width < 8 || now.width > 120) {continue;}
+    if (now.width < 8 || now.width > 120) {
+      continue;
+    }
     const was = n.style.flexShrink;
     n.style.flexShrink = "0";
     const full = n.getBoundingClientRect().width;
     n.style.flexShrink = was;
-    if (full - now.width >= 1.5)
-      {out.push(
+    if (full - now.width >= 1.5) {
+      out.push(
         `squeezed: ${tagOf(n)} is set ${Math.round(full)}px wide but its flex row shrinks it to ${Math.round(now.width)}px${Math.abs(full - now.height) < 1.5 ? ", narrower than it is tall" : ""}; give it flex: none`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -2387,7 +2778,9 @@ function frameContext(ctx) {
     a = a.parentElement
   ) {
     const o = getComputedStyle(a);
-    if (o.overflowX === "visible" && o.overflowY === "visible") {continue;}
+    if (o.overflowX === "visible" && o.overflowY === "visible") {
+      continue;
+    }
     const c = a.getBoundingClientRect();
     if (o.overflowX !== "visible") {
       V.left = Math.max(V.left, c.left);
@@ -2438,7 +2831,9 @@ function ownClip(n, r0, root) {
   };
   for (let a = n.parentElement; a && a !== root; a = a.parentElement) {
     const o = getComputedStyle(a);
-    if (o.overflowX === "visible" && o.overflowY === "visible") {continue;}
+    if (o.overflowX === "visible" && o.overflowY === "visible") {
+      continue;
+    }
     const c = a.getBoundingClientRect();
     if (o.overflowX !== "visible") {
       r.left = Math.max(r.left, c.left);
@@ -2452,8 +2847,9 @@ function ownClip(n, r0, root) {
   return r.right - r.left < 2 || r.bottom - r.top < 2 ? null : r;
 }
 function animating(n, busy, root) {
-  for (let a = n; a && a !== root; a = a.parentElement)
-    {if (busy.has(a)) return true;}
+  for (let a = n; a && a !== root; a = a.parentElement) {
+    if (busy.has(a)) {return true;}
+  }
   return false;
 }
 function shownArea(r, V) {
@@ -2465,8 +2861,12 @@ function shownArea(r, V) {
 // A satellite: an absolute surface with its own shadow, or a phone (its
 // positioned wrapper carries no shadow of its own)
 function satellite(n, root) {
-  if (!shown(n, root)) {return false;}
-  if (n.classList?.contains("ss-phone")) {return true;}
+  if (!shown(n, root)) {
+    return false;
+  }
+  if (n.classList?.contains("ss-phone")) {
+    return true;
+  }
   const c = getComputedStyle(n);
   return c.position === "absolute" && !!c.boxShadow && c.boxShadow !== "none";
 }
@@ -2482,7 +2882,9 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
   let gutter = null;
   // Twin satellites: two of about one width straddling the same hero edge read as a stack of cards
   const twinSatellites = (edge) => {
-    if (!hero) {return;}
+    if (!hero) {
+      return;
+    }
     const sats = [...root.querySelectorAll("*")].filter(
       (n) =>
         !hero.contains(n) &&
@@ -2495,13 +2897,13 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
       const b = n.getBoundingClientRect();
       return b.width >= 120 && b.left < edge - 4 && b.right > edge + 4;
     });
-    for (let i = 0; i < crossing.length; i++)
-      {for (let j = i + 1; j < crossing.length; j++) {
+    for (let i = 0; i < crossing.length; i++) {
+      for (let j = i + 1; j < crossing.length; j++) {
         if (
           crossing[i].contains(crossing[j]) ||
           crossing[j].contains(crossing[i])
         )
-          continue;
+          {continue;}
         const a = crossing[i].getBoundingClientRect(),
           b = crossing[j].getBoundingClientRect();
         if (
@@ -2513,7 +2915,8 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
           );
           return;
         }
-      }}
+      }
+    }
   };
   if (
     !zoomView &&
@@ -2538,25 +2941,29 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
       const status = hero.querySelector(
         ".ss-phone__status, .ss-phone__time, .ss-island, .ss-phone__island"
       );
-      if (!status || status.getBoundingClientRect().bottom <= V.top + 1)
-        {wrong = wrong.filter((k) => k !== "top");}
+      if (!status || status.getBoundingClientRect().bottom <= V.top + 1) {
+        wrong = wrong.filter((k) => k !== "top");
+      }
     }
-    if (wrong.length)
-      {out.push(
+    if (wrong.length) {
+      out.push(
         `framing: ${name} is cut on the ${wrong.join(" and ")} (${wrong.map((k) => `${px(-m[k])}px`).join(", ")}); the top-left holds the chrome that says what this is, so a window bleeds off the right and bottom only`
-      );}
+      );
+    }
     // Near misses and slivers: an edge just short of the crop, or just past
     // it, reads as a mistake. Pull it in to a full gutter, or run it well past.
     const g0 = Math.max(m.top, 16);
     for (const k of ["right", "bottom"]) {
-      if (m[k] >= 0.5 && m[k] < g0 * 0.75)
-        {out.push(
+      if (m[k] >= 0.5 && m[k] < g0 * 0.75) {
+        out.push(
           `framing: ${name} ends ${px(m[k])}px short of the ${k} edge; give it a full gutter (${px(g0)}px) or run it well past the edge so it is clearly masked`
-        );}
-      if (m[k] < -1 && m[k] > -24)
-        {out.push(
+        );
+      }
+      if (m[k] < -1 && m[k] > -24) {
+        out.push(
           `framing: ${name} runs only ${px(-m[k])}px past the ${k} edge, which reads as a mistake, not a bleed; pull it inside or run it well past`
-        );}
+        );
+      }
     }
     // Proportions: a desktop window reads as its device, landscape. Whole,
     // it is clearly wider than tall; bled, what shows is at least square.
@@ -2570,10 +2977,11 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
       const vw = Math.min(r.right, V.right) - Math.max(r.left, V.left);
       const vh = Math.min(r.bottom, V.bottom) - Math.max(r.top, V.top);
       const whole = !bled.length;
-      if ((whole && vw / vh < 1.25) || (!whole && vw / vh < 1))
-        {out.push(
+      if ((whole && vw / vh < 1.25) || (!whole && vw / vh < 1)) {
+        out.push(
           `framing: ${name} shows ${px(vw)}x${px(vh)}, ${whole ? "nearly square" : "narrower than tall"} for a desktop window; change the crop (bleed it) or the layout rather than squash the app`
-        );}
+        );
+      }
     }
     if (!bled.length) {
       gutter = Math.min(m.left, m.top);
@@ -2587,14 +2995,16 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
         stageW >= 560 &&
         Math.min(m.left, m.right, m.top, m.bottom) >= 12 &&
         (r.right - r.left) * (r.bottom - r.top) < stageW * stageH * 0.82
-      )
-        {out.push(
+      ) {
+        out.push(
           `framing: ${name} floats whole in the stage with ${px(m.left)}/${px(m.right)}/${px(m.top)}/${px(m.bottom)}px of air around it; a hero's window bleeds off one or two edges with one gutter, or fills the stage, so the product carries the frame (see examples/hero-demo, examples/chat-diff)`
-        );}
-      if (Math.abs(m.left - m.right) > 2 || Math.abs(m.top - m.bottom) > 2)
-        {out.push(
+        );
+      }
+      if (Math.abs(m.left - m.right) > 2 || Math.abs(m.top - m.bottom) > 2) {
+        out.push(
           `framing: ${name} is whole but off center (left ${px(m.left)}, right ${px(m.right)}, top ${px(m.top)}, bottom ${px(m.bottom)}px in the visible crop); a whole window gets even margins`
-        );}
+        );
+      }
     } else if (!wrong.length && bled.includes("right")) {
       gutter = m.top;
       // A satellite living in the left column (straddling the window's
@@ -2605,9 +3015,12 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
           hero.contains(n) ||
           n.contains(hero) ||
           n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")
-        )
-          {return false;}
-        if (!satellite(n, root)) {return false;}
+        ) {
+          return false;
+        }
+        if (!satellite(n, root)) {
+          return false;
+        }
         const b = n.getBoundingClientRect();
         return (
           b.left < r.left - 4 &&
@@ -2616,7 +3029,9 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
           b.top < V.bottom
         );
       });
-      if (straddles) {out.push("SAT_SIDE");}
+      if (straddles) {
+        out.push("SAT_SIDE");
+      }
       twinSatellites(r.left);
       // A hero inside one cell of a grid (a bento tile among tiles) takes the tile's own padding, not the stage's gutter
       const cell = hero.closest("[data-crop]");
@@ -2627,10 +3042,11 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
         [...cell.parentElement.children].filter((c) =>
           Object.hasOwn(c.dataset, "crop")
         ).length >= 2;
-      if (!inTile && Math.abs(m.top - m.left) > 2)
-        {out.push(
+      if (!inTile && Math.abs(m.top - m.left) > 2) {
+        out.push(
           `framing: corner bleed with a ${px(m.top)}px gutter above ${name} but ${px(m.left)}px to its left, as seen in the final crop; one gutter, the same on both (check any wrapper that trims the stage)`
-        );}
+        );
+      }
     } else if (!wrong.length) {
       gutter = m.top;
       // The same waiver for a satellite on either side of a window bled off
@@ -2640,9 +3056,12 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
           hero.contains(n) ||
           n.contains(hero) ||
           n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")
-        )
-          {return false;}
-        if (!satellite(n, root)) {return false;}
+        ) {
+          return false;
+        }
+        if (!satellite(n, root)) {
+          return false;
+        }
         const b = n.getBoundingClientRect();
         // Only on the side with the wider column: that is what it explains
         const edge = m.left > m.right ? r.left : r.right;
@@ -2653,12 +3072,15 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
           b.top < V.bottom
         );
       });
-      if (straddles) {out.push("SAT_SIDE");}
+      if (straddles) {
+        out.push("SAT_SIDE");
+      }
       twinSatellites(m.left > m.right ? r.left : r.right);
-      if (Math.abs(m.left - m.right) > 2)
-        {out.push(
+      if (Math.abs(m.left - m.right) > 2) {
+        out.push(
           `framing: ${name} runs off the bottom but sits off center (left ${px(m.left)}, right ${px(m.right)}px); bled off the bottom alone it is centered with equal side gutters. Run it off the right as well (a corner bleed, the default), center it, or fill the wider column with a satellite straddling that edge (a device pair)`
-        );}
+        );
+      }
     }
   }
   return { gutter, out };
@@ -2667,15 +3089,18 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
 // Satellites: other raised surfaces near an edge sit one gutter from it
 function detectSatelliteGutters({ root, V, busy, hero, gutter }) {
   const out = [];
-  if (!(gutter !== null && gutter > 4)) {return out;}
+  if (!(gutter !== null && gutter > 4)) {
+    return out;
+  }
   for (const n of root.querySelectorAll("*")) {
     if (
       n === hero ||
       hero?.contains(n) ||
       n.contains(hero) ||
       n.closest(".ss-cursor, .ss-keys, .ss-kb, svg, .ss-popover")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     if (
       cs.position !== "absolute" ||
@@ -2683,11 +3108,13 @@ function detectSatelliteGutters({ root, V, busy, hero, gutter }) {
       cs.boxShadow === "none" ||
       !shown(n, root) ||
       animating(n, busy, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width * r.height < 0.03 * (V.right - V.left) * (V.bottom - V.top))
-      {continue;}
+    if (r.width * r.height < 0.03 * (V.right - V.left) * (V.bottom - V.top)) {
+      continue;
+    }
     const d = {
       bottom: V.bottom - r.bottom,
       left: r.left - V.left,
@@ -2698,10 +3125,11 @@ function detectSatelliteGutters({ root, V, busy, hero, gutter }) {
       Object.entries(d)
         .filter(([, v]) => v >= 0)
         .toSorted((x, y) => x[1] - y[1])[0] ?? [];
-    if (edge && dist < gutter * 1.6 && Math.abs(dist - gutter) > 2)
-      {out.push(
+    if (edge && dist < gutter * 1.6 && Math.abs(dist - gutter) > 2) {
+      out.push(
         `framing: satellite ${tagOf(n)} sits ${px(dist)}px from the ${edge} edge where the gutter is ${px(gutter)}px; satellites keep the one gutter`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -2711,7 +3139,9 @@ function detectSatelliteGutters({ root, V, busy, hero, gutter }) {
 // Pushed in, everything round the focus is cropped by design.
 function detectBoxEdges({ root, V, busy, hero, gutter, zoomView }) {
   const out = [];
-  if (zoomView) {return out;}
+  if (zoomView) {
+    return out;
+  }
   const near = gutter && gutter > 4 ? gutter * 0.75 : 12;
   for (const n of root.querySelectorAll("*")) {
     if (
@@ -2719,25 +3149,29 @@ function detectBoxEdges({ root, V, busy, hero, gutter, zoomView }) {
       hero?.contains(n) ||
       n.contains(hero) ||
       n.closest(".ss-cursor, .ss-keys, .ss-kb, svg, .ss-popover, [data-crop]")
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     if (
       !(hasSurface(cs) || cs.borderTopStyle === "dashed") ||
       !shown(n, root) ||
       animating(n, busy, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width * r.height < 0.03 * (V.right - V.left) * (V.bottom - V.top))
-      {continue;}
+    if (r.width * r.height < 0.03 * (V.right - V.left) * (V.bottom - V.top)) {
+      continue;
+    }
     if (
       n.parentElement &&
       n.parentElement !== root &&
       n.parentElement.closest("[class]") &&
       hasSurface(getComputedStyle(n.parentElement))
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const d = {
       bottom: V.bottom - r.bottom,
       left: r.left - V.left,
@@ -2745,14 +3179,15 @@ function detectBoxEdges({ root, V, busy, hero, gutter, zoomView }) {
       top: r.top - V.top,
     };
     for (const [k, v] of Object.entries(d)) {
-      if (v >= 0.5 && v < near)
-        {out.push(
+      if (v >= 0.5 && v < near) {
+        out.push(
           `framing: ${tagOf(n)} ends ${px(v)}px short of the ${k} edge; give it a full gutter or run it well past so it is masked`
-        );}
-      else if (v < -1 && v > -24)
-        {out.push(
+        );
+      } else if (v < -1 && v > -24) {
+        out.push(
           `framing: ${tagOf(n)} runs only ${px(-v)}px past the ${k} edge, a sliver that reads as a mistake; pull it inside or run it well past`
-        );}
+        );
+      }
     }
   }
   return out;
@@ -2763,16 +3198,21 @@ function detectBoxEdges({ root, V, busy, hero, gutter, zoomView }) {
 // as a mistake. Show enough of it to read, or none.
 function detectSliverColumn({ root, V, busy, zoomView }) {
   const out = [];
-  if (zoomView) {return out;}
+  if (zoomView) {
+    return out;
+  }
   for (const n of root.querySelectorAll("*")) {
     if (
       n.closest(".ss-cursor, .ss-keys, .ss-kb, svg, [data-crop], .ss-count") ||
       !shown(n, root) ||
       animating(n, busy, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cs = getComputedStyle(n);
-    if (!(hasSurface(cs) || Number.parseFloat(cs.borderLeftWidth) > 0)) {continue;}
+    if (!(hasSurface(cs) || Number.parseFloat(cs.borderLeftWidth) > 0)) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
     const vis = V.right - r.left;
     if (
@@ -2780,8 +3220,9 @@ function detectSliverColumn({ root, V, busy, zoomView }) {
       r.right < V.right + 1 ||
       vis < 1 ||
       r.width < vis + 8
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const k = n.offsetWidth ? r.width / n.offsetWidth : 1;
     if (vis / k < 56) {
       out.push(
@@ -2811,9 +3252,13 @@ function detectOverlayRoom({ root, S, V, hero, gutter, zoomView }) {
       : 0
   );
   for (const n of root.querySelectorAll(OVERLAY)) {
-    if (n.parentElement?.closest(OVERLAY) || !shown(n, root)) {continue;}
+    if (n.parentElement?.closest(OVERLAY) || !shown(n, root)) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width < 8 || r.height < 8) {continue;}
+    if (r.width < 8 || r.height < 8) {
+      continue;
+    }
     const d = {
       bottom: V.bottom - r.bottom,
       left: r.left - V.left,
@@ -2833,13 +3278,16 @@ function detectOverlayRoom({ root, S, V, hero, gutter, zoomView }) {
             ? hr.right > V.right + 2
             : hr.bottom > V.bottom + 2);
     const need = heroBleeds && hero.contains(n) ? 16 : room;
-    if (v < need - 2)
-      {out.push(
+    if (v < need - 2) {
+      out.push(
         `framing: ${tagOf(n)} opens ${v < 0 ? "past" : "within a gutter of"} the stage's ${edge} edge; what the story opens sits wholly inside, a gutter (${px(need)}px) clear, so place its trigger where it has room or open it the other way`
-      );}
+      );
+    }
     // Keycaps showing over what is open (a short stage, a menu reaching the bottom)
     for (const k of root.querySelectorAll(".ss-keys")) {
-      if (Number(getComputedStyle(k).opacity) < 0.5) {continue;}
+      if (Number(getComputedStyle(k).opacity) < 0.5) {
+        continue;
+      }
       for (const c of k.children) {
         const b = c.getBoundingClientRect();
         if (
@@ -2850,10 +3298,13 @@ function detectOverlayRoom({ root, S, V, hero, gutter, zoomView }) {
             b.top < r.bottom + 6 &&
             b.bottom > r.top - 6
           )
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         // Riding the popover's bottom edge (center on or below it) is a placement; inside it is a collision
-        if ((b.top + b.bottom) / 2 >= r.bottom - 2) {continue;}
+        if ((b.top + b.bottom) / 2 >= r.bottom - 2) {
+          continue;
+        }
         out.push(
           `framing: keycaps overlap ${tagOf(n)}; move them clear (Stage keys="top", "bottom-left" or "bottom-right") or give the stage the room`
         );
@@ -2871,11 +3322,15 @@ function detectOverlayRoom({ root, S, V, hero, gutter, zoomView }) {
 function detectTouchingText({ root }) {
   const out = [];
   for (const n of root.querySelectorAll("*")) {
-    if (n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")) {continue;}
+    if (n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")) {
+      continue;
+    }
     const texts = [...n.childNodes].filter(
       (c) => c.nodeType === 3 && c.textContent.trim()
     );
-    if (!texts.length || !shown(n, root)) {continue;}
+    if (!texts.length || !shown(n, root)) {
+      continue;
+    }
     const range = document.createRange();
     range.setStart(texts[0], 0);
     range.setEnd(texts.at(-1), texts.at(-1).length);
@@ -2891,7 +3346,9 @@ function detectTouchingText({ root }) {
         t.height
       );
     }
-    if (t.width < 2) {continue;}
+    if (t.width < 2) {
+      continue;
+    }
     const p = n.parentElement;
     const pairs = [
       ...(p ? [...p.children].filter((c) => c !== n).map((c) => [c, p]) : []),
@@ -2904,33 +3361,41 @@ function detectTouchingText({ root }) {
         cc.position === "absolute" ||
         c.closest(".ss-cursor") ||
         !shown(c, root)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       // Turning or scaled (a spinner): its drawn box swells past its slot,
       // so the slot is judged by the gap, not the ink
       if (
         cc.transform !== "none" ||
         c.getAnimations().some((x) => x.playState === "running")
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       // A Roll's own pieces (the rolling part and the text around it) are one run of text
-      if (n.closest(".ss-roll, .ss-count") && c.closest(".ss-roll, .ss-count"))
-        {continue;}
+      if (
+        n.closest(".ss-roll, .ss-count") &&
+        c.closest(".ss-roll, .ss-count")
+      ) {
+        continue;
+      }
       // An empty cell (a gutter column with nothing in it on this line) paints nothing to touch
       if (
         !hasSurface(cc) &&
         c.tagName.toLowerCase() !== "svg" &&
         !(c.textContent || "").trim() &&
         !c.querySelector("svg, img, .ss-bar")
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       // A repeated set (a facepile, a row of chips) is spaced by design
       if (
         tagOf(c) === tagOf(n) &&
         typeof n.className === "string" &&
         n.className
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       // A bare cell (a grid column, a span of words) is judged by its words,
       // a surface (a field, a chip) by its box
       let b = c.getBoundingClientRect();
@@ -2943,7 +3408,9 @@ function detectTouchingText({ root }) {
         rr.selectNodeContents(c);
         b = rr.getBoundingClientRect();
       }
-      if (b.width < 4 || b.height < 4 || c.contains(n)) {continue;}
+      if (b.width < 4 || b.height < 4 || c.contains(n)) {
+        continue;
+      }
       // On one line: overlapping and centered alike (a big clock's glyph box
       // reaches up past the date above it without sharing its line)
       const sameLine =
@@ -2951,7 +3418,9 @@ function detectTouchingText({ root }) {
           0.5 * Math.min(t.height, b.height) &&
         Math.abs((t.top + t.bottom) / 2 - (b.top + b.bottom) / 2) <
           0.5 * Math.min(t.height, b.height);
-      if (!sameLine) {continue;}
+      if (!sameLine) {
+        continue;
+      }
       const d =
         b.left >= t.right - 1
           ? b.left - t.right
@@ -2959,10 +3428,11 @@ function detectTouchingText({ root }) {
             ? t.left - b.right
             : -1);
       const fixed = Number.parseFloat(getComputedStyle(holder).columnGap) >= 4;
-      if (d < 5 && !(fixed && d >= 2))
-        {out.push(
+      if (d < 5 && !(fixed && d >= 2)) {
+        out.push(
           `touching: ${tagOf(n)} "${n.textContent.trim().slice(0, 18)}" is ${d < 0 ? "overlapping" : `${px(d)}px from`} ${tagOf(c)}; text never touches a neighboring box, so hold the pair apart with a fixed gap (gap: 8-12px), not leftover space`
-        );}
+        );
+      }
     }
   }
   return out;
@@ -2980,10 +3450,14 @@ function detectDraftHang({ root }) {
   for (const box of root.querySelectorAll(
     ".ss-draft[data-editing] > .ss-draft__box"
   )) {
-    if (!visibleThrough(box, root)) {continue;}
+    if (!visibleThrough(box, root)) {
+      continue;
+    }
     const b = box.getBoundingClientRect();
     const words = box.querySelector(".ss-draft__typed, .ss-draft__ph");
-    if (!words) {continue;}
+    if (!words) {
+      continue;
+    }
     const range = document.createRange();
     range.selectNodeContents(words);
     const w =
@@ -2996,10 +3470,13 @@ function detectDraftHang({ root }) {
         cs.boxShadow !== "none" ||
         (cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
           cs.backgroundColor !== "transparent")
-      )
-        {break;}
+      ) {
+        break;
+      }
     }
-    if (!card) {continue;}
+    if (!card) {
+      continue;
+    }
     const walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
     for (let t = walk.nextNode(); t; t = walk.nextNode()) {
       // Words, not an avatar's initial: a full-width box's words may happen to line up with that
@@ -3008,12 +3485,15 @@ function detectDraftHang({ root }) {
         box.contains(t) ||
         t.parentElement.closest(".ss-avatar") ||
         !visibleThrough(t.parentElement, root)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const r = document.createRange();
       r.selectNodeContents(t);
       const tr = r.getBoundingClientRect();
-      if (tr.bottom > b.top + 1 || tr.width < 8) {continue;}
+      if (tr.bottom > b.top + 1 || tr.width < 8) {
+        continue;
+      }
       const hang = tr.left - b.left;
       if (hang >= 1.5 && hang <= 24 && Math.abs(w.left - tr.left) <= 2) {
         out.push(
@@ -3048,17 +3528,20 @@ function detectBylineGap({ root }) {
         ".ss-cursor, .ss-keys, .ss-kb, svg, .ss-code, .ss-term, .ss-draft__size, .ss-draft__ph, .ss-count, .ss-roll, .ss-notification"
       ) ||
       !visibleThrough(el, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const ls = lines(t);
-    if (!ls.length) {continue;}
+    if (!ls.length) {
+      continue;
+    }
     const cs = getComputedStyle(el);
     texts.push({
       cs,
       el,
       first: ls[0],
       last: ls.at(-1),
-      size: parseFloat(cs.fontSize),
+      size: Number.parseFloat(cs.fontSize),
       t,
       weight: Number(cs.fontWeight) || 400,
     });
@@ -3071,8 +3554,9 @@ function detectBylineGap({ root }) {
       b.cs.whiteSpace === "nowrap" ||
       b.cs.textOverflow === "ellipsis" ||
       seen.has(b.el)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     let name = null;
     for (const n of texts) {
       if (
@@ -3080,22 +3564,29 @@ function detectBylineGap({ root }) {
         n.weight < 600 ||
         n.weight <= b.weight ||
         Math.abs(n.first.left - b.first.left) > 2
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       if (
         n.last.bottom > b.first.top + 1 ||
         n.last.bottom < b.first.top - b.size * 2.2
-      )
-        {continue;}
-      if (!name || n.last.bottom > name.last.bottom) {name = n;}
+      ) {
+        continue;
+      }
+      if (!name || n.last.bottom > name.last.bottom) {
+        name = n;
+      }
     }
-    if (!name) {continue;}
+    if (!name) {
+      continue;
+    }
     // An author has an avatar just left of the name (a round face 16 to 48px); a title over its subtitle doesn't
     const midY = (name.first.top + name.first.bottom) / 2;
     // (by geometry: the stage's layers often take no pointer events, so hit-testing can't find it)
     let near = name.el;
-    for (let i = 0; i < 4 && near.parentElement && near !== root; i++)
-      {near = near.parentElement;}
+    for (let i = 0; i < 4 && near.parentElement && near !== root; i++) {
+      near = near.parentElement;
+    }
     const face = [...near.querySelectorAll("*")].some((e) => {
       const r = e.getBoundingClientRect();
       if (
@@ -3106,14 +3597,17 @@ function detectBylineGap({ root }) {
         r.right < name.first.left - 44 ||
         r.top > midY ||
         r.bottom < midY
-      )
-        {return false;}
+      ) {
+        return false;
+      }
       const br = getComputedStyle(e).borderTopLeftRadius;
       return br.endsWith("%")
         ? Number.parseFloat(br) >= 40
         : Number.parseFloat(br) >= r.width * 0.4;
     });
-    if (!face) {continue;}
+    if (!face) {
+      continue;
+    }
     // Em boxes to ink: the name's baseline sits about 0.21em above its box's foot, the body's capitals 0.27em below its top
     const base =
       name.last.bottom - (name.last.height - name.size) / 2 - name.size * 0.21;
@@ -3151,8 +3645,9 @@ function detectPseudoRing({ root }) {
       n.closest(".ss-cursor, .ss-keys, .ss-kb, svg") ||
       !shown(n, root) ||
       !(n.textContent || "").trim()
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // The ring as a pseudo-element, or as an empty child span of its own
     const layers = [
       ...["::before", "::after"].map((w) => [
@@ -3170,12 +3665,15 @@ function detectPseudoRing({ root }) {
         ps.position !== "absolute" ||
         Number.parseFloat(ps.opacity) < 0.3 ||
         ps.display === "none"
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const ring =
         (ps.boxShadow !== "none" && ink(ps.boxShadow)) ||
         (Number.parseFloat(ps.borderTopWidth) > 0 && ink(ps.borderTopColor));
-      if (!ring || getComputedStyle(n).position === "static") {continue;}
+      if (!ring || getComputedStyle(n).position === "static") {
+        continue;
+      }
       const E = n.getBoundingClientRect();
       const ins = ["top", "right", "bottom", "left"].map((k) =>
         ps[k].endsWith("px") ? Number.parseFloat(ps[k]) : Number.NaN
@@ -3186,8 +3684,9 @@ function detectPseudoRing({ root }) {
         !ins.some((v) => v < 0) ||
         ins.some((v) => v < -16) ||
         n.closest(".ss-popover, .ss-menu, .ss-toast")
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       // An outer shadow ring (a soft halo) paints its spread beyond the box
       const spread = Math.max(
         0,
@@ -3211,7 +3710,9 @@ function detectPseudoRing({ root }) {
         right: E.right - ins[1] + spread,
         top: E.top + ins[0] - spread,
       };
-      if (R.right - R.left < 8 || R.bottom - R.top < 8) {continue;}
+      if (R.right - R.left < 8 || R.bottom - R.top < 8) {
+        continue;
+      }
       // Words of a neighbor under the ring
       const box = n.parentElement?.parentElement || n.parentElement;
       let hit = null;
@@ -3222,12 +3723,15 @@ function detectPseudoRing({ root }) {
             !t.textContent.trim() ||
             n.contains(t) ||
             !shown(t.parentElement, root)
-          )
-            {continue;}
+          ) {
+            continue;
+          }
           const r = document.createRange();
           r.selectNodeContents(t);
           for (const b of r.getClientRects()) {
-            if (b.width < 2) {continue;}
+            if (b.width < 2) {
+              continue;
+            }
             if (
               Math.min(b.right, R.right) - Math.max(b.left, R.left) > 1 &&
               Math.min(b.bottom, R.bottom) - Math.max(b.top, R.top) > -2
@@ -3242,7 +3746,9 @@ function detectPseudoRing({ root }) {
       let past = null;
       for (let a = n.parentElement; a && a !== root; a = a.parentElement) {
         const as = getComputedStyle(a);
-        if (!hasSurface(as) && as.overflowX === "visible") {continue;}
+        if (!hasSurface(as) && as.overflowX === "visible") {
+          continue;
+        }
         const A = a.getBoundingClientRect();
         const over = Math.max(
           A.left - R.left,
@@ -3250,7 +3756,9 @@ function detectPseudoRing({ root }) {
           A.top - R.top,
           R.bottom - A.bottom
         );
-        if (over > 0.5) {past = { a, over };}
+        if (over > 0.5) {
+          past = { a, over };
+        }
         break;
       }
       // Off its column: the ring's edge a few px outside the column the field
@@ -3263,17 +3771,26 @@ function detectPseudoRing({ root }) {
         const k = C.width / (col.offsetWidth || C.width);
         const cl =
           C.left +
-          (Number.parseFloat(cs.paddingLeft) + Number.parseFloat(cs.borderLeftWidth)) * k;
+          (Number.parseFloat(cs.paddingLeft) +
+            Number.parseFloat(cs.borderLeftWidth)) *
+            k;
         const cr =
           C.right -
-          (Number.parseFloat(cs.paddingRight) + Number.parseFloat(cs.borderRightWidth)) * k;
+          (Number.parseFloat(cs.paddingRight) +
+            Number.parseFloat(cs.borderRightWidth)) *
+            k;
         const l = cl - (R.left + spread),
           r = R.right - spread - cr;
-        if (l > 1.5 && l <= 24 * k) {off = { side: "left", d: l / k };}
-        else if (r > 1.5 && r <= 24 * k) {off = { side: "right", d: r / k };}
+        if (l > 1.5 && l <= 24 * k) {
+          off = { d: l / k, side: "left" };
+        } else if (r > 1.5 && r <= 24 * k) {
+          off = { d: r / k, side: "right" };
+        }
       }
       const key = label;
-      if (seen.has(key)) {continue;}
+      if (seen.has(key)) {
+        continue;
+      }
       if (hit) {
         seen.add(key);
         out.push(
@@ -3303,17 +3820,24 @@ function detectTouchingBars({ root }) {
   const out = [];
   const noted = new Set();
   for (const bar of root.querySelectorAll(".ss-bar")) {
-    if (bar.closest(".ss-cursor, .ss-keys") || !shown(bar, root)) {continue;}
+    if (bar.closest(".ss-cursor, .ss-keys") || !shown(bar, root)) {
+      continue;
+    }
     const B = bar.getBoundingClientRect();
-    if (B.width < 4 || B.height < 2) {continue;}
+    if (B.width < 4 || B.height < 2) {
+      continue;
+    }
     let box = bar.parentElement;
     for (
       let i = 0;
       box && box !== root && i < 4 && !hasSurface(getComputedStyle(box));
       i++
-    )
-      {box = box.parentElement;}
-    if (!box || box === root) {box = bar.parentElement?.parentElement ?? root;}
+    ) {
+      box = box.parentElement;
+    }
+    if (!box || box === root) {
+      box = bar.parentElement?.parentElement ?? root;
+    }
     for (const c of box.querySelectorAll("*")) {
       if (
         c === bar ||
@@ -3321,15 +3845,18 @@ function detectTouchingBars({ root }) {
         bar.contains(c) ||
         c.closest(".ss-cursor, .ss-keys") ||
         c.parentElement?.closest("svg")
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const leaf =
         c.classList.contains("ss-bar") ||
         c.tagName.toLowerCase() === "svg" ||
         !c.children.length ||
         (hasSurface(getComputedStyle(c)) &&
           c.querySelectorAll("*").length <= 4);
-      if (!leaf || !shown(c, root)) {continue;}
+      if (!leaf || !shown(c, root)) {
+        continue;
+      }
       let b = c.getBoundingClientRect();
       if (
         (c.textContent || "").trim() &&
@@ -3340,36 +3867,46 @@ function detectTouchingBars({ root }) {
         rr.selectNodeContents(c);
         b = rr.getBoundingClientRect();
       }
-      if (b.width < 4 || b.height < 4) {continue;}
+      if (b.width < 4 || b.height < 4) {
+        continue;
+      }
       // A box this bar sits inside (a tinted row) or one round it is its ground, not a neighbor
       if (
         b.left <= B.left + 1 &&
         b.right >= B.right - 1 &&
         b.top <= B.top + 1 &&
         b.bottom >= B.bottom - 1
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       if (
         B.left <= b.left + 1 &&
         B.right >= b.right - 1 &&
         B.top <= b.top + 1 &&
         B.bottom >= b.bottom - 1 &&
         !c.classList.contains("ss-bar")
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const shared =
         Math.min(B.bottom, b.bottom) - Math.max(B.top, b.top) >
         0.5 * Math.min(B.height, b.height);
-      if (!shared) {continue;}
+      if (!shared) {
+        continue;
+      }
       const d =
         b.left >= B.right - 0.5
           ? b.left - B.right
           : (B.left >= b.right - 0.5
             ? B.left - b.right
             : -1);
-      if (d >= 6) {continue;}
+      if (d >= 6) {
+        continue;
+      }
       const key = `${tagOf(box)}|${tagOf(c)}`;
-      if (noted.has(key)) {continue;}
+      if (noted.has(key)) {
+        continue;
+      }
       noted.add(key);
       out.push(
         `touching: placeholder ${tagOf(bar)} in ${tagOf(box)} is ${d < 0 ? "running into" : `${px(d)}px from`} ${tagOf(c)}${getComputedStyle(c).position === "absolute" ? " (absolutely positioned)" : ""}; a bar is text, so size it to the room left beside its neighbor or put both in a flex row with a gap`
@@ -3386,7 +3923,9 @@ function detectDarkSlab({ root }) {
   // Relative luminance of an opaque enough fill, null for none
   const lum = (color) => {
     const c = rgbaOf(color);
-    if (!c || c.a < 0.6) {return null;}
+    if (!c || c.a < 0.6) {
+      return null;
+    }
     const f = (v) => {
       v /= 255;
       return v <= 0.039_28 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
@@ -3394,19 +3933,28 @@ function detectDarkSlab({ root }) {
     return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
   };
   for (const w of root.querySelectorAll(".ss-window")) {
-    if (w.matches('[data-chrome="terminal"]') || !shown(w, root)) {continue;}
+    if (w.matches('[data-chrome="terminal"]') || !shown(w, root)) {
+      continue;
+    }
     const g = lum(getComputedStyle(w).backgroundColor);
-    if (g === null || g < 0.6) {continue;}
+    if (g === null || g < 0.6) {
+      continue;
+    }
     const W = w.getBoundingClientRect();
     for (const n of w.querySelectorAll("*")) {
       const l = lum(getComputedStyle(n).backgroundColor);
-      if (l === null || l > 0.06 || !shown(n, root)) {continue;}
+      if (l === null || l > 0.06 || !shown(n, root)) {
+        continue;
+      }
       const r = n.getBoundingClientRect();
-      if (r.width * r.height < 0.06 * W.width * W.height || r.height < 40)
-        {continue;}
+      if (r.width * r.height < 0.06 * W.width * W.height || r.height < 40) {
+        continue;
+      }
       // A slab holds UI text (a log's lines); a dark block of a slide
       // or an image is the document's content, not the app's chrome
-      if (!(n.textContent || "").trim()) {continue;}
+      if (!(n.textContent || "").trim()) {
+        continue;
+      }
       out.push(
         `dark slab: ${tagOf(n)} is a near-black box inside the light ${tagOf(w)}; one theme per scene, so a log or code block in a light UI is a light surface (the well or a tinted panel, mono text in the normal inks); a dark panel belongs in a dark scene or a terminal window of its own`
       );
@@ -3421,7 +3969,9 @@ function detectDarkSlab({ root }) {
 function detectLightsTangent({ root }) {
   const out = [];
   for (const l of root.querySelectorAll(".ss-window__lights")) {
-    if (!shown(l, root)) {continue;}
+    if (!shown(l, root)) {
+      continue;
+    }
     const L = l.getBoundingClientRect();
     for (const n of root.querySelectorAll("*")) {
       if (
@@ -3429,18 +3979,22 @@ function detectLightsTangent({ root }) {
         l.contains(n) ||
         n.closest(".ss-window")?.contains(l) ||
         n.closest(".ss-cursor, .ss-keys, .ss-kb, svg")
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const cs = getComputedStyle(n);
       if (
         cs.position !== "absolute" ||
         !cs.boxShadow ||
         cs.boxShadow === "none" ||
         !shown(n, root)
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const r = n.getBoundingClientRect();
-      if (r.width * r.height < 2000) {continue;}
+      if (r.width * r.height < 2000) {
+        continue;
+      }
       const overlapsY = r.bottom > L.top - 6 && r.top < L.bottom + 6;
       const overlapsX = r.right > L.left - 6 && r.left < L.right + 6;
       const gaps = [
@@ -3450,10 +4004,11 @@ function detectLightsTangent({ root }) {
         overlapsX && Math.abs(r.bottom - L.top),
       ].filter((g) => g !== false);
       const g = Math.min(...gaps);
-      if (gaps.length && g < 6)
-        {out.push(
+      if (gaps.length && g < 6) {
+        out.push(
           `near-tangent: ${tagOf(n)}'s edge lands ${px(g)}px from the window's traffic lights; cover the chrome clearly or clear it by a gutter`
-        );}
+        );
+      }
     }
   }
   return out;
@@ -3471,10 +4026,13 @@ function detectShadowHalo({ root }) {
       cs.boxShadow === "none" ||
       n.closest(".ss-cursor, .ss-keys, .ss-kb, svg") ||
       !shown(n, root)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const r = n.getBoundingClientRect();
-    if (r.width < 24 || r.height < 24) {continue;}
+    if (r.width < 24 || r.height < 24) {
+      continue;
+    }
     const rad = Number.parseFloat(cs.borderTopLeftRadius) || 0;
     for (const c of n.children) {
       const b = c.getBoundingClientRect();
@@ -3483,8 +4041,9 @@ function detectShadowHalo({ root }) {
         Math.abs(b.top - r.top) > 3 ||
         Math.abs(b.width - r.width) > 6 ||
         Math.abs(b.height - r.height) > 6
-      )
-        {continue;}
+      ) {
+        continue;
+      }
       const cc = getComputedStyle(c);
       const crad = Math.max(
         Number.parseFloat(cc.borderTopLeftRadius) || 0,
@@ -3508,7 +4067,9 @@ function detectShadowHalo({ root }) {
 // smaller than the feather, leaves the subject fading out at the edge)
 function detectFocusFeather({ root, S, V, zoomView, focusRect }) {
   const out = [];
-  if (!focusRect) {return out;}
+  if (!focusRect) {
+    return out;
+  }
   const f =
     (Number(zoomView.dataset.feather) || 0) * (S.width / root.offsetWidth || 1);
   const d = {
@@ -3518,10 +4079,11 @@ function detectFocusFeather({ root, S, V, zoomView, focusRect }) {
     top: focusRect.top - V.top,
   };
   const [edge, v] = Object.entries(d).toSorted((x, y) => x[1] - y[1])[0];
-  if (v < f - 1)
-    {out.push(
+  if (v < f - 1) {
+    out.push(
       `framing: the camera's focus sits ${px(v)}px from the ${edge} edge of its crop, inside the ${px(f)}px feather; zoomed in, what it pushed in on is whole and clear of the soft edge, so raise pad, lower max or focus on a smaller rect`
-    );}
+    );
+  }
   return out;
 }
 
@@ -3549,26 +4111,35 @@ function detectTargetsCut({ root, V, busy, focusRect }) {
   for (const n of window.__ssStill
     ? []
     : root.querySelectorAll("[data-target]")) {
-    if (n.closest(".ss-cursor") || !shown(n, root) || animating(n, busy, root))
-      {continue;}
+    if (
+      n.closest(".ss-cursor") ||
+      !shown(n, root) ||
+      animating(n, busy, root)
+    ) {
+      continue;
+    }
     const r0 = n.getBoundingClientRect();
-    if (!nearCursor(r0)) {continue;}
+    if (!nearCursor(r0)) {
+      continue;
+    }
     if (
       r0.width < 4 ||
       r0.height < 4 ||
       r0.width > 260 * (focusRect?.k ?? 1) ||
       r0.height > 120 * (focusRect?.k ?? 1) ||
       !inFocus(r0)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // Hidden by its own scroller is the scroller's business, not the crop's
     const r = ownClip(n, r0, root);
     if (
       !r ||
       r.bottom - r.top < r0.height - 1 ||
       r.right - r.left < r0.width - 1
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const out1 =
       r.left < V.left - 1 ||
       r.top < V.top - 1 ||
@@ -3579,10 +4150,11 @@ function detectTargetsCut({ root, V, busy, focusRect }) {
       r.left < V.right - 2 &&
       r.bottom > V.top + 2 &&
       r.top < V.bottom - 2;
-    if (out1 && in1)
-      {out.push(
+    if (out1 && in1) {
+      out.push(
         `framing: target ${tagOf(n)}${n.dataset.target ? ` "${n.dataset.target}"` : ""} is cut by the crop; what the story touches stays whole in frame`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -3591,8 +4163,11 @@ function detectTargetsCut({ root, V, busy, focusRect }) {
 function detectWordsCut({ root, V, busy, zoomView }) {
   const out = [];
   for (const n of root.querySelectorAll("*")) {
-    if (n.closest(".ss-cursor, .ss-keys, .ss-kb, svg, [data-crop], .ss-count"))
-      {continue;}
+    if (
+      n.closest(".ss-cursor, .ss-keys, .ss-kb, svg, [data-crop], .ss-count")
+    ) {
+      continue;
+    }
     const texts = [...n.childNodes].filter(
       (c) => c.nodeType === 3 && c.textContent.trim().length > 1
     );
@@ -3601,14 +4176,17 @@ function detectWordsCut({ root, V, busy, zoomView }) {
       !shown(n, root) ||
       animating(n, busy, root) ||
       zoomView
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // The words themselves, not the block they sit in
     const range = document.createRange();
     range.setStart(texts[0], 0);
     range.setEnd(texts.at(-1), texts.at(-1).length);
     const r0 = range.getBoundingClientRect();
-    if (r0.width < 4) {continue;}
+    if (r0.width < 4) {
+      continue;
+    }
     // What its own clipping boxes leave (lines a terminal hides below its
     // edge are inside the window, not cut by the stage)
     const r = {
@@ -3619,7 +4197,9 @@ function detectWordsCut({ root, V, busy, zoomView }) {
     };
     for (let a = n; a && a !== root; a = a.parentElement) {
       const o = getComputedStyle(a);
-      if (o.overflowX === "visible" && o.overflowY === "visible") {continue;}
+      if (o.overflowX === "visible" && o.overflowY === "visible") {
+        continue;
+      }
       const c = a.getBoundingClientRect();
       if (o.overflowX !== "visible") {
         r.left = Math.max(r.left, c.left);
@@ -3630,7 +4210,9 @@ function detectWordsCut({ root, V, busy, zoomView }) {
         r.bottom = Math.min(r.bottom, c.bottom);
       }
     }
-    if (r.right - r.left < 4 || r.bottom - r.top < 2) {continue;}
+    if (r.right - r.left < 4 || r.bottom - r.top < 2) {
+      continue;
+    }
     const cutR = r.left < V.right - 2 && r.right > V.right + 1;
     let cutB = r.top < V.bottom - 2 && r.bottom > V.bottom + 1;
     const cutL = r.right > V.left + 2 && r.left < V.left - 1;
@@ -3640,13 +4222,15 @@ function detectWordsCut({ root, V, busy, zoomView }) {
       const fs = Number.parseFloat(getComputedStyle(n).fontSize) || 14;
       const win = n.closest(".ss-window, .ss-phone");
       const wb = win ? win.getBoundingClientRect().bottom : 0;
-      if (win && wb > V.bottom + 2 && r0.bottom - r0.top <= fs * 1.7)
-        {cutB = false;}
+      if (win && wb > V.bottom + 2 && r0.bottom - r0.top <= fs * 1.7) {
+        cutB = false;
+      }
     }
-    if (cutR || cutB || cutL)
-      {out.push(
+    if (cutR || cutB || cutL) {
+      out.push(
         `framing: real words ${tagOf(n)} "${n.textContent.trim().slice(0, 20)}" are cut by the crop; only filler bleeds, so pull them inside or make them a placeholder`
-      );}
+      );
+    }
   }
   return out;
 }
@@ -3663,8 +4247,9 @@ function detectControlsCut({ root, V, zoomView }) {
       n.closest(".ss-cursor, .ss-keys, .ss-kb, svg") ||
       n === root ||
       zoomView
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const cs = getComputedStyle(n);
     const r = n.getBoundingClientRect();
     const systemObject = n.matches(
@@ -3674,8 +4259,9 @@ function detectControlsCut({ root, V, zoomView }) {
       r.width < 12 ||
       r.height < 12 ||
       (!systemObject && (r.height > 56 || r.width > 220))
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const named =
       systemObject ||
       Object.hasOwn(n.dataset, "target") ||
@@ -3691,23 +4277,31 @@ function detectControlsCut({ root, V, zoomView }) {
       n.querySelectorAll("*").length <= 6 &&
       r.width > r.height * 1.3 &&
       (label.length >= 2 || !!n.querySelector("svg"));
-    if (!named && !chip) {continue;}
+    if (!named && !chip) {
+      continue;
+    }
     const cut = [];
-    if (r.left < V.right - 2 && r.right > V.right + 2)
-      {cut.push(["right", r.right - V.right, r.width]);}
-    if (r.top < V.bottom - 2 && r.bottom > V.bottom + 2)
-      {cut.push(["bottom", r.bottom - V.bottom, r.height]);}
-    if (r.right > V.left + 2 && r.left < V.left - 2)
-      {cut.push(["left", V.left - r.left, r.width]);}
-    if (!cut.length || !shown(n, root)) {continue;}
+    if (r.left < V.right - 2 && r.right > V.right + 2) {
+      cut.push(["right", r.right - V.right, r.width]);
+    }
+    if (r.top < V.bottom - 2 && r.bottom > V.bottom + 2) {
+      cut.push(["bottom", r.bottom - V.bottom, r.height]);
+    }
+    if (r.right > V.left + 2 && r.left < V.left - 2) {
+      cut.push(["left", V.left - r.left, r.width]);
+    }
+    if (!cut.length || !shown(n, root)) {
+      continue;
+    }
     // Cut by its own scroller first (a list row below the fold): not the crop's cut
     const own = ownClip(n, r, root);
     if (
       !own ||
       own.bottom - own.top < r.height - 1 ||
       own.right - own.left < r.width - 1
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // A parent chip already reported covers its children
     if (
       out.some(
@@ -3716,8 +4310,9 @@ function detectControlsCut({ root, V, zoomView }) {
           n.parentElement &&
           f.includes(tagOf(n.parentElement))
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const [edge, off, size] = cut[0];
     // Siblings of its kind running off the same edge: the row bleeds, as filler does
     const offEdge = (s) =>
@@ -3730,14 +4325,22 @@ function detectControlsCut({ root, V, zoomView }) {
       typeof n.className === "string" && n.className
         ? [
             ...root.querySelectorAll(
-              `.${  n.className.trim().split(/\s+/).join(".")}`
+              `.${n.className.trim().split(/\s+/).join(".")}`
             ),
           ].filter((s) => s !== n && offEdge(s))
         : [];
-    if (kin.length >= 1 && !Object.hasOwn(n.dataset, "target")) {continue;}
+    if (kin.length >= 1 && !Object.hasOwn(n.dataset, "target")) {
+      continue;
+    }
     const win = n.closest(".ss-window, .ss-phone");
-    if (win && off <= 10 && !Object.hasOwn(n.dataset, "target") && offEdge(win))
-      {continue;}
+    if (
+      win &&
+      off <= 10 &&
+      !Object.hasOwn(n.dataset, "target") &&
+      offEdge(win)
+    ) {
+      continue;
+    }
     out.push(
       `cut by the crop: ${tagOf(n)} runs off the stage's ${edge} edge (${Math.round(off)}px of its ${Math.round(size)}px); filler can bleed but an action reads whole or not at all, so bring it inside the crop or remove it`
     );
@@ -3752,7 +4355,9 @@ function detectControlsCut({ root, V, zoomView }) {
 // among the findings when a satellite straddles the hero's side.
 export function checkStage(root) {
   const ctx = stageContext(root);
-  if (cameraMoving(ctx.cam)) {return ["CAMERA_MOVING"];}
+  if (cameraMoving(ctx.cam)) {
+    return ["CAMERA_MOVING"];
+  }
   const out = [];
   out.push(...detectClipped(ctx));
   out.push(...detectPaddingRunIns(ctx));
@@ -3817,20 +4422,28 @@ export function checkStage(root) {
 export function smallestText(root) {
   let min = null;
   for (const el of root.querySelectorAll("*")) {
-    if (!(el instanceof HTMLElement) || !el.offsetWidth) {continue;}
+    if (!(el instanceof HTMLElement) || !el.offsetWidth) {
+      continue;
+    }
     if (
       ![...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     // An avatar's initial or a key's glyph is a mark, not a line to read
-    if (el.textContent.trim().length <= 2) {continue;}
+    if (el.textContent.trim().length <= 2) {
+      continue;
+    }
     const cs = getComputedStyle(el);
     if (
       cs.visibility === "hidden" ||
       el.closest('[aria-hidden="true"], .ss-cursor')
-    )
-      {continue;}
-    if (fadeThrough(el, root.parentElement) < 0.5) {continue;}
+    ) {
+      continue;
+    }
+    if (fadeThrough(el, root.parentElement) < 0.5) {
+      continue;
+    }
     const r = el.getBoundingClientRect();
     const S = root.getBoundingClientRect();
     if (
@@ -3838,14 +4451,16 @@ export function smallestText(root) {
       r.left > S.right ||
       r.bottom < S.top ||
       r.top > S.bottom
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const px = Number.parseFloat(cs.fontSize) * (r.width / el.offsetWidth);
-    if (!min || px < min.px)
-      {min = {
-        px,
+    if (!min || px < min.px) {
+      min = {
         el: `${el.tagName.toLowerCase()}${el.classList[0] ? "." + el.classList[0] : ""} "${el.textContent.trim().slice(0, 20)}"`,
-      };}
+        px,
+      };
+    }
   }
   return min && min.px < 9.5 ? min : null;
 }
@@ -3860,7 +4475,7 @@ export function detectSpills(root) {
   const out = [];
   const S = root.getBoundingClientRect();
   const name = (e) =>
-    `${e.tagName.toLowerCase()}${e.classList[0] ? `.${  e.classList[0]}` : ""}`;
+    `${e.tagName.toLowerCase()}${e.classList[0] ? `.${e.classList[0]}` : ""}`;
   // Its own walk: more than half opaque (not at least half), and only the
   // element's own visibility, as this check has always judged it
   const seen = (e) =>
@@ -3871,7 +4486,9 @@ export function detectSpills(root) {
     !e.closest('.ss-cursor, [aria-hidden="true"]');
   const control = (e) => {
     const r = e.getBoundingClientRect();
-    if (r.height < 18 || r.height > 56 || r.width < 24) {return false;}
+    if (r.height < 18 || r.height > 56 || r.width < 24) {
+      return false;
+    }
     return (
       /^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.tagName) ||
       Object.hasOwn(e.dataset, "target") ||
@@ -3883,9 +4500,13 @@ export function detectSpills(root) {
   const scaled = (e) => {
     for (let a = e; a && a !== root; a = a.parentElement) {
       const t = getComputedStyle(a).transform;
-      if (t && t !== "none" && !t.startsWith('matrix(1, 0, 0, 1,')) {return true;}
+      if (t && t !== "none" && !t.startsWith("matrix(1, 0, 0, 1,")) {
+        return true;
+      }
       const sc = getComputedStyle(a).scale;
-      if (sc && sc !== "none" && sc !== "1") {return true;}
+      if (sc && sc !== "none" && sc !== "1") {
+        return true;
+      }
     }
     return false;
   };
@@ -3897,20 +4518,27 @@ export function detectSpills(root) {
       !control(el) ||
       !inFlow(el) ||
       !seen(el)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const p = el.parentElement;
-    if (!p || p === root) {continue;}
+    if (!p || p === root) {
+      continue;
+    }
     const pc = getComputedStyle(p);
-    if (pc.overflowX !== "visible" || /^(inline|contents)$/.test(pc.display))
-      {continue;}
+    if (pc.overflowX !== "visible" || /^(inline|contents)$/.test(pc.display)) {
+      continue;
+    }
     const r = el.getBoundingClientRect(),
       pr = p.getBoundingClientRect();
-    if (r.right < S.left || r.left > S.right || pr.width < 24 || scaled(el))
-      {continue;}
+    if (r.right < S.left || r.left > S.right || pr.width < 24 || scaled(el)) {
+      continue;
+    }
     const ml = Number.parseFloat(getComputedStyle(el).marginLeft),
       mr = Number.parseFloat(getComputedStyle(el).marginRight);
-    if (ml < 0 || mr < 0) {continue;}
+    if (ml < 0 || mr < 0) {
+      continue;
+    }
     const over = Math.max(r.right - pr.right, pr.left - r.left);
     if (over >= 3) {
       flagged.add(p);
@@ -3920,21 +4548,29 @@ export function detectSpills(root) {
     }
   }
   for (const row of root.querySelectorAll("*")) {
-    if (!(row instanceof HTMLElement) || !row.offsetWidth) {continue;}
+    if (!(row instanceof HTMLElement) || !row.offsetWidth) {
+      continue;
+    }
     const cs = getComputedStyle(row);
-    if (!/flex/.test(cs.display) || !cs.flexDirection.startsWith('row')) {continue;}
+    if (!/flex/.test(cs.display) || !cs.flexDirection.startsWith("row")) {
+      continue;
+    }
     const gap = Number.parseFloat(cs.columnGap);
-    if (!(gap >= 4)) {continue;}
+    if (!(gap >= 4)) {
+      continue;
+    }
     const kids = [...row.children].filter(
       (k) => k instanceof HTMLElement && k.offsetWidth && inFlow(k) && seen(k)
     );
-    if (kids.length < 2 || scaled(row)) {continue;}
+    if (kids.length < 2 || scaled(row)) {
+      continue;
+    }
     const extent = (k) => {
       const r = k.getBoundingClientRect();
       let L = r.left,
         R = r.right;
-      for (const d of k.querySelectorAll("*"))
-        {if (
+      for (const d of k.querySelectorAll("*")) {
+        if (
           d instanceof HTMLElement &&
           d.offsetWidth &&
           control(d) &&
@@ -3943,7 +4579,8 @@ export function detectSpills(root) {
           const q = d.getBoundingClientRect();
           L = Math.min(L, q.left);
           R = Math.max(R, q.right);
-        }}
+        }
+      }
       return { L, R, k };
     };
     const xs = kids.map(extent);
@@ -3954,9 +4591,12 @@ export function detectSpills(root) {
       if (
         g > gap - 3 ||
         [...flagged].some((f) => a.k.contains(f) || b.k.contains(f))
-      )
-        {continue;}
-      if (!control(a.k) && !a.k.querySelector("*")) {continue;}
+      ) {
+        continue;
+      }
+      if (!control(a.k) && !a.k.querySelector("*")) {
+        continue;
+      }
       out.push(
         `spills its slot: ${name(a.k)} comes ${Math.round(g)}px from ${name(b.k)} in ${name(row)}, which sets a ${Math.round(gap)}px gap; something inside it outgrew its slot and closed the gap`
       );

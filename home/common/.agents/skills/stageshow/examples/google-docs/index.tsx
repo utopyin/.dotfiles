@@ -1,7 +1,15 @@
 import type { CSSProperties } from "react";
 
-import { BrandMark, Avatar, Bar, Collapse, Draft, Stage, Window } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import {
+  BrandMark,
+  Avatar,
+  Bar,
+  Collapse,
+  Draft,
+  Stage,
+  Window,
+} from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./docs.css";
 

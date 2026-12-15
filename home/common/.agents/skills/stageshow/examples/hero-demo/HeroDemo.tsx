@@ -1,5 +1,15 @@
-import { Bar, Stage, Text, Window, between, box, contains, inset, States } from '../../kit';
-import type { Act, Point, Rect } from '../../kit';
+import {
+  Bar,
+  Stage,
+  Text,
+  Window,
+  between,
+  box,
+  contains,
+  inset,
+  States,
+} from "../../kit";
+import type { Act, Point, Rect } from "../../kit";
 import { Icon } from "./icons";
 
 import "./hero.css";
@@ -8,7 +18,10 @@ import "./hero.css";
 // paste it into Claude Code.
 
 type Tone = "blue" | "green" | "orange";
-interface Marker { at: Point; show: boolean }
+interface Marker {
+  at: Point;
+  show: boolean;
+}
 
 interface S {
   toolbar: boolean;
@@ -431,11 +444,11 @@ export function HeroDemo() {
           </Window>
           <span
             data-target="rest"
-            style={({
-	position: 'absolute',
-	left: REST[layout].x,
-	top: REST[layout].y
-})}
+            style={{
+              left: REST[layout].x,
+              position: "absolute",
+              top: REST[layout].y,
+            }}
           />
         </>
       )}

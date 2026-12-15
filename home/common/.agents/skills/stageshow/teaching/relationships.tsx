@@ -1,13 +1,16 @@
 import { useState } from "react";
 
-import { Collapse, Roll, Stage } from '../kit';
-import type { Act } from '../kit';
+import { Collapse, Roll, Stage } from "../kit";
+import type { Act } from "../kit";
 import { MacPointer } from "../kit/cursors";
 
 import "./contrasts.css";
 import "./relationships.css";
 
-interface State { active: boolean; pressed: boolean }
+interface State {
+  active: boolean;
+  pressed: boolean;
+}
 const initial: State = { active: false, pressed: false };
 const poster: State = { active: true, pressed: false };
 
@@ -200,17 +203,24 @@ function Scene({
   state: State;
   good: boolean;
 }) {
-  if (id === "horizontal-insert")
-    {return <Horizontal state={state} good={good} />;}
-  if (id === "list-reflow") {return <List state={state} good={good} />;}
-  if (id === "adjacent-action") {return <Actions state={state} good={good} />;}
+  if (id === "horizontal-insert") {
+    return <Horizontal state={state} good={good} />;
+  }
+  if (id === "list-reflow") {
+    return <List state={state} good={good} />;
+  }
+  if (id === "adjacent-action") {
+    return <Actions state={state} good={good} />;
+  }
   return <Surface state={state} good={good} />;
 }
 
 export function RelationshipComparison({ lessonId }: { lessonId: string }) {
   const [revision, replay] = useState(0);
   const lesson = relationshipLessons.find((item) => item.id === lessonId);
-  if (!lesson) {return null;}
+  if (!lesson) {
+    return null;
+  }
   const height =
     lesson.id === "list-reflow"
       ? 226

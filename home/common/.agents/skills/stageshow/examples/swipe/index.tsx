@@ -9,8 +9,8 @@ import {
   User,
 } from "lucide-react";
 
-import { Avatar, Bar, Collapse, Phone, Row, Stage } from '../../kit';
-import type { Act } from '../../kit';
+import { Avatar, Bar, Collapse, Phone, Row, Stage } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./swipe.css";
 

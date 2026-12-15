@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import "./Collapse.css";
 
@@ -57,13 +57,21 @@ export function Collapse({
   // rendering, so the first closing frame already shows it)
   const held = useRef<ReactNode>(children);
   const [released, setReleased] = useState(true);
-  if (open) {held.current = children;}
+  if (open) {
+    held.current = children;
+  }
   useLayoutEffect(() => {
     const h = inner.current?.scrollHeight ?? 0;
-    if (h) {setTall(h > 44);}
-    if (first.current) {return void (first.current = false);}
+    if (h) {
+      setTall(h > 44);
+    }
+    if (first.current) {
+      return void (first.current = false);
+    }
     setMoving(true);
-    if (!open) {setReleased(false);}
+    if (!open) {
+      setReleased(false);
+    }
     // No transitionend without a transition (reduced motion): never leave it moving
     const t = setTimeout(() => {
       setMoving(false);

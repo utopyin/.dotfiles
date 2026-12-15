@@ -1,8 +1,24 @@
-import { AppWindow, ArrowLeft, BookOpen, Globe, Search, Calculator, Calendar, ChevronDown, ClipboardList, Folder, Image, Link, Music, Settings, Text as TextIcon } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import {
+  AppWindow,
+  ArrowLeft,
+  BookOpen,
+  Globe,
+  Search,
+  Calculator,
+  Calendar,
+  ChevronDown,
+  ClipboardList,
+  Folder,
+  Image,
+  Link,
+  Music,
+  Settings,
+  Text as TextIcon,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-import { Bar, Collapse, Stage, Text } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import { Bar, Collapse, Stage, Text } from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./raycast.css";
 
@@ -10,7 +26,11 @@ import "./raycast.css";
 // result, Enter pushes the command, the list opens with its preview pane,
 // Down moves to a copied color, Esc pops back to root search (the loop).
 
-interface S { query: string; view: "root" | "clip"; sel: number }
+interface S {
+  query: string;
+  view: "root" | "clip";
+  sel: number;
+}
 
 const initial: S = { query: "", sel: 0, view: "root" };
 
@@ -37,9 +57,15 @@ const ROWS: Row[] = [
 
 // Which rows survive each query, in the order Raycast ranks them.
 function shown(q: string): string[] {
-  if (q === "") {return ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"];}
-  if (q === "c") {return ["ch", "r2", "r6", "r3"];}
-  if (q === "cl") {return ["ch", "r6", "r7"];}
+  if (q === "") {
+    return ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"];
+  }
+  if (q === "c") {
+    return ["ch", "r2", "r6", "r3"];
+  }
+  if (q === "cl") {
+    return ["ch", "r6", "r7"];
+  }
   return ["ch", "r7"];
 }
 
@@ -84,7 +110,9 @@ async function script(a: Act<S>) {
 }
 
 function EntryIcon({ e }: { e: Entry }) {
-  if (e.kind === "color") {return <span className="rc-swatch" />;}
+  if (e.kind === "color") {
+    return <span className="rc-swatch" />;
+  }
   const I = e.kind === "link" ? Link : (e.kind === "image" ? Image : TextIcon);
   return <I className="rc-entry-icon" size={15} strokeWidth={1.75} />;
 }

@@ -1,5 +1,5 @@
-import { Bar, Chart, Count, Stage, Swap, Window } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import { Bar, Chart, Count, Stage, Swap, Window } from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./excel.css";
 
@@ -73,7 +73,9 @@ async function script(a: Act<S>) {
   await a.move({ at: "b2", x: 0.42, y: 0.55 });
   await a.wait(250);
   const rowAt = (y: number) => {
-    for (let r = 7; r >= 2; r--) {if (y >= a.rect(`b${r}`).y) return r;}
+    for (let r = 7; r >= 2; r--) {
+      if (y >= a.rect(`b${r}`).y) {return r;}
+    }
     return 2;
   };
   await a.drag(

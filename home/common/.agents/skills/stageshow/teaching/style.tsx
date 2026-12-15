@@ -216,7 +216,9 @@ function Card({ fault, ai }: { fault?: Id; ai?: "bad" | "good" }) {
 
 export function StyleComparison({ lessonId }: { lessonId: string }) {
   const lesson = styleLessons.find((item) => item.id === lessonId);
-  if (!lesson) {return null;}
+  if (!lesson) {
+    return null;
+  }
   const height = 302;
   return (
     <section className="cp-lesson">

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import "./Tabs.css";
 
@@ -25,7 +25,9 @@ export function Tabs({
   const [bar, setBar] = useState({ w: 0, x: 0 });
   useLayoutEffect(() => {
     const el = row.current?.children[value + 1] as HTMLElement | undefined;
-    if (el) {setBar({ x: el.offsetLeft, w: el.offsetWidth });}
+    if (el) {
+      setBar({ w: el.offsetWidth, x: el.offsetLeft });
+    }
   }, [value, items.length]);
   return (
     <div

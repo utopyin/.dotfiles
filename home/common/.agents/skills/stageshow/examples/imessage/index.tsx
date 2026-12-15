@@ -1,7 +1,16 @@
 import { ArrowUp, ChevronLeft, Mic, Plus, Video } from "lucide-react";
 
-import { Stage, Phone, Thread, Bubble, Stamp, Receipt, Keyboard, Avatar } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Stage,
+  Phone,
+  Thread,
+  Bubble,
+  Stamp,
+  Receipt,
+  Keyboard,
+  Avatar,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./imessage.css";
 
@@ -60,7 +69,9 @@ const SUGGEST: Record<string, [string, string]> = {
 
 function suggestions(draft: string): [string, string, string] {
   const word = draft.split(" ").pop() ?? "";
-  if (!word) {return draft ? ["I", "the", "and"] : ["I", "The", "I’m"];}
+  if (!word) {
+    return draft ? ["I", "the", "and"] : ["I", "The", "I’m"];
+  }
   const [a, b] = SUGGEST[word] ?? [word, word];
   return [`“${word}”`, a, b];
 }
@@ -107,106 +118,94 @@ export default function IMessage() {
       cursor={{ at: { x: 330, y: 420 }, style: "touch" }}
       className="im"
     >
-      {(s) => 
-        (
-          <>
-            <div className="im-wash" />
-            <Phone width={360} className="im-phone">
-              <div className="im-app">
-                <header className="im-head">
-                  <span className="im-back">
-                    <ChevronLeft size={30} strokeWidth={2.4} />
-                  </span>
-                  <span className="im-contact">
-                    <Avatar
-                      name="Maya"
-                      tone="ios"
-                      size={46}
-                      className="im-avatar"
-                    />
-                    <span className="im-name">
-                      Maya
-                      <svg
-                        viewBox="0 0 16 16"
-                        width="11"
-                        height="11"
-                        aria-hidden
-                      >
-                        <path
-                          d="M6 3.5 10.5 8 6 12.5"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  </span>
-                  <span className="im-video">
-                    <Video size={26} strokeWidth={1.8} />
-                  </span>
-                </header>
-
-                <Thread className="im-thread">
-                  <Bubble from="them">Did you see the lake house?</Bubble>
-                  <Bubble from="me">Any luck finding a place?</Bubble>
-                  <Stamp>
-                    <b>Today</b> 9:38
-                  </Stamp>
-                  <Bubble from="them">Booked the cabin for Friday!</Bubble>
-                  <Bubble from="them">Hot tub and a lake view</Bubble>
-                  {s.sent && (
-                    <Bubble from="me" source=".im-field__text">
-                      {MINE}
-                    </Bubble>
-                  )}
-                  {s.sent && (
-                    <Receipt show={s.delivered} className="im-receipt">
-                      {s.read ? "Read 9:41" : "Delivered"}
-                    </Receipt>
-                  )}
-                  {(s.typing || s.reply) && (
-                    <Bubble from="them" typing={s.typing}>
-                      {REPLY}
-                    </Bubble>
-                  )}
-                </Thread>
-
-                <div className="im-compose">
-                  <span className="im-plus">
-                    <Plus size={20} strokeWidth={2.2} />
-                  </span>
-                  <span className="im-field">
-                    <span className="im-field__text">
-                      {s.draft}
-                      <i
-                        className="im-caret"
-                        data-solid={s.keys || undefined}
+      {(s) => (
+        <>
+          <div className="im-wash" />
+          <Phone width={360} className="im-phone">
+            <div className="im-app">
+              <header className="im-head">
+                <span className="im-back">
+                  <ChevronLeft size={30} strokeWidth={2.4} />
+                </span>
+                <span className="im-contact">
+                  <Avatar
+                    name="Maya"
+                    tone="ios"
+                    size={46}
+                    className="im-avatar"
+                  />
+                  <span className="im-name">
+                    Maya
+                    <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden>
+                      <path
+                        d="M6 3.5 10.5 8 6 12.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
-                      {!s.draft && (
-                        <span className="im-field__ph">iMessage</span>
-                      )}
-                    </span>
-                    <span className="im-mic" data-off={!!s.draft || undefined}>
-                      <Mic size={19} strokeWidth={2} />
-                    </span>
-                    <span
-                      className="im-send"
-                      data-on={!!s.draft || undefined}
-                      data-target="send"
-                    >
-                      <ArrowUp size={19} strokeWidth={3} />
-                    </span>
+                    </svg>
                   </span>
-                </div>
+                </span>
+                <span className="im-video">
+                  <Video size={26} strokeWidth={1.8} />
+                </span>
+              </header>
 
-                <Keyboard typed={s.draft} suggestions={suggestions(s.draft)} />
+              <Thread className="im-thread">
+                <Bubble from="them">Did you see the lake house?</Bubble>
+                <Bubble from="me">Any luck finding a place?</Bubble>
+                <Stamp>
+                  <b>Today</b> 9:38
+                </Stamp>
+                <Bubble from="them">Booked the cabin for Friday!</Bubble>
+                <Bubble from="them">Hot tub and a lake view</Bubble>
+                {s.sent && (
+                  <Bubble from="me" source=".im-field__text">
+                    {MINE}
+                  </Bubble>
+                )}
+                {s.sent && (
+                  <Receipt show={s.delivered} className="im-receipt">
+                    {s.read ? "Read 9:41" : "Delivered"}
+                  </Receipt>
+                )}
+                {(s.typing || s.reply) && (
+                  <Bubble from="them" typing={s.typing}>
+                    {REPLY}
+                  </Bubble>
+                )}
+              </Thread>
+
+              <div className="im-compose">
+                <span className="im-plus">
+                  <Plus size={20} strokeWidth={2.2} />
+                </span>
+                <span className="im-field">
+                  <span className="im-field__text">
+                    {s.draft}
+                    <i className="im-caret" data-solid={s.keys || undefined} />
+                    {!s.draft && <span className="im-field__ph">iMessage</span>}
+                  </span>
+                  <span className="im-mic" data-off={!!s.draft || undefined}>
+                    <Mic size={19} strokeWidth={2} />
+                  </span>
+                  <span
+                    className="im-send"
+                    data-on={!!s.draft || undefined}
+                    data-target="send"
+                  >
+                    <ArrowUp size={19} strokeWidth={3} />
+                  </span>
+                </span>
               </div>
-            </Phone>
-          </>
-        )
-      }
+
+              <Keyboard typed={s.draft} suggestions={suggestions(s.draft)} />
+            </div>
+          </Phone>
+        </>
+      )}
     </Stage>
   );
 }

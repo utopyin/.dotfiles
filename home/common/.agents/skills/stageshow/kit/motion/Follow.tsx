@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useLayoutEffect, useRef } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import type { Rect } from "../measure";
 import { useReducedMotion } from "../reduced-motion";
@@ -68,7 +68,9 @@ export function Follow({
         remainder = 0;
       }
       if (node && t) {
-        if (!cur.current) {cur.current = { ...t };}
+        if (!cur.current) {
+          cur.current = { ...t };
+        }
         if (
           !simulation ||
           !priorTarget ||
@@ -121,7 +123,9 @@ export function Follow({
           c.width === t.width &&
           c.height === t.height);
       running = !settled;
-      if (running) {id = requestAnimationFrame(step);}
+      if (running) {
+        id = requestAnimationFrame(step);
+      }
     };
     wake.current = () => {
       if (reduced || !target.current || !cur.current) {
@@ -138,8 +142,9 @@ export function Follow({
           (key) =>
             cur.current![key] === target.current![key] && vel.current[key] === 0
         )
-      )
-        {return;}
+      ) {
+        return;
+      }
       running = true;
       previous = performance.now();
       id = requestAnimationFrame(step);
@@ -180,7 +185,9 @@ export function cellOf(
   hysteresis = 0.2
 ) {
   const raw = Math.floor(value / size);
-  if (prev === null || raw === prev) {return raw;}
+  if (prev === null || raw === prev) {
+    return raw;
+  }
   const edge = raw > prev ? (prev + 1) * size : prev * size;
   return Math.abs(value - edge) > size * hysteresis ? raw : prev;
 }

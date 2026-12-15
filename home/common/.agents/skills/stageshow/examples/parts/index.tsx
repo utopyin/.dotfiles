@@ -1,8 +1,24 @@
 import type { ReactNode } from "react";
 
 import { testFlight } from "../../assets/app-icons";
-import { Bar, Check, Connector, Icon, LockScreen, Menu, Meter, Notification, Phone, WALLPAPER, Popover, Spinner, Stage, States, Stream } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Bar,
+  Check,
+  Connector,
+  Icon,
+  LockScreen,
+  Menu,
+  Meter,
+  Notification,
+  Phone,
+  WALLPAPER,
+  Popover,
+  Spinner,
+  Stage,
+  States,
+  Stream,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./parts.css";
 

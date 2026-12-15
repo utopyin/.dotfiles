@@ -14,10 +14,13 @@ function packageBin(name) {
   );
   const bin =
     typeof metadata.bin === "string" ? metadata.bin : metadata.bin?.[name];
-  if (!bin) {throw new Error(`${name} does not declare its CLI`);}
+  if (!bin) {
+    throw new Error(`${name} does not declare its CLI`);
+  }
   const path = resolve(directory, bin);
-  if (!existsSync(path))
-    {throw new Error(`${name}'s CLI is missing; run npm install in ${root}`);}
+  if (!existsSync(path)) {
+    throw new Error(`${name}'s CLI is missing; run npm install in ${root}`);
+  }
   return path;
 }
 
@@ -41,10 +44,11 @@ export function devCommand(platform = process.platform, extra = []) {
     // Portless recognizes the basename "vite" and injects its assigned port.
     // Use the local POSIX shim rather than an unrelated executable on PATH.
     const shim = resolve(root, "node_modules", ".bin", "vite");
-    if (!existsSync(shim))
-      {throw new Error(
+    if (!existsSync(shim)) {
+      throw new Error(
         "The local Vite launcher is missing; run npm install in this folder."
-      );}
+      );
+    }
     return {
       args: [portless, "stageshow", shim, ...args],
       command: process.execPath,
@@ -70,10 +74,11 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  if (!command.named)
-    {console.log(
+  if (!command.named) {
+    console.log(
       "Stageshow: starting Vite directly. Open the local URL Vite prints below."
-    );}
+    );
+  }
   const child = spawn(command.command, command.args, {
     cwd: command.cwd,
     shell: false,
@@ -83,15 +88,19 @@ function main() {
     ["SIGINT", "SIGTERM"].map((signal) => [
       signal,
       () => {
-        if (child.exitCode === null && child.signalCode === null)
-          {child.kill(signal);}
+        if (child.exitCode === null && child.signalCode === null) {
+          child.kill(signal);
+        }
       },
     ])
   );
-  for (const [signal, handler] of handlers) {process.on(signal, handler);}
+  for (const [signal, handler] of handlers) {
+    process.on(signal, handler);
+  }
   const cleanup = () => {
-    for (const [signal, handler] of handlers)
-      {process.removeListener(signal, handler);}
+    for (const [signal, handler] of handlers) {
+      process.removeListener(signal, handler);
+    }
   };
   child.once("error", (error) => {
     cleanup();
@@ -111,8 +120,6 @@ function main() {
   });
 }
 
-if (
-  process.argv[1] &&
-  realpathSync(process.argv[1]) === import.meta.filename
-)
-  {main();}
+if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) {
+  main();
+}

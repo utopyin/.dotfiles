@@ -1,18 +1,33 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import "./stage.css";
-import { checkSeam, createAct, Stopped } from './act';
-import type { Script } from './act';
+import { checkSeam, createAct, Stopped } from "./act";
+import type { Script } from "./act";
 import { clock } from "./clock";
-import { Cursor, ripple as spawnRipple } from './cursor';
-import type { CursorKind, CursorStyle } from './cursor';
-import { Keycaps } from './keys';
-import type { Keys, KeysAt } from './keys';
-import { LookContext } from './looks';
-import type { Fidelity, Layout, Palette, Theme } from './looks';
-import { EMPTY, nameOf, rectOf, sameRects, stageSpace, targetRectOf, thumb } from './measure';
-import type { Point, Rect, Target } from './measure';
+import { Cursor, ripple as spawnRipple } from "./cursor";
+import type { CursorKind, CursorStyle } from "./cursor";
+import { Keycaps } from "./keys";
+import type { Keys, KeysAt } from "./keys";
+import { LookContext } from "./looks";
+import type { Fidelity, Layout, Palette, Theme } from "./looks";
+import {
+  EMPTY,
+  nameOf,
+  rectOf,
+  sameRects,
+  stageSpace,
+  targetRectOf,
+  thumb,
+} from "./measure";
+import type { Point, Rect, Target } from "./measure";
 import { StillContext, useReducedMotion } from "./reduced-motion";
 import { clamp, easeInOutCubic, isDev, warn } from "./util";
 
@@ -25,7 +40,7 @@ import { clamp, easeInOutCubic, isDev, warn } from "./util";
 export type Play = "loop" | "once" | "hover";
 
 /** Design tokens for a look: `--ss-accent`, `--ss-radius-md`, `--ss-font` and the rest. */
-export interface LookTokens { [token: `--ss-${string}`]: string }
+export type LookTokens = Record<`--ss-${string}`, string>;
 
 export interface StageProps<S> {
   /** Design size. The stage scales down to fit its container, and only grows past it with `fill`. */
@@ -140,7 +155,7 @@ export function Stage<S extends object>({
   layoutRef.current = layout;
   // Where the cursor rests, for the layout showing
   const restAt = (): Target => {
-    const {at} = cursor!;
+    const { at } = cursor!;
     return typeof at === "object" && "wide" in at ? at[layoutRef.current] : at;
   };
   const [grows, setGrows] = useState(false);
@@ -176,7 +191,9 @@ export function Stage<S extends object>({
   // A ring that spreads from the click point and fades, drawn under the cursor
   const ripple = (at: Point) => {
     const root = rootRef.current;
-    if (!root || reduced) {return;}
+    if (!root || reduced) {
+      return;
+    }
     spawnRipple(root, at);
   };
   const kindRef = useRef(kind);
@@ -204,7 +221,9 @@ export function Stage<S extends object>({
   // size into it.
   useLayoutEffect(() => {
     const fit = fitRef.current;
-    if (!fit) {return;}
+    if (!fit) {
+      return;
+    }
     const measure = () => {
       const w = fit.clientWidth;
       // A host that sizes the stage by something other than the screen (a
@@ -246,10 +265,14 @@ export function Stage<S extends object>({
   const [rects, setRects] = useState<Record<string, Rect>>({});
   const measureAll = useCallback(() => {
     const root = rootRef.current;
-    if (!root) {return {};}
+    if (!root) {
+      return {};
+    }
     const out: Record<string, Rect> = {};
     const targets = root.querySelectorAll<HTMLElement>("[data-target]");
-    if (!targets.length) {return out;}
+    if (!targets.length) {
+      return out;
+    }
     const space = stageSpace(root, scaleRef.current);
     targets.forEach((el) => {
       out[el.dataset.target!] = targetRectOf(root, el, scaleRef.current, space);
@@ -261,15 +284,16 @@ export function Stage<S extends object>({
   const passes = useRef({ frame: 0, n: 0, owed: false });
   const remeasure = useCallback(() => {
     const p = passes.current;
-    if (!p.frame)
-      {p.frame = clock.layoutRaf(() => {
+    if (!p.frame) {
+      p.frame = clock.layoutRaf(() => {
         p.n = 0;
         p.frame = 0;
-        if (!p.owed) return;
+        if (!p.owed) {return;}
         p.owed = false;
         const next = measureAll();
         setRects((prev) => (sameRects(prev, next) ? prev : next));
-      });}
+      });
+    }
     if (p.n >= 4) {
       p.owed = true;
       return;
@@ -290,7 +314,9 @@ export function Stage<S extends object>({
   // them, so measure again once they settle.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) {return;}
+    if (!root) {
+      return;
+    }
     root.addEventListener("transitionend", remeasure);
     root.addEventListener("animationend", remeasure);
     return () => {
@@ -313,8 +339,11 @@ export function Stage<S extends object>({
         frame = clock.layoutRaf(() => live && setSettling(false));
       });
     };
-    if (!document.fonts || document.fonts.status === "loaded") {release();}
-    else {document.fonts.ready.then(() => live && release());}
+    if (!document.fonts || document.fonts.status === "loaded") {
+      release();
+    } else {
+      document.fonts.ready.then(() => live && release());
+    }
     return () => {
       live = false;
       clock.cancelLayoutRaf(frame);
@@ -341,17 +370,22 @@ export function Stage<S extends object>({
     pos.current = p;
     active.current = performance.now();
     const el = cursorRef.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     el.style.transform = `translate(${p.x}px, ${p.y}px)`;
     delete el.dataset.idle;
   }, []);
 
   const resolve = useCallback((t: Target): Point => {
     // One target per layout, as cursor.at takes it
-    if (typeof t === "object" && t !== null && "wide" in t)
-      {t = layoutRef.current === "compact" ? t.compact : t.wide;}
+    if (typeof t === "object" && t !== null && "wide" in t) {
+      t = layoutRef.current === "compact" ? t.compact : t.wide;
+    }
     const name = nameOf(t);
-    if (name === null) {return t as Point;}
+    if (name === null) {
+      return t as Point;
+    }
     const root = rootRef.current;
     const el = root?.querySelector<HTMLElement>(`[data-target="${name}"]`);
     if (!root || !el) {
@@ -372,7 +406,9 @@ export function Stage<S extends object>({
 
   // Stills have no script to hover things, so mark them here.
   useLayoutEffect(() => {
-    if (!still || !hover) {return;}
+    if (!still || !hover) {
+      return;
+    }
     const root = rootRef.current;
     hover.forEach((name) =>
       root
@@ -384,7 +420,9 @@ export function Stage<S extends object>({
   // Rest the cursor at its start point, unless a script is running: then the
   // cursor is mid-story, and a resize must not send it back to rest
   useLayoutEffect(() => {
-    if (cursor && !loopAt.current) {place(resolve(restAt()));}
+    if (cursor && !loopAt.current) {
+      place(resolve(restAt()));
+    }
   }, [scale, layout]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Back to the start. `glide` (a hover stage settling as the pointer leaves)
@@ -426,7 +464,9 @@ export function Stage<S extends object>({
         .forEach((el) => delete el.dataset.scrolling);
       delete cursorRef.current.dataset.pressed;
       hovered.current = null;
-      if (!cursor) {return;}
+      if (!cursor) {
+        return;
+      }
       if (!glide) {
         resetFrame.current = requestAnimationFrame(() => {
           resetFrame.current = 0;
@@ -447,15 +487,18 @@ export function Stage<S extends object>({
         );
         const t0 = performance.now();
         const step = () => {
-          if (glideId.current !== id) {return;}
+          if (glideId.current !== id) {
+            return;
+          }
           const t = Math.min(1, (performance.now() - t0) / ms);
           const e = easeInOutCubic(t);
           place({
             x: from.x + (end.x - from.x) * e,
             y: from.y + (end.y - from.y) * e,
           });
-          if (t < 1) {resetFrame.current = requestAnimationFrame(step);}
-          else {
+          if (t < 1) {
+            resetFrame.current = requestAnimationFrame(step);
+          } else {
             resetFrame.current = 0;
             delete root.dataset.settling;
           }
@@ -524,24 +567,28 @@ export function Stage<S extends object>({
     let revealTimer = 0;
     const watchIdle = () => {
       window.clearInterval(idleTimer);
-      if (!cursor || idle === false) {return;}
+      if (!cursor || idle === false) {
+        return;
+      }
       active.current = performance.now();
       idleTimer = window.setInterval(() => {
         const el = cursorRef.current;
-        if (!el) {return;}
+        if (!el) {
+          return;
+        }
         const now = performance.now();
         if (!moved.current) {
           // Later loops know when it moves and handle it in beginLoop
           if (firstMove.current === null && now - active.current > LEAD)
-            el.dataset.idle = "";
+            {el.dataset.idle = "";}
           return;
         }
         if (
           Object.hasOwn(el.dataset, "pressed") ||
           rootRef.current?.querySelector("[data-hover]")
-        )
-          {active.current = now;}
-        else if (now - active.current > idle) el.dataset.idle = "";
+        ) {
+          active.current = now;
+        } else if (now - active.current > idle) {el.dataset.idle = "";}
       }, 150);
     };
     const beginLoop = () => {
@@ -550,13 +597,12 @@ export function Stage<S extends object>({
       window.clearTimeout(revealTimer);
       const el = cursorRef.current;
       const wait = firstMove.current;
-      if (idle === false || !el || wait === null || wait <= LEAD) {return;}
+      if (idle === false || !el || wait === null || wait <= LEAD) {
+        return;
+      }
       // A long opening wait: out now, back in just before the first move
       el.dataset.idle = "";
-      revealTimer = window.setTimeout(
-        () => delete el.dataset.idle,
-        wait - 400
-      );
+      revealTimer = window.setTimeout(() => delete el.dataset.idle, wait - 400);
     };
     const unwatchIdle = () => {
       window.clearInterval(idleTimer);
@@ -579,25 +625,32 @@ export function Stage<S extends object>({
         !el ||
         Object.hasOwn(el.dataset, "idle") ||
         held()
-      )
-        {return;}
+      ) {
+        return;
+      }
       const delay =
         (moved.current ? idle : LEAD) - (performance.now() - active.current);
       revealTimer = window.setTimeout(
         () => {
-          if (!held()) el.dataset.idle = "";
+          if (!held()) {el.dataset.idle = "";}
         },
         Math.max(0, delay)
       );
     };
 
     const start = () => {
-      if (ctrl || done || !onScreen || document.hidden) {return;}
-      if (play === "hover" && !hovering) {return;}
+      if (ctrl || done || !onScreen || document.hidden) {
+        return;
+      }
+      if (play === "hover" && !hovering) {
+        return;
+      }
       cancelReset();
-      if (cursor) {place(resolve(restAt()));}
+      if (cursor) {
+        place(resolve(restAt()));
+      }
       ctrl = new AbortController();
-      const {signal} = ctrl;
+      const { signal } = ctrl;
       watchIdle();
       const act = makeAct(signal);
       (async () => {
@@ -606,7 +659,7 @@ export function Stage<S extends object>({
           try {
             await script(act);
           } catch (error) {
-            if (error instanceof Stopped) return;
+            if (error instanceof Stopped) {return;}
             // A real error in the script: report it once and stand the stage
             // down, so a later start() can run it again
             console.error("[stageshow] script error", error);
@@ -614,13 +667,14 @@ export function Stage<S extends object>({
             unwatchIdle();
             return;
           }
-          if (play === "loop" && isDev())
-            {checkSeam(
+          if (play === "loop" && isDev()) {
+            checkSeam(
               stateRef.current,
               initial,
               pos.current,
               cursor ? resolve(restAt()) : null
-            );}
+            );
+          }
         } while (play === "loop" && !signal.aborted);
         // Once holds its end state for good; hover holds it until the pointer leaves.
         if (play === "once" && !signal.aborted) {
@@ -631,10 +685,14 @@ export function Stage<S extends object>({
     };
     const stop = (glide = false) => {
       unwatchIdle();
-      if (!ctrl) {return;}
+      if (!ctrl) {
+        return;
+      }
       ctrl.abort();
       ctrl = null;
-      if (!done) {reset(glide);}
+      if (!done) {
+        reset(glide);
+      }
     };
 
     const markOffscreen = () =>
@@ -678,7 +736,9 @@ export function Stage<S extends object>({
   }, [still, script, makeAct, play, layout]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => {
-    if (cursor && !still && !dragging.current) {autoRef.current?.(pos.current);}
+    if (cursor && !still && !dragging.current) {
+      autoRef.current?.(pos.current);
+    }
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const look = useMemo(
@@ -729,9 +789,7 @@ export function Stage<S extends object>({
                 ? ({
                     "--ss-orb-1": ground[0],
                     "--ss-orb-2": ground[1],
-                    ...(ground[2]
-                      ? { "--ss-orb-3": ground[2] }
-                      : null),
+                    ...(ground[2] ? { "--ss-orb-3": ground[2] } : null),
                   } as CSSProperties)
                 : undefined
             }

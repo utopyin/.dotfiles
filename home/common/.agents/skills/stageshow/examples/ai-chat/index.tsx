@@ -1,5 +1,14 @@
-import { Bar, Collapse, Field, Stage, States, Stream, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Bar,
+  Collapse,
+  Field,
+  Stage,
+  States,
+  Stream,
+  Text,
+  Window,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./chat.css";
 

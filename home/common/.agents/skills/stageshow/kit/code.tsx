@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import "./code.css";
 
@@ -26,7 +26,9 @@ function tokens(line: string): ReactNode[] {
   let m: RegExpExecArray | null;
   let k = 0;
   while ((m = re.exec(line))) {
-    if (m.index > last) {out.push(line.slice(last, m.index));}
+    if (m.index > last) {
+      out.push(line.slice(last, m.index));
+    }
     const [text, com, str, num, call, word] = m;
     const kind = com
       ? "com"
@@ -52,7 +54,9 @@ function tokens(line: string): ReactNode[] {
     );
     last = m.index + text.length;
   }
-  if (last < line.length) {out.push(line.slice(last));}
+  if (last < line.length) {
+    out.push(line.slice(last));
+  }
   return out;
 }
 
@@ -90,7 +94,9 @@ export function Code({
         });
     mark();
     const ro = new ResizeObserver(mark);
-    if (ref.current) {ro.observe(ref.current);}
+    if (ref.current) {
+      ro.observe(ref.current);
+    }
     return () => ro.disconnect();
   });
   return (

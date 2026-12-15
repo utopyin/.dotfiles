@@ -1,5 +1,13 @@
-import { Stage, Phone, Thread, Bubble, Stamp, Receipt, Avatar } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Stage,
+  Phone,
+  Thread,
+  Bubble,
+  Stamp,
+  Receipt,
+  Avatar,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./messages.css";
 

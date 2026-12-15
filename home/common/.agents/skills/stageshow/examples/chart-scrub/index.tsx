@@ -1,7 +1,7 @@
 import { useRef } from "react";
 
-import { Chart, Roll, Stage, Window, chartPoints } from '../../kit';
-import type { Act } from '../../kit';
+import { Chart, Roll, Stage, Window, chartPoints } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./scrub.css";
 
@@ -30,7 +30,10 @@ import "./scrub.css";
 //
 // Real strings: the card's title, the range, the day names, every value.
 
-interface S { day: number | null; x: number | null }
+interface S {
+  day: number | null;
+  x: number | null;
+}
 
 const DAYS = [
   3240, 3610, 3480, 4120, 3950, 4630, 4410, 5240, 4920, 5810, 5530, 6320, 6050,
@@ -85,7 +88,7 @@ async function script(a: Act<S>) {
       const x = Math.max(0, Math.min(box.width, pt.x - box.x));
       let near = 0;
       for (let i = 1; i < pts.length; i++)
-        if (Math.abs(pts[i]!.x - x) < Math.abs(pts[near]!.x - x)) near = i;
+        {if (Math.abs(pts[i]!.x - x) < Math.abs(pts[near]!.x - x)) near = i;}
       a.put({ day: near, x });
     },
     path: (e, from, to) => ({
@@ -116,13 +119,18 @@ async function script(a: Act<S>) {
 
 // The y of the drawn line at x: a short search along the path's length
 function yOn(path: SVGPathElement | null | undefined, x: number) {
-  if (!path) {return null;}
+  if (!path) {
+    return null;
+  }
   let lo = 0;
   let hi = path.getTotalLength();
   for (let i = 0; i < 24; i++) {
     const mid = (lo + hi) / 2;
-    if (path.getPointAtLength(mid).x < x) {lo = mid;}
-    else {hi = mid;}
+    if (path.getPointAtLength(mid).x < x) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
   }
   return path.getPointAtLength(hi).y;
 }

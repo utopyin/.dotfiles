@@ -1,5 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import type { Point } from "../measure";
 
@@ -73,11 +73,13 @@ export function Connector({
   // the 4/4 pattern a hair so a whole number of dashes fits
   const line = useRef<SVGPathElement>(null);
   const reveal = useRef<SVGPathElement>(null);
-  const revealId = `ss-connector-${useId().replaceAll(/:/g, "")}`;
+  const revealId = `ss-connector-${useId().replaceAll(':', "")}`;
   const [arrived, setArrived] = useState(false);
   useLayoutEffect(() => {
     const el = line.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     if (!dashed) {
       el.style.removeProperty("stroke-dasharray");
       return;
@@ -90,18 +92,25 @@ export function Connector({
   useLayoutEffect(() => {
     const el = dashed ? reveal.current : line.current;
     setArrived(false);
-    if (!show || !el) {return;}
+    if (!show || !el) {
+      return;
+    }
     // The endpoint belongs to the visible line, not a guessed delay. This
     // also works when reduced motion removes the transition, or a host
     // advances its CSS transition one frame at a time.
     const property = "stroke-dashoffset";
     const check = () => {
       const style = getComputedStyle(el);
-      const complete = Math.abs(Number.parseFloat(style.strokeDashoffset)) < 0.0001;
-      if (complete) {setArrived(true);}
+      const complete =
+        Math.abs(Number.parseFloat(style.strokeDashoffset)) < 0.0001;
+      if (complete) {
+        setArrived(true);
+      }
     };
     const settle = (event: TransitionEvent) => {
-      if (event.target === el && event.propertyName === property) {check();}
+      if (event.target === el && event.propertyName === property) {
+        check();
+      }
     };
     el.addEventListener("transitionend", settle);
     el.addEventListener("transitioncancel", settle);
@@ -198,7 +207,9 @@ function bend(a: Point, b: Point): [Point, Point] {
 }
 
 function corners(a: Point, b: Point, route: Route): Point[] {
-  if (route === "straight") {return [a, b];}
+  if (route === "straight") {
+    return [a, b];
+  }
   if (route === "curve") {
     // Sampled, so a label and the arrow follow the curve itself
     const [c1, c2] = bend(a, b);
@@ -247,7 +258,9 @@ function along(pts: Point[], f: number): Point {
 }
 
 function elbow(a: Point, b: Point, route: Route, r: number) {
-  if (route === "straight") {return `M${a.x} ${a.y}L${b.x} ${b.y}`;}
+  if (route === "straight") {
+    return `M${a.x} ${a.y}L${b.x} ${b.y}`;
+  }
   if (route === "curve") {
     const [c1, c2] = bend(a, b);
     return `M${a.x} ${a.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${b.x} ${b.y}`;
@@ -259,7 +272,9 @@ function elbow(a: Point, b: Point, route: Route, r: number) {
     const k = Math.min(r, Math.abs(dx) / 2, Math.abs(dy) / 2);
     const sx = Math.sign(dx) || 1;
     const sy = Math.sign(dy) || 1;
-    if (!k) {return `M${a.x} ${a.y}H${m}V${b.y}H${b.x}`;}
+    if (!k) {
+      return `M${a.x} ${a.y}H${m}V${b.y}H${b.x}`;
+    }
     return `M${a.x} ${a.y}H${m - sx * k}Q${m} ${a.y} ${m} ${a.y + sy * k}V${b.y - sy * k}Q${m} ${b.y} ${m + sx * k} ${b.y}H${b.x}`;
   }
   const k = Math.min(r, Math.abs(dx), Math.abs(dy));

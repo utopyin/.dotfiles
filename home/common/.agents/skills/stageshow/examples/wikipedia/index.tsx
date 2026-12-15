@@ -1,8 +1,8 @@
-import { useCallback } from 'react';
-import type { ReactNode } from 'react';
+import { useCallback } from "react";
+import type { ReactNode } from "react";
 
-import { Popover, Stage, Swap, Window } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import { Popover, Stage, Swap, Window } from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./wiki.css";
 
@@ -51,7 +51,11 @@ type Thumb =
   | "kaweah"
   | "kawaupaka"
   | "none";
-interface Result { title: string; desc: string; thumb: Thumb }
+interface Result {
+  title: string;
+  desc: string;
+  thumb: Thumb;
+}
 
 // What Wikipedia suggests for "lake", then for "lake kaw" (October 2026).
 const RESULTS: Result[][] = [
@@ -531,13 +535,16 @@ const CROPS: Record<
 };
 
 function ThumbImage({ kind }: { kind: Thumb }) {
-  if (kind === "photo") {return <span className="wk-thumb" data-img="lake" />;}
-  if (kind === "none")
-    {return (
+  if (kind === "photo") {
+    return <span className="wk-thumb" data-img="lake" />;
+  }
+  if (kind === "none") {
+    return (
       <span className="wk-thumb" data-empty>
         <CdxIcon name="image" size={20} />
       </span>
-    );}
+    );
+  }
   const c = CROPS[kind];
   return (
     <span

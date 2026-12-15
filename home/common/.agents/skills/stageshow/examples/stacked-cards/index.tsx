@@ -1,5 +1,5 @@
-import { Chart, Icon, Meter, Stage, Text } from '../../kit';
-import type { Act } from '../../kit';
+import { Chart, Icon, Meter, Stage, Text } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./stacked.css";
 
@@ -18,7 +18,9 @@ import "./stacked.css";
 //
 // Real strings: the plan, its price, the usage line, the chart's title.
 
-interface S { on: boolean }
+interface S {
+  on: boolean;
+}
 
 const BARS = [
   8, 12, 9, 15, 13, 18, 11, 17, 22, 16, 20, 26, 21, 29, 24, 31, 27, 34,

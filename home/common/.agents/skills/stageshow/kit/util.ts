@@ -12,7 +12,9 @@ export function isDev() {
 }
 
 export function warn(msg: string) {
-  if (isDev()) {console.warn(`[stageshow] ${msg}`);}
+  if (isDev()) {
+    console.warn(`[stageshow] ${msg}`);
+  }
 }
 
 export const clamp = (v: number, lo: number, hi: number) =>

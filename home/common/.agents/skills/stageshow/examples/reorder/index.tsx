@@ -1,5 +1,5 @@
-import { Bar, Check, Icon, Row, Stage, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Bar, Check, Icon, Row, Stage, Text, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./reorder.css";
 
@@ -30,7 +30,11 @@ const ITEMS = [
   { id: "e", label: null, w: 136 },
 ];
 
-interface S { order: string[]; lifted: string | null; dy: number }
+interface S {
+  order: string[];
+  lifted: string | null;
+  dy: number;
+}
 
 const initial: S = { dy: 0, lifted: null, order: ["a", "b", "c", "d", "e"] };
 const poster: S = { dy: 0, lifted: null, order: ["a", "d", "b", "c", "e"] };
@@ -42,7 +46,7 @@ async function script(a: Act<S>) {
   const from = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
   await a.move(from);
   await a.wait(200);
-  let {order} = initial;
+  let { order } = initial;
   await a.drag(
     { x: from.x + 6, y: from.y - 2 * H },
     (at) => {

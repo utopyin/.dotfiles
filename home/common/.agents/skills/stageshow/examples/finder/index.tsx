@@ -17,11 +17,11 @@ import {
   Share,
   X,
 } from "lucide-react";
-import { useLayoutEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
-import { Bar, Collapse, Stage, Text, Window } from '../../kit';
-import type { Act, Layout, Point } from '../../kit';
+import { Bar, Collapse, Stage, Text, Window } from "../../kit";
+import type { Act, Layout, Point } from "../../kit";
 
 import "./finder.css";
 
@@ -35,8 +35,18 @@ import "./finder.css";
 // Icons: Finder has no web icon pack, so lucide is used deliberately for its
 // SF Symbols-like outline sidebar glyphs (one family, one stroke).
 
-interface Ghost { on: boolean; dropped: boolean; off: Point; at: Point }
-interface S { sel: boolean; ql: boolean; moved: boolean; ghost: Ghost }
+interface Ghost {
+  on: boolean;
+  dropped: boolean;
+  off: Point;
+  at: Point;
+}
+interface S {
+  sel: boolean;
+  ql: boolean;
+  moved: boolean;
+  ghost: Ghost;
+}
 
 const initial: S = {
   ghost: { at: { x: 0, y: 0 }, dropped: false, off: { x: 0, y: 0 }, on: false },
@@ -368,10 +378,12 @@ function Row({
 }
 
 function FileIcon({ kind }: { kind: Kind }) {
-  if (kind === "folder")
-    {return <Folder size={16} strokeWidth={1.25} className="fq-folder" />;}
-  if (kind === "doc")
-    {return <File size={16} strokeWidth={1.25} className="fq-doc" />;}
+  if (kind === "folder") {
+    return <Folder size={16} strokeWidth={1.25} className="fq-folder" />;
+  }
+  if (kind === "doc") {
+    return <File size={16} strokeWidth={1.25} className="fq-doc" />;
+  }
   return (
     <span
       className="fq-thumb"
@@ -413,7 +425,9 @@ function DragImage({ ghost, children }: { ghost: Ghost; children: ReactNode }) {
         document
           .elementFromPoint(box.left + x * scale, box.top + y * scale)
           ?.closest<HTMLElement>("[data-drop]") ?? null;
-      if (hit && root.contains(hit)) {next = hit;}
+      if (hit && root.contains(hit)) {
+        next = hit;
+      }
     }
     if (next !== over.current) {
       delete over.current.dataset.over;

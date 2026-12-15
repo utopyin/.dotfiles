@@ -1,7 +1,16 @@
 import { Check, MessageSquare } from "lucide-react";
 
-import { Avatar, Bar, Button, Card, Divider, Field, Kbd, Stage } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Avatar,
+  Bar,
+  Button,
+  Card,
+  Divider,
+  Field,
+  Kbd,
+  Stage,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./cards.css";
 
@@ -10,7 +19,9 @@ import "./cards.css";
 // from the card's, a toolbar split by a vertical rule, and shortcuts beside
 // actions. A catalog, not a composition.
 
-interface S { resolved: boolean }
+interface S {
+  resolved: boolean;
+}
 
 const initial: S = { resolved: false };
 

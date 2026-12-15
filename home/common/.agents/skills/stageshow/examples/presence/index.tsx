@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
-import { Bar, Facepile, Stage, Window } from '../../kit';
-import type { Act, Rect } from '../../kit';
+import { Bar, Facepile, Stage, Window } from "../../kit";
+import type { Act, Rect } from "../../kit";
 
 import "./presence.css";
 
@@ -78,17 +78,27 @@ function spot(
 ): { x: number; y: number } {
   // A name flag never leaves the doc: about 60px from its right edge at most
   const right = doc.x + doc.width - 64;
-  if (!sel.width) {return { x: -100, y: -100 };}
+  if (!sel.width) {
+    return { x: -100, y: -100 };
+  }
   if (who === "maya") {
-    if (at === "start") {return { x: sel.x, y: sel.y + sel.height * 0.6 };}
-    if (at === "end")
-      {return { x: sel.x + sel.width, y: sel.y + sel.height * 0.6 };}
-    if (at === "away") {return { x: sel.x - 60, y: sel.y - 70 };}
+    if (at === "start") {
+      return { x: sel.x, y: sel.y + sel.height * 0.6 };
+    }
+    if (at === "end") {
+      return { x: sel.x + sel.width, y: sel.y + sel.height * 0.6 };
+    }
+    if (at === "away") {
+      return { x: sel.x - 60, y: sel.y - 70 };
+    }
     return { x: sel.x + 40, y: sel.y - 50 };
   }
-  if (at === "ins")
-    {return { x: Math.min(right, ins.x + 2), y: ins.y + ins.height * 0.75 };}
-  if (at === "away") {return { x: Math.min(right, ins.x + 120), y: ins.y + 100 };}
+  if (at === "ins") {
+    return { x: Math.min(right, ins.x + 2), y: ins.y + ins.height * 0.75 };
+  }
+  if (at === "away") {
+    return { x: Math.min(right, ins.x + 120), y: ins.y + 100 };
+  }
   return { x: Math.min(right, ins.x + 70), y: ins.y + 74 };
 }
 

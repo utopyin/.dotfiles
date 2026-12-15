@@ -1,8 +1,34 @@
-import { ArrowLeft, ArrowRight, AtSign, Bell, Bookmark, ChevronDown, CircleHelp, Clock, Ellipsis, EllipsisVertical, Forward, Hash, Headphones, House, MessageSquareText, MessagesSquare, Mic, Plus, Search, SendHorizontal, Smile, SmilePlus, SquarePen, Type, X } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  AtSign,
+  Bell,
+  Bookmark,
+  ChevronDown,
+  CircleHelp,
+  Clock,
+  Ellipsis,
+  EllipsisVertical,
+  Forward,
+  Hash,
+  Headphones,
+  House,
+  MessageSquareText,
+  MessagesSquare,
+  Mic,
+  Plus,
+  Search,
+  SendHorizontal,
+  Smile,
+  SmilePlus,
+  SquarePen,
+  Type,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-import { Bar, Collapse, Stage, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Bar, Collapse, Stage, Text, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./slack.css";
 

@@ -28,19 +28,20 @@ export function Toast({
 } & Record<`data-${string}`, unknown>) {
   const { fidelity } = useLook();
   // Minimal: words become a placeholder line, as everywhere else
-  if (fidelity === "minimal" && typeof children === "string")
-    {children = (
+  if (fidelity === "minimal" && typeof children === "string") {
+    children = (
       <span
         className="ss-bar"
         style={{
-          width: Math.min(160, children.length * 5.5),
-          height: 6,
-          borderRadius: 3,
           background: "var(--ss-ink-3)",
+          borderRadius: 3,
           display: "inline-block",
+          height: 6,
+          width: Math.min(160, children.length * 5.5),
         }}
       />
-    );}
+    );
+  }
   return (
     <div
       {...rest}

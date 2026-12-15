@@ -19,16 +19,18 @@ if (args.includes("--help")) {
   process.exit(0);
 }
 const find = (path) => {
-  if (statSync(path).isFile())
-    {return path.endsWith(".css") ? [resolve(path)] : [];}
+  if (statSync(path).isFile()) {
+    return path.endsWith(".css") ? [resolve(path)] : [];
+  }
   return readdirSync(path, { withFileTypes: true })
     .toSorted((a, b) => a.name.localeCompare(b.name))
     .flatMap((entry) => {
       if (
         entry.isSymbolicLink() ||
         ["node_modules", ".git", "dist", ".next"].includes(entry.name)
-      )
-        {return [];}
+      ) {
+        return [];
+      }
       const child = join(path, entry.name);
       return entry.isDirectory()
         ? find(child)
@@ -43,12 +45,15 @@ try {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--bundle") {
       const dir = args[++i];
-      if (!dir || dir.startsWith("--") || !statSync(dir).isDirectory())
-        {throw new Error("--bundle needs an existing component directory");}
+      if (!dir || dir.startsWith("--") || !statSync(dir).isDirectory()) {
+        throw new Error("--bundle needs an existing component directory");
+      }
       bundles.push(resolve(dir));
-    } else if (args[i].startsWith("--"))
-      {throw new Error(`unknown option: ${args[i]}`);}
-    else {paths.push(args[i]);}
+    } else if (args[i].startsWith("--")) {
+      throw new Error(`unknown option: ${args[i]}`);
+    } else {
+      paths.push(args[i]);
+    }
   }
   const { default: postcss } = await import("postcss").catch(() => {
     throw new Error(
@@ -59,8 +64,9 @@ try {
     ? paths
     : ["examples", "teaching"].filter(existsSync);
   const files = [...new Set(inputs.flatMap(find))];
-  if (!files.length)
-    {throw new Error("no CSS files found; pass the demo directories to inspect");}
+  if (!files.length) {
+    throw new Error("no CSS files found; pass the demo directories to inspect");
+  }
   const definitions = [],
     manual = [];
   for (const file of files) {
@@ -78,11 +84,14 @@ try {
     manual.push(...result.manual);
   }
   const clashes = findClashes(definitions);
-  for (const clash of clashes)
-    {console.log(
+  for (const clash of clashes) {
+    console.log(
       `.${clash.name}: ${clash.definitions.map((d) => `${d.file}:${d.line} (${d.selector})`).join("  ")}`
-    );}
-  for (const line of manual) {console.log(`manual: ${line}`);}
+    );
+  }
+  for (const line of manual) {
+    console.log(`manual: ${line}`);
+  }
   console.log(
     `class clash: ${manual.length ? "inconclusive" : (clashes.length ? "potential overlaps" : "no overlapping class namespaces detected")} (${files.length} CSS files, ${bundles.length} explicit bundles); composed scopes need host-page review`
   );

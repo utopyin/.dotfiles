@@ -120,7 +120,9 @@ export function Cursor({
           (Object.keys(GLYPHS) as CursorKind[]).map((k) => {
             const arrow = style === "arrow";
             // The arrow style has two glyphs: the arrow, and the I-beam over text
-            if (arrow && k !== "pointer" && k !== "ibeam") {return null;}
+            if (arrow && k !== "pointer" && k !== "ibeam") {
+              return null;
+            }
             const Glyph = arrow && k === "pointer" ? SolidArrow : GLYPHS[k];
             const hot = arrow && k === "pointer" ? ARROW_HOTSPOT : HOTSPOT[k];
             const shown = arrow && kind !== "ibeam" ? "pointer" : kind;

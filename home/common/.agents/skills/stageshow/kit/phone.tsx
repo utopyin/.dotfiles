@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 
 import { useLook } from "./looks";
 
@@ -145,10 +145,14 @@ export function Phone({
   const photoRef = useRef<HTMLSpanElement>(null);
   const [photoOk, setPhotoOk] = useState(true);
   useEffect(() => {
-    if (asked !== "photo" || !photoRef.current) {return;}
+    if (asked !== "photo" || !photoRef.current) {
+      return;
+    }
     const bg = getComputedStyle(photoRef.current).backgroundImage;
     const url = bg.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
-    if (!url) {return void setPhotoOk(false);}
+    if (!url) {
+      return void setPhotoOk(false);
+    }
     let live = true;
     const img = new Image();
     img.onerror = () => live && setPhotoOk(false);
@@ -164,7 +168,7 @@ export function Phone({
   const edge = band + glass;
   const s = width / (SCREEN.w + edge * 2);
   const pt = (n: number) => n * s;
-  const id = useId().replaceAll(/:/g, "");
+  const id = useId().replaceAll(':', "");
   const ios = frame !== "android" && frame !== "soft";
   const outline = ios
     ? superellipsePath(pt(SCREEN.w), pt(SCREEN.h), pt(CORNER.a), CORNER.n)
@@ -186,11 +190,11 @@ export function Phone({
       data-frame={frame}
       data-dark={dark || undefined}
       style={{
-        width,
+        "--ps": `${s}px`,
+        borderRadius: pt(SCREEN.r + edge),
         height: pt(SCREEN.h + edge * 2),
         padding: pt(band),
-        borderRadius: pt(SCREEN.r + edge),
-        "--ps": `${s}px`,
+        width,
         ...style,
       }}
     >
@@ -301,10 +305,10 @@ export function Phone({
           <div
             className="ss-phone__screen"
             style={{
-              width: SCREEN.w,
+              "--ss-screen-r": `${SCREEN.r}px`,
               height: SCREEN.h,
               transform: `scale(${s})`,
-              "--ss-screen-r": `${SCREEN.r}px`,
+              width: SCREEN.w,
               ...(wallpaper
                 ? ({ background: wallpaper } as CSSProperties)
                 : null),

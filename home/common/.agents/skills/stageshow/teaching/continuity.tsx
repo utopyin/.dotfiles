@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
-import { Roll, Stage } from '../kit';
-import type { Act } from '../kit';
+import { Roll, Stage } from "../kit";
+import type { Act } from "../kit";
 import { Cursor } from "../kit/cursor";
 import { MacPointer } from "../kit/cursors";
 

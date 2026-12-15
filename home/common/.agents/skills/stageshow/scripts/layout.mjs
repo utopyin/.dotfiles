@@ -25,25 +25,32 @@ try {
       );
       process.exit(0);
     }
-    if (arg === "--strict") {options.strict = true;}
-    else if (/^--(select|width|delay|report|screenshot)$/.test(arg)) {
-      if (!args[i + 1] || args[i + 1].startsWith("--"))
-        {throw new Error(`${arg} requires a value`);}
+    if (arg === "--strict") {
+      options.strict = true;
+    } else if (/^--(select|width|delay|report|screenshot)$/.test(arg)) {
+      if (!args[i + 1] || args[i + 1].startsWith("--")) {
+        throw new Error(`${arg} requires a value`);
+      }
       options[arg.slice(2)] = args[++i];
-    } else if (arg.startsWith("--") || url)
-      {throw new Error(`unexpected argument: ${arg}`);}
-    else {url = arg;}
+    } else if (arg.startsWith("--") || url) {
+      throw new Error(`unexpected argument: ${arg}`);
+    } else {
+      url = arg;
+    }
   }
-  if (!url) {throw new Error("a URL is required; use --help");}
+  if (!url) {
+    throw new Error("a URL is required; use --help");
+  }
   for (const name of ["width", "delay"]) {
     options[name] = Number(options[name]);
     if (
       !Number.isInteger(options[name]) ||
       options[name] < (name === "width" ? 1 : 0)
-    )
-      {throw new Error(
+    ) {
+      throw new Error(
         `--${name} must be ${name === "width" ? "a positive" : "a nonnegative"} integer`
-      );}
+      );
+    }
   }
 } catch (error) {
   console.error(`layout: ${error.message}`);
@@ -57,8 +64,9 @@ const errors = [],
   scopes = [];
 page.on("pageerror", (error) => errors.push(`page: ${error.message}`));
 page.on("response", (response) => {
-  if (response.status() >= 400 && !/\/favicon\./.test(response.url()))
-    {errors.push(`resource: ${response.status()} ${response.url()}`);}
+  if (response.status() >= 400 && !/\/favicon\./.test(response.url())) {
+    errors.push(`resource: ${response.status()} ${response.url()}`);
+  }
 });
 try {
   await page.goto(url, { waitUntil: "domcontentloaded" });
@@ -69,11 +77,12 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(options.delay);
   for (const root of await page.locator(options.select).all()) {
-    if (await root.isVisible())
-      {scopes.push({
+    if (await root.isVisible()) {
+      scopes.push({
         selector: options.select,
         ...(await root.evaluate(auditLayout)),
-      });}
+      });
+    }
   }
   if (options.screenshot) {
     const path = resolve(options.screenshot);
@@ -92,15 +101,23 @@ for (const scope of scopes) {
   console.log(
     `layout coverage: ${scope.checked.controls} controls, ${scope.checked.paddedContainers} padded containers`
   );
-  for (const finding of scope.findings) {console.log(finding.message);}
-  for (const deferred of scope.deferred) {console.log(`incomplete: ${deferred}`);}
-  for (const manual of scope.manual) {console.log(`manual: ${manual}`);}
+  for (const finding of scope.findings) {
+    console.log(finding.message);
+  }
+  for (const deferred of scope.deferred) {
+    console.log(`incomplete: ${deferred}`);
+  }
+  for (const manual of scope.manual) {
+    console.log(`manual: ${manual}`);
+  }
 }
-for (const error of result.errors) {console.error(`incomplete: ${error}`);}
+for (const error of result.errors) {
+  console.error(`incomplete: ${error}`);
+}
 console.log(`layout: ${result.status}; this snapshot is not visual approval`);
 if (options.report) {
   const path = resolve(options.report);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify(result, null, 2)  }\n`);
+  writeFileSync(path, `${JSON.stringify(result, null, 2)}\n`);
 }
 process.exitCode = result.exitCode;

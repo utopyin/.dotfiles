@@ -25,8 +25,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Bar, Stage, Text, Window, States } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import { Bar, Stage, Text, Window, States } from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./finder-glass.css";
 
@@ -45,7 +45,11 @@ import "./finder-glass.css";
 // Icons: Finder has no web icon pack, so lucide is used deliberately for its
 // SF Symbols-like outlines (one family, one stroke).
 
-interface S { lis: boolean; file: boolean; ql: boolean }
+interface S {
+  lis: boolean;
+  file: boolean;
+  ql: boolean;
+}
 
 const initial: S = { file: false, lis: false, ql: false };
 
@@ -79,7 +83,11 @@ const qlHeight = (w: number) => QL_BAR + Math.round((w * 3) / 4);
 
 // Column rows: what each row is, and how long its placeholder name runs
 type Kind = "folder" | "doc" | "image";
-interface Row { kind: Kind; name: number | string; target?: string }
+interface Row {
+  kind: Kind;
+  name: number | string;
+  target?: string;
+}
 
 const DOCUMENTS: Row[] = [
   { kind: "folder", name: 74 },
@@ -435,10 +443,12 @@ function Column({
 }
 
 function FileIcon({ kind, thumb }: { kind: Kind; thumb?: boolean }) {
-  if (kind === "folder")
-    {return <Folder size={15} strokeWidth={1.25} className="fgl-folder" />;}
-  if (kind === "doc")
-    {return <File size={15} strokeWidth={1.25} className="fgl-doc" />;}
+  if (kind === "folder") {
+    return <Folder size={15} strokeWidth={1.25} className="fgl-folder" />;
+  }
+  if (kind === "doc") {
+    return <File size={15} strokeWidth={1.25} className="fgl-doc" />;
+  }
   return (
     <span className="fgl-thumb" data-target={thumb ? "thumb" : undefined}>
       <Photo alt={!thumb} />

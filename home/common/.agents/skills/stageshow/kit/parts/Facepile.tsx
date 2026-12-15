@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
-import { Avatar } from './Avatar';
-import type { AvatarProps } from './Avatar';
+import { Avatar } from "./Avatar";
+import type { AvatarProps } from "./Avatar";
 
 import "./Facepile.css";
 

@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
-import { css } from '../ease';
-import type { Bezier, EaseName } from '../ease';
+import { css } from "../ease";
+import type { Bezier, EaseName } from "../ease";
 import type { Rect } from "../measure";
 import { useReducedMotion } from "../reduced-motion";
 
@@ -48,7 +48,9 @@ export function Camera({
   // resize) changes the frame the zoom is worked out in
   useLayoutEffect(() => {
     const p = ref.current?.parentElement?.parentElement;
-    if (!p) {return;}
+    if (!p) {
+      return;
+    }
     const read = () =>
       setSize((was) =>
         was.w === p.offsetWidth && was.h === p.offsetHeight

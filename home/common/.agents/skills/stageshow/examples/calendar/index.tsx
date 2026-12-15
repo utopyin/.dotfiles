@@ -1,5 +1,14 @@
-import { Stage, Window, Bar, Avatar, Icon, Roll, Camera, cellOf } from '../../kit';
-import type { Act, Point, Rect } from '../../kit';
+import {
+  Stage,
+  Window,
+  Bar,
+  Avatar,
+  Icon,
+  Roll,
+  Camera,
+  cellOf,
+} from "../../kit";
+import type { Act, Point, Rect } from "../../kit";
 
 import "./calendar.css";
 
@@ -18,7 +27,10 @@ const GRIP = { x: 0.76, y: 0.28 };
 const START = { col: 1, row: 4 }; // Tue 1 PM
 const END = { col: 2, row: 1 }; // Wed 10 AM
 
-interface Cell { col: number; row: number }
+interface Cell {
+  col: number;
+  row: number;
+}
 type Avail = "idle" | "pending" | "ok";
 // `at` is the carried card's top-left in grid pixels
 interface S {
@@ -121,15 +133,16 @@ const script = async (a: Act<S>) => {
   const grid = a.rect("grid", { layout: true });
   const card = cellRect(grid, shift(END, o));
   const wide = o === 0;
-  if (wide)
-    {a.set({
+  if (wide) {
+    a.set({
       focus: {
+        height: 267,
+        width: 486,
         x: card.x + card.width / 2 - 243,
         y: 20,
-        width: 486,
-        height: 267,
       },
-    });}
+    });
+  }
   await a.wait(wide ? 500 : 150);
   await a.stagger(
     [0, 1, 2],

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { Connector, Icon, Stage, States } from '../../kit';
-import type { Act } from '../../kit';
+import { Connector, Icon, Stage, States } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./composed.css";
 
@@ -22,20 +22,25 @@ function UsageDelivery({
   useLayoutEffect(() => {
     const element = line.current;
     setArrived(false);
-    if (!element || !show) {return;}
+    if (!element || !show) {
+      return;
+    }
     const check = () => {
       if (
-        Math.abs(Number.parseFloat(getComputedStyle(element).strokeDashoffset)) <
-        0.0001
-      )
-        {setArrived(true);}
+        Math.abs(
+          Number.parseFloat(getComputedStyle(element).strokeDashoffset)
+        ) < 0.0001
+      ) {
+        setArrived(true);
+      }
     };
     const finish = (event: TransitionEvent) => {
       if (
         event.target === element &&
         event.propertyName === "stroke-dashoffset"
-      )
-        {check();}
+      ) {
+        check();
+      }
     };
     element.addEventListener("transitionend", finish);
     element.addEventListener("transitioncancel", finish);
@@ -59,7 +64,9 @@ function UsageDelivery({
   );
 }
 
-interface Collection { phase: number }
+interface Collection {
+  phase: number;
+}
 async function collectUsage(a: Act<Collection>) {
   a.mark("start");
   await a.wait(850);
@@ -291,7 +298,11 @@ export function CollectionStudy({ width }: { width: number }) {
   );
 }
 
-interface Detail { phase: number; selected: boolean; clearing: boolean }
+interface Detail {
+  phase: number;
+  selected: boolean;
+  clearing: boolean;
+}
 async function inspectPayout(a: Act<Detail>) {
   a.mark("start");
   await a.wait(850);

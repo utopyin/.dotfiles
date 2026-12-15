@@ -1,5 +1,5 @@
-import { Component, StrictMode } from 'react';
-import type { ReactNode } from 'react';
+import { Component, StrictMode } from "react";
+import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { StillContext } from "../kit/reduced-motion";
@@ -40,7 +40,9 @@ export async function mount(
     name === "contrasts"
       ? () => import("../teaching/contrasts")
       : modules[`../examples/${name}/index.tsx`];
-  if (!load) {throw new Error(`Unknown example: ${name}`);}
+  if (!load) {
+    throw new Error(`Unknown example: ${name}`);
+  }
   const { default: Demo } = await load();
   createRoot(document.querySelector("#root")!).render(
     <StrictMode>

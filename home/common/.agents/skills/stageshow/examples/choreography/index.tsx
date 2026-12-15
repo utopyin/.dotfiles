@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
-import { Icon, Stage } from '../../kit';
-import type { Act } from '../../kit';
+import { Icon, Stage } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./choreography.css";
 
@@ -20,8 +20,8 @@ const locales: Locale[] = [
     fields: [
       { label: "Name", value: "Alex Morgan" },
       { label: "Street address", value: "24 Maple Avenue" },
-      { label: "City", value: "Portland", half: true },
-      { label: "ZIP code", value: "97205", half: true },
+      { half: true, label: "City", value: "Portland" },
+      { half: true, label: "ZIP code", value: "97205" },
     ],
     method: "Card",
     price: "$38.00",
@@ -32,8 +32,8 @@ const locales: Locale[] = [
     fields: [
       { label: "Name", value: "Alex Morgan" },
       { label: "Street and number", value: "Lindenstraße 18" },
-      { label: "Postcode", value: "10115", half: true },
-      { label: "City", value: "Berlin", half: true },
+      { half: true, label: "Postcode", value: "10115" },
+      { half: true, label: "City", value: "Berlin" },
     ],
     method: "Bank transfer",
     price: "€35.00",
@@ -44,8 +44,8 @@ const locales: Locale[] = [
     fields: [
       { label: "Name", value: "Alex Morgan" },
       { label: "Street address", value: "18 Cedar Lane" },
-      { label: "City", value: "Victoria", half: true },
-      { label: "Province", value: "BC", half: true },
+      { half: true, label: "City", value: "Victoria" },
+      { half: true, label: "Province", value: "BC" },
       { label: "Postal code", value: "V8V 1A1" },
     ],
     method: "Card",
@@ -53,7 +53,9 @@ const locales: Locale[] = [
   },
 ];
 
-interface State { locale: number }
+interface State {
+  locale: number;
+}
 const initial: State = { locale: 0 };
 const poster: State = { locale: 2 };
 
@@ -74,9 +76,13 @@ function useWidth(initialWidth: number) {
   const [width, setWidth] = useState(initialWidth);
   useLayoutEffect(() => {
     const node = ref.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const measure = () => {
-      if (node.clientWidth) {setWidth(node.clientWidth);}
+      if (node.clientWidth) {
+        setWidth(node.clientWidth);
+      }
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -272,7 +278,9 @@ export function ChoreographyComparison({
 }) {
   const [ref, width] = useWidth(704);
   const [revision, replay] = useState(0);
-  if (lessonId !== "dependent-starts") {return null;}
+  if (lessonId !== "dependent-starts") {
+    return null;
+  }
   const stacked = width < 620;
   const cell = stacked ? width : (width - 24) / 2;
   return (

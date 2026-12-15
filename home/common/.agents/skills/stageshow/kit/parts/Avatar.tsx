@@ -34,7 +34,9 @@ const PEOPLE = [
 ];
 const hue = (name: string) => {
   let h = 0;
-  for (const c of name) {h = (h * 31 + c.charCodeAt(0)) % 9973;}
+  for (const c of name) {
+    h = (h * 31 + c.codePointAt(0)) % 9973;
+  }
   return PEOPLE[h % PEOPLE.length];
 };
 
@@ -59,8 +61,7 @@ export function Avatar({
   const words = name.trim().split(/\s+/).filter(Boolean);
   const initials =
     tone === "ios"
-      ? (words[0]?.[0] ?? "") +
-        (words.length > 1 ? words.at(-1)![0] : "")
+      ? (words[0]?.[0] ?? "") + (words.length > 1 ? words.at(-1)![0] : "")
       : (name.trim()[0] ?? "");
   return (
     <span
@@ -70,7 +71,7 @@ export function Avatar({
       data-ring={ring}
       style={{
         fontSize: Math.round(
-          size * (tone === "ios" ? 0.4 : size < 24 ? 0.5 : 0.42)
+          size * (tone === "ios" ? 0.4 : (size < 24 ? 0.5 : 0.42))
         ),
         height: size,
         width: size,

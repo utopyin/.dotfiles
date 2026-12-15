@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { thumb } from "../measure";
 
@@ -27,7 +27,9 @@ export function Scroll({
 } & Record<`data-${string}`, unknown>) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (ref.current) {thumb(ref.current);}
+    if (ref.current) {
+      thumb(ref.current);
+    }
   });
   return (
     <div

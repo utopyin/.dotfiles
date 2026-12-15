@@ -1,8 +1,8 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
-import { Connector, Follow, Icon, Stage, States } from '../../kit';
-import type { Act, Rect } from '../../kit';
+import { Connector, Follow, Icon, Stage, States } from "../../kit";
+import type { Act, Rect } from "../../kit";
 
 import "./annotations.css";
 import { CollectionStudy, DetailStudy } from "./composed";
@@ -61,7 +61,9 @@ const initialStudy = (): Study => {
 };
 const point = (r: Rect) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
 
-interface ChartState { selected: boolean }
+interface ChartState {
+  selected: boolean;
+}
 async function chartScript(a: Act<ChartState>) {
   a.mark("start");
   await a.wait(650);
@@ -165,7 +167,11 @@ function ChartStudy({ width }: { width: number }) {
   );
 }
 
-interface MeasureState { selected: boolean; width: number; height: number }
+interface MeasureState {
+  selected: boolean;
+  width: number;
+  height: number;
+}
 function MeasureStudy({ width }: { width: number }) {
   const compact = width < 480;
   const start = { height: compact ? 136 : 150, width: compact ? 168 : 256 };
@@ -302,7 +308,9 @@ function MeasureStudy({ width }: { width: number }) {
   );
 }
 
-interface FlowState { step: number }
+interface FlowState {
+  step: number;
+}
 async function flowScript(a: Act<FlowState>) {
   a.mark("start");
   await a.wait(650);
@@ -463,7 +471,10 @@ function FlowStudy({ width }: { width: number }) {
   );
 }
 
-interface FollowState { selected: boolean; arranged: boolean }
+interface FollowState {
+  selected: boolean;
+  arranged: boolean;
+}
 async function followScript(a: Act<FollowState>) {
   a.mark("start");
   await a.wait(650);
@@ -576,7 +587,10 @@ function FollowStudy({ width }: { width: number }) {
   );
 }
 
-interface BranchState { phase: number; clearing: boolean }
+interface BranchState {
+  phase: number;
+  clearing: boolean;
+}
 async function branchScript(a: Act<BranchState>) {
   a.mark("start");
   await a.wait(650);
@@ -767,7 +781,10 @@ function BranchStudy({ width }: { width: number }) {
 }
 
 const STREAM_REVEAL_MS = 700;
-interface StreamState { connected: boolean; receiving: boolean }
+interface StreamState {
+  connected: boolean;
+  receiving: boolean;
+}
 async function streamScript(a: Act<StreamState>) {
   a.mark("start");
   await a.wait(800);
@@ -788,7 +805,7 @@ async function streamScript(a: Act<StreamState>) {
 }
 function StreamStudy({ width }: { width: number }) {
   const compact = width < 520;
-  const revealId = `an-stream-${useId().replaceAll(/:/g, "")}`;
+  const revealId = `an-stream-${useId().replaceAll(':', "")}`;
   return (
     <Stage
       width={width}
@@ -1001,15 +1018,18 @@ export default function Annotations() {
     const url = new URL(location.href);
     url.searchParams.set("annotation", value);
     history.replaceState(null, "", url);
-    if (parent !== window)
-      {parent.postMessage(
-        { type: "stageshow:status", annotation: value },
+    if (parent !== window) {
+      parent.postMessage(
+        { annotation: value, type: "stageshow:status" },
         location.origin
-      );}
+      );
+    }
   };
   useLayoutEffect(() => {
     const node = host.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const read = () =>
       setWidth(Math.min(600, Math.floor(node.getBoundingClientRect().width)));
     read();

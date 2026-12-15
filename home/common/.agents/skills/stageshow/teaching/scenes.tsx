@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 import { Phone, Stage, Window } from "../kit";
 
@@ -72,7 +72,10 @@ export const sceneLessons = [
 ] as const;
 
 type SceneId = (typeof sceneLessons)[number]["id"];
-interface SceneProps { good: boolean; compact: boolean }
+interface SceneProps {
+  good: boolean;
+  compact: boolean;
+}
 
 function Mark({
   kind = "check",
@@ -470,15 +473,16 @@ function TileLead({ good, compact }: SceneProps) {
       <i />
     </div>
   );
-  if (!good)
-    {return (
+  if (!good) {
+    return (
       <div className="cs-scene cs-tiles" data-compact={compact || undefined}>
         {tile("Write together", bars)}
         {tile("Find anything", bars)}
         {tile("Works offline", bars)}
         {tile("Connects your tools", bars)}
       </div>
-    );}
+    );
+  }
   return (
     <div
       className="cs-scene cs-tiles"
@@ -514,14 +518,30 @@ function TileLead({ good, compact }: SceneProps) {
 }
 
 function Scene({ id, ...props }: SceneProps & { id: SceneId }) {
-  if (id === "result-weight") {return <ResultWeight {...props} />;}
-  if (id === "crop-filler") {return <CropFiller {...props} />;}
-  if (id === "tile-lead") {return <TileLead {...props} />;}
-  if (id === "dashboard-phone") {return <DashboardPhone {...props} />;}
-  if (id === "window-satellite") {return <WindowSatellite {...props} />;}
-  if (id === "window-focus") {return <WindowFocus {...props} />;}
-  if (id === "colored-layers") {return <ColoredLayers {...props} />;}
-  if (id === "material-contrast") {return <MaterialContrast {...props} />;}
+  if (id === "result-weight") {
+    return <ResultWeight {...props} />;
+  }
+  if (id === "crop-filler") {
+    return <CropFiller {...props} />;
+  }
+  if (id === "tile-lead") {
+    return <TileLead {...props} />;
+  }
+  if (id === "dashboard-phone") {
+    return <DashboardPhone {...props} />;
+  }
+  if (id === "window-satellite") {
+    return <WindowSatellite {...props} />;
+  }
+  if (id === "window-focus") {
+    return <WindowFocus {...props} />;
+  }
+  if (id === "colored-layers") {
+    return <ColoredLayers {...props} />;
+  }
+  if (id === "material-contrast") {
+    return <MaterialContrast {...props} />;
+  }
   return <StoryCrop {...props} />;
 }
 
@@ -530,7 +550,9 @@ function SceneFrame({ id, good }: { id: SceneId; good: boolean }) {
   const [compactWidth, setCompactWidth] = useState(340);
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!element) {return;}
+    if (!element) {
+      return;
+    }
     const measure = () =>
       setCompactWidth(
         Math.min(
@@ -566,7 +588,9 @@ function SceneFrame({ id, good }: { id: SceneId; good: boolean }) {
 
 export function SceneComparison({ lessonId }: { lessonId: string }) {
   const lesson = sceneLessons.find((item) => item.id === lessonId);
-  if (!lesson) {return null;}
+  if (!lesson) {
+    return null;
+  }
   return (
     <section className="cs-lesson">
       <header>

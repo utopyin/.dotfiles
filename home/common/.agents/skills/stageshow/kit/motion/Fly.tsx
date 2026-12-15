@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
 import type { Rect } from "../measure";
 import { useReducedMotion } from "../reduced-motion";
@@ -49,8 +49,11 @@ export function Fly({
   // (a closing menu scales the start away) and every change restarts the
   // transition: a creep near the end, then a jump when the real one appears.
   const held = useRef<{ from: Rect; to: Rect } | null>(null);
-  if (!go) {held.current = null;}
-  else if (!held.current) {held.current = { from: liveFrom, to: liveTo };}
+  if (!go) {
+    held.current = null;
+  } else if (!held.current) {
+    held.current = { from: liveFrom, to: liveTo };
+  }
   const { from: start, to } = held.current ?? { from: liveFrom, to: liveTo };
   // An empty start (nothing measured yet) takes the landing size, so the
   // flyer never grows from a point
@@ -64,14 +67,17 @@ export function Fly({
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = body.current?.firstElementChild as HTMLElement | null;
-    if (!el || !start.width) {return;}
+    if (!el || !start.width) {
+      return;
+    }
     if (
       Math.abs(el.offsetWidth - from.width) > 1 ||
       Math.abs(el.offsetHeight - from.height) > 1
-    )
-      {warn(
+    ) {
+      warn(
         `Fly: the child is ${el.offsetWidth}×${el.offsetHeight} but takes off from ${Math.round(from.width)}×${Math.round(from.height)}. Draw it at the start size, and pass the landing element's own rect as \`to\`.`
-      );}
+      );
+    }
   }, [from.width, from.height, start.width]);
   return (
     // Horizontal and vertical travel on slightly different curves make a gentle

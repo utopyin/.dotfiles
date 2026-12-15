@@ -1,7 +1,7 @@
 import { Check, ChevronDown, Plus } from "lucide-react";
 
-import { Bar, Button, Stage, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Bar, Button, Stage, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./buttons.css";
 
@@ -9,7 +9,12 @@ import "./buttons.css";
 // beside them, an icon that arrives later, every variant and size at rest,
 // and a button in a row too narrow for it. A catalog, not a composition.
 
-interface S { comment: string; resolve: string; resolved: boolean; icon: boolean }
+interface S {
+  comment: string;
+  resolve: string;
+  resolved: boolean;
+  icon: boolean;
+}
 
 const initial: S = {
   comment: "Comment",

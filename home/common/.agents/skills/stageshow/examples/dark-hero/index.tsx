@@ -1,9 +1,9 @@
 import { GitBranch, GitCommitHorizontal } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
-import { Badge, Bar, Collapse, Spinner, Stage, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Badge, Bar, Collapse, Spinner, Stage, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./hero.css";
 
@@ -30,7 +30,11 @@ import "./hero.css";
 // Real strings: the project, the branch, the new commit, its status and time,
 // and the row it replaced. The rest is placeholder at real line heights.
 
-interface S { open: boolean; ready: boolean; t: number }
+interface S {
+  open: boolean;
+  ready: boolean;
+  t: number;
+}
 
 const initial: S = { open: false, ready: false, t: 0 };
 
@@ -177,7 +181,9 @@ function Label({ ready }: { ready: boolean }) {
         <span
           key={t}
           ref={(e) => {
-            if (e) {words.current[i] = e;}
+            if (e) {
+              words.current[i] = e;
+            }
           }}
           className="dh-word"
           data-on={i === on || undefined}

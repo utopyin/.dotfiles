@@ -144,12 +144,13 @@ function Digest() {
 // from the top right corner, down to nothing before it reaches the card
 function Halftone() {
   const dots: { x: number; y: number; r: number }[] = [];
-  for (let y = 5; y < 252; y += 10)
-    {for (let x = 5; x < 400; x += 10) {
+  for (let y = 5; y < 252; y += 10) {
+    for (let x = 5; x < 400; x += 10) {
       const d = Math.hypot(400 - x, y) / 260;
       const r = 3.4 * (1 - d) ** 1.4;
-      if (r > 0.35) dots.push({ x, y, r });
-    }}
+      if (r > 0.35) {dots.push({ x, y, r });}
+    }
+  }
   return (
     <svg
       className="bg-halftone"
@@ -171,7 +172,9 @@ function Study({ study }: { study: (typeof studies)[number] }) {
   const [width, setWidth] = useState(288);
   useLayoutEffect(() => {
     const node = ref.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const measure = () => setWidth(node.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { Icon } from "./Icon";
 
@@ -30,7 +30,9 @@ export function Chip({
   const chip = useRef<HTMLSpanElement>(null);
   const [w, setW] = useState<number | null>(null);
   useLayoutEffect(() => {
-    if (chip.current) {setW(chip.current.offsetWidth);}
+    if (chip.current) {
+      setW(chip.current.offsetWidth);
+    }
   }, [children]);
   return (
     <span

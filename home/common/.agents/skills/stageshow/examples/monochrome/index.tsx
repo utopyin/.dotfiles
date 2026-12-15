@@ -52,10 +52,7 @@ export default function Monochrome() {
           <div className="mn-row">
             {SITES.map((site) => (
               <Window key={site.url} url={site.url} className="mn-win">
-                <div
-                  className="mn-site"
-                  style={{ "--mn-hue": site.hue }}
-                >
+                <div className="mn-site" style={{ "--mn-hue": site.hue }}>
                   <div className="mn-nav">
                     <Bar w={18} h={18} r={5} style={{ background: site.hue }} />
                     <Bar w={40} h={6} r={3} tone={2} />

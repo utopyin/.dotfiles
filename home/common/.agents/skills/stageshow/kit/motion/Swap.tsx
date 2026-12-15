@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { useReducedMotion } from "../reduced-motion";
 
@@ -55,7 +55,9 @@ export function Swap({
   // demo's own CSS arriving late changes the size without a swap
   useLayoutEffect(() => {
     const el = inner.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     // Measured with the box at its natural size for one synchronous read: the
     // box still holds the old size, and longer text measured inside it would
     // be squeezed to the old width. Restored before the browser paints. The
@@ -63,7 +65,9 @@ export function Swap({
     // read would cancel the height animation and snap the box to its end.
     const measure = (observed?: boolean) => {
       const b = box.current;
-      if (!b || (observed && swapping.current)) {return;}
+      if (!b || (observed && swapping.current)) {
+        return;
+      }
       const { width, height, transition } = b.style;
       const own = { maxWidth: el.style.maxWidth, width: el.style.width };
       b.style.transition = "none";
@@ -91,7 +95,9 @@ export function Swap({
     return () => ro.disconnect();
   }, [id, reduced]);
   useEffect(() => {
-    if (!prev) {return;}
+    if (!prev) {
+      return;
+    }
     if (reduced) {
       setPrev(null);
       return;

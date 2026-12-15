@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { BrandMark, Stage, brandMarks } from '../../kit';
-import type { BrandName } from '../../kit';
+import { BrandMark, Stage, brandMarks } from "../../kit";
+import type { BrandName } from "../../kit";
 
 import "./brands.css";
 
@@ -13,7 +13,9 @@ function Sheet({ theme }: { theme: "light" | "dark" }) {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const node = ref.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const measure = () => setWidth(node.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);

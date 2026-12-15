@@ -8,11 +8,11 @@ import {
   Search,
   Share,
 } from "lucide-react";
-import { useLayoutEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
-import { Bar, Collapse, Count, Stage, States, Window, Meter } from '../../kit';
-import type { Act, Layout, Point } from '../../kit';
+import { Bar, Collapse, Count, Stage, States, Window, Meter } from "../../kit";
+import type { Act, Layout, Point } from "../../kit";
 
 import "./upload.css";
 
@@ -28,8 +28,18 @@ import "./upload.css";
 // a sliver at the top of a long one. Everything else is placeholder bars. The
 // desktop strip holds the file at the start and the keycaps at the end.
 
-interface Ghost { on: boolean; dropped: boolean; off: Point; at: Point }
-interface S { up: boolean; mb: number; done: boolean; ghost: Ghost }
+interface Ghost {
+  on: boolean;
+  dropped: boolean;
+  off: Point;
+  at: Point;
+}
+interface S {
+  up: boolean;
+  mb: number;
+  done: boolean;
+  ghost: Ghost;
+}
 
 const initial: S = {
   done: false,
@@ -304,7 +314,9 @@ function DragImage({ ghost, children }: { ghost: Ghost; children: ReactNode }) {
         document
           .elementFromPoint(box.left + x * scale, box.top + y * scale)
           ?.closest<HTMLElement>("[data-drop]") ?? null;
-      if (hit && root.contains(hit)) {next = hit;}
+      if (hit && root.contains(hit)) {
+        next = hit;
+      }
     }
     if (next !== over.current) {
       delete over.current.dataset.over;

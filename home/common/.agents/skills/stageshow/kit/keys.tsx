@@ -8,7 +8,12 @@ export type KeysAt = "bottom" | "top" | "bottom-left" | "bottom-right";
 
 // Each keystroke is its own row of caps, so one still fading out never
 // changes or recenters when the next arrives
-export interface Keys { id: number; caps: string[]; show: boolean; down: boolean }
+export interface Keys {
+  id: number;
+  caps: string[];
+  show: boolean;
+  down: boolean;
+}
 
 const KEYCAPS: Record<string, string> = {
   alt: "⌥",

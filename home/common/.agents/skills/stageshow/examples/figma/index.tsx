@@ -13,8 +13,18 @@ import {
   X,
 } from "lucide-react";
 
-import { Bar, Facepile, Follow, Popover, Stage, Text, Window, box, BrandMark } from '../../kit';
-import type { Act, Point } from '../../kit';
+import {
+  Bar,
+  Facepile,
+  Follow,
+  Popover,
+  Stage,
+  Text,
+  Window,
+  box,
+  BrandMark,
+} from "../../kit";
+import type { Act, Point } from "../../kit";
 
 import "./figma.css";
 
@@ -156,9 +166,15 @@ const LAYERS: {
 
 function LayerIcon({ kind }: { kind: (typeof LAYERS)[number]["icon"] }) {
   const p = { className: "fg-icon", size: 13, strokeWidth: 1.6 };
-  if (kind === "type") {return <Type {...p} />;}
-  if (kind === "image") {return <ImageIcon {...p} />;}
-  if (kind === "rect") {return <Square {...p} />;}
+  if (kind === "type") {
+    return <Type {...p} />;
+  }
+  if (kind === "image") {
+    return <ImageIcon {...p} />;
+  }
+  if (kind === "rect") {
+    return <Square {...p} />;
+  }
   return <Frame {...p} />;
 }
 
@@ -601,10 +617,7 @@ export default function FigmaDemo() {
                         }}
                       />
                     </div>
-                    <div
-                      className="fg-alpha"
-                      style={{ "--c": color }}
-                    >
+                    <div className="fg-alpha" style={{ "--c": color }}>
                       <span
                         className="fg-hue-thumb"
                         style={{ left: "calc(100% - 6px)" }}

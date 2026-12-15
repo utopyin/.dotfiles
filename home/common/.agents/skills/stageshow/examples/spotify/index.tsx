@@ -19,8 +19,8 @@ import {
   Volume2,
 } from "lucide-react";
 
-import { Bar, Stage, Swap, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Bar, Stage, Swap, Text, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./spotify.css";
 
@@ -40,7 +40,11 @@ import "./spotify.css";
 // geometric strokes, which are close to Spotify's; play and pause are filled.
 
 type Id = "a" | "b";
-interface S { playing: Id; sel: Id; elapsed: number }
+interface S {
+  playing: Id;
+  sel: Id;
+  elapsed: number;
+}
 
 const initial: S = { elapsed: 0, playing: "a", sel: "a" };
 
@@ -72,7 +76,9 @@ async function script(a: Act<S>) {
     try {
       while (live) {
         await a.wait(1000);
-        if (live) {a.put((s) => ({ elapsed: s.elapsed + 1 }));}
+        if (live) {
+          a.put((s) => ({ elapsed: s.elapsed + 1 }));
+        }
       }
     } catch {
       /* stopped */

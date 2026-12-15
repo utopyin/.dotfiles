@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import { Count, Icon, Phone, Stage, useReducedMotion } from "../../kit";
 import type { Act } from "../../kit";
@@ -27,7 +27,9 @@ import "./grid.css";
 const STEP = 110;
 const LEAD = 450;
 
-interface Beat { on: boolean }
+interface Beat {
+  on: boolean;
+}
 const before: Beat = { on: false };
 const after: Beat = { on: true };
 const beat = (i: number) => async (a: Act<Beat>) => {
@@ -71,11 +73,15 @@ function useInView<T extends Element>(delay: number) {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     let t = 0;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting) {return;}
+        if (!e.isIntersecting) {
+          return;
+        }
         io.disconnect();
         t = window.setTimeout(() => setSeen(true), delay);
       },
@@ -95,10 +101,12 @@ function usePictureWidth() {
   const [size, setSize] = useState({ gutter: 26, width: 340 });
   useLayoutEffect(() => {
     const node = ref.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const measure = () =>
       setSize({
-        gutter: parseFloat(getComputedStyle(node).getPropertyValue("--pad")),
+        gutter: Number.parseFloat(getComputedStyle(node).getPropertyValue("--pad")),
         width: node.clientWidth,
       });
     measure();

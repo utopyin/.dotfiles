@@ -1,11 +1,13 @@
 import { useState } from "react";
 
-import { Stage, States } from '../kit';
-import type { Act } from '../kit';
+import { Stage, States } from "../kit";
+import type { Act } from "../kit";
 
 import "./text-settle.css";
 
-interface State { added: boolean }
+interface State {
+  added: boolean;
+}
 const labels = { added: "Note added", empty: "Add a note" };
 export const textLessons = [
   {

@@ -1,5 +1,17 @@
-import { Avatar, Bar, Chart, Collapse, Count, Fly, Roll, Spinner, Stage, States, Window } from '../../kit';
-import type { Act, Rect } from '../../kit';
+import {
+  Avatar,
+  Bar,
+  Chart,
+  Collapse,
+  Count,
+  Fly,
+  Roll,
+  Spinner,
+  Stage,
+  States,
+  Window,
+} from "../../kit";
+import type { Act, Rect } from "../../kit";
 
 import "./subs.css";
 
@@ -10,7 +22,12 @@ import "./subs.css";
 // how the loop resets without rewinding. The checkout and the window are the
 // two places; the chip is the only thing that travels between them.
 
-interface Pulse { name: string; initial: string; plan: string; price: number }
+interface Pulse {
+  name: string;
+  initial: string;
+  plan: string;
+  price: number;
+}
 interface Scene {
   org: string;
   tile: string;
@@ -22,19 +39,19 @@ interface Scene {
 const SCENES: Scene[] = [
   {
     history: [31, 33, 32, 36, 38, 37, 41, 44, 43, 46, 48.2],
-    mrr: 48210,
+    mrr: 48_210,
     org: "Northwind",
     pulses: [
-      { name: "Maya Lin", initial: "M", plan: "Pro", price: 49 },
-      { name: "Studio Kite", initial: "S", plan: "Team", price: 99 },
+      { initial: "M", name: "Maya Lin", plan: "Pro", price: 49 },
+      { initial: "S", name: "Studio Kite", plan: "Team", price: 99 },
     ],
     tile: "N",
   },
   {
     history: [6, 6.4, 7.1, 7, 8.2, 8.8, 9.1, 10.4, 10.9, 11.6, 12.48],
-    mrr: 12480,
+    mrr: 12_480,
     org: "Brightside",
-    pulses: [{ name: "Leo Park", initial: "L", plan: "Plus", price: 29 }],
+    pulses: [{ initial: "L", name: "Leo Park", plan: "Plus", price: 29 }],
     tile: "B",
   },
 ];
@@ -66,7 +83,7 @@ const POSTER: S = {
   pay: ["done", "idle"],
 };
 
-const money = (n: number) => `$${  Math.round(n).toLocaleString("en-US")}`;
+const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 const set2 = <T,>(pair: [T, T], i: number, v: T): [T, T] =>
   i === 0 ? [v, pair[1]] : [pair[0], v];
 

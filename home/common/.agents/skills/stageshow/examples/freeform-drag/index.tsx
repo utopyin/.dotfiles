@@ -1,5 +1,5 @@
-import { Stage, Window, Bar, Avatar, cellOf } from '../../kit';
-import type { Act, Point, Rect } from '../../kit';
+import { Stage, Window, Bar, Avatar, cellOf } from "../../kit";
+import type { Act, Point, Rect } from "../../kit";
 
 import "./drag.css";
 
@@ -17,8 +17,16 @@ const ROW_H = 40;
 const START = { col: 1, row: 3 };
 const END = { col: 2, row: 1 };
 
-interface Cell { col: number; row: number }
-interface S { cell: Cell; lifted: boolean; at: Point | null; target: Cell | null }
+interface Cell {
+  col: number;
+  row: number;
+}
+interface S {
+  cell: Cell;
+  lifted: boolean;
+  at: Point | null;
+  target: Cell | null;
+}
 
 const cellRect = (grid: Rect, c: Cell): Rect => ({
   height: ROW_H * 2 - 4,

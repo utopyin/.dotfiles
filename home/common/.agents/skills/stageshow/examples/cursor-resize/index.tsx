@@ -1,5 +1,5 @@
-import { Stage } from '../../kit';
-import type { Act } from '../../kit';
+import { Stage } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./cursor-resize.css";
 
@@ -10,7 +10,13 @@ import "./cursor-resize.css";
 // moves and drags, and every drag is undone by another, so the loop starts
 // where it ends.
 
-interface S { x: number; y: number; w: number; h: number; held: string | null }
+interface S {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  held: string | null;
+}
 const START: S = { h: 140, held: null, w: 200, x: 120, y: 70 };
 
 const pull = async (

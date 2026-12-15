@@ -14,7 +14,11 @@ export type MorphStyle = "real" | "large" | "circle" | "arrow";
 // change of style moves each point to its place in the next shape.
 
 type Pt = [number, number];
-interface Look { fill: number[]; stroke: number[]; sw: number }
+interface Look {
+  fill: number[];
+  stroke: number[];
+  sw: number;
+}
 
 const N = 72;
 
@@ -31,7 +35,9 @@ function sample(poly: Pt[], scale = 1): Pt[] {
   let walked = 0;
   for (let k = 0; k < N; k++) {
     const d = (k / N) * total;
-    while (walked + seg[i] < d) {walked += seg[i++];}
+    while (walked + seg[i] < d) {
+      walked += seg[i++];
+    }
     const a = p[i];
     const b = p[(i + 1) % p.length];
     const t = seg[i] ? (d - walked) / seg[i] : 0;
@@ -111,7 +117,9 @@ function Shape({ style }: { style: MorphStyle }) {
   useLayoutEffect(() => {
     const el = ref.current;
     const to = SHAPES[style];
-    if (!el || !to) {return;}
+    if (!el || !to) {
+      return;
+    }
     if (reduced) {
       now.current = to;
       el.setAttribute("d", path(to.pts));
@@ -145,7 +153,9 @@ function Shape({ style }: { style: MorphStyle }) {
       el.setAttribute("fill", rgba(look.fill));
       el.setAttribute("stroke", rgba(look.stroke));
       el.setAttribute("stroke-width", look.sw.toFixed(2));
-      if (t < 0.7) {raf = requestAnimationFrame(tick);}
+      if (t < 0.7) {
+        raf = requestAnimationFrame(tick);
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import { figma, notion, slack } from "../../assets/app-icons";
 import {
@@ -42,7 +42,9 @@ import "./bento.css";
 const STEP = 110;
 const LEAD = 450;
 
-interface Beat { on: boolean }
+interface Beat {
+  on: boolean;
+}
 const before: Beat = { on: false };
 const after: Beat = { on: true };
 const beat = (i: number) => async (a: Act<Beat>) => {
@@ -167,8 +169,8 @@ function Ledger({ on, layout }: { on: boolean; layout: Layout }) {
       <Bar w={24} h={24} r={7} tone={2} />
     </span>
   );
-  if (!wide)
-    {return (
+  if (!wide) {
+    return (
       <Window
         title="Transactions"
         className="kb-window kb-window--compact"
@@ -176,7 +178,8 @@ function Ledger({ on, layout }: { on: boolean; layout: Layout }) {
       >
         {list}
       </Window>
-    );}
+    );
+  }
   return (
     <Window
       className="kb-window"
@@ -212,7 +215,9 @@ function usePictureWidth() {
   const [width, setWidth] = useState(340);
   useLayoutEffect(() => {
     const node = ref.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const measure = () =>
       setWidth(Math.max(1, node.getBoundingClientRect().width));
     measure();
@@ -261,11 +266,15 @@ function useInView<T extends Element>(delay: number) {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     let t = 0;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting) {return;}
+        if (!e.isIntersecting) {
+          return;
+        }
         io.disconnect();
         t = window.setTimeout(() => setSeen(true), delay);
       },

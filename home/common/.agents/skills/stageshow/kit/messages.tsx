@@ -1,5 +1,14 @@
-import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useLayoutEffect, useRef } from 'react';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import {
+  Children,
+  cloneElement,
+  createContext,
+  isValidElement,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 import { useLook } from "./looks";
 import { Roll } from "./motion/Roll";
@@ -34,8 +43,9 @@ function threadTops(root: HTMLElement) {
   return new Map(
     Array.from(root.children, (el) => {
       const parent = (el as HTMLElement).offsetParent;
-      if (parent && !parents.has(parent))
-        {parents.set(parent, parent.getBoundingClientRect().top);}
+      if (parent && !parents.has(parent)) {
+        parents.set(parent, parent.getBoundingClientRect().top);
+      }
       return [
         el,
         (el.getBoundingClientRect().top - (parent ? parents.get(parent)! : 0)) /
@@ -84,12 +94,16 @@ export function Thread({
   // was and eases to where it is (FLIP), so an arrival pushes the rest up
   useLayoutEffect(() => {
     const root = ref.current;
-    if (!root) {return;}
+    if (!root) {
+      return;
+    }
     const next = threadTops(root);
     for (const [node, top] of [...next]) {
       const el = node as HTMLElement;
       const was = tops.get(el);
-      if (was === undefined || Math.abs(was - top) < 0.001) {continue;}
+      if (was === undefined || Math.abs(was - top) < 0.001) {
+        continue;
+      }
       // Start from where it is on screen: a glide still under way continues
       // from its current offset instead of jumping back
       // (by top, on the layer each row keeps, so a bubble's words neither hop
@@ -109,7 +123,9 @@ export function Thread({
   const fromOf = (c: ReactElement<BubbleProps>) =>
     c.type === Bubble ? c.props.from : null;
   const out = list.map((c, i) => {
-    if (c.type !== Bubble || c.props.tail !== undefined) {return c;}
+    if (c.type !== Bubble || c.props.tail !== undefined) {
+      return c;
+    }
     const next = list.slice(i + 1).find((n) => n.type === Bubble);
     return cloneElement(c, { tail: !next || fromOf(next) !== c.props.from });
   });
@@ -180,13 +196,17 @@ export function Bubble({
   // Whether this bubble grew out of the typing dots (its words fade in as it grows)
   const wasTyping = useRef(typing);
   const grew = useRef(false);
-  if (wasTyping.current && !typing) {grew.current = true;}
+  if (wasTyping.current && !typing) {
+    grew.current = true;
+  }
   wasTyping.current = typing;
   // Morph: measure the bubble before and after the content changes, then ease
   // its box from the old size to the new
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     const was = size.current;
     el.style.width = "";
     el.style.height = "";
@@ -194,14 +214,18 @@ export function Bubble({
     // away, so releasing the measured box doesn't resize it at the endpoint.
     const measured = getComputedStyle(el);
     const now = {
-      h: parseFloat(measured.height),
-      w: parseFloat(measured.width),
+      h: Number.parseFloat(measured.height),
+      w: Number.parseFloat(measured.width),
     };
     size.current = now;
-    if (!was || (was.w === now.w && was.h === now.h)) {return;}
+    if (!was || (was.w === now.w && was.h === now.h)) {
+      return;
+    }
     // The words keep their final line breaks while the box grows around them
     const text = el.querySelector<HTMLElement>(".ss-bubble__text");
-    if (text) {text.style.width = getComputedStyle(text).width;}
+    if (text) {
+      text.style.width = getComputedStyle(text).width;
+    }
     el.style.transition = "none";
     el.style.width = `${was.w}px`;
     el.style.height = `${was.h}px`;
@@ -212,7 +236,9 @@ export function Bubble({
     const end = () => {
       el.style.width = "";
       el.style.height = "";
-      if (text) {text.style.width = "";}
+      if (text) {
+        text.style.width = "";
+      }
     };
     el.addEventListener("transitionend", end, { once: true });
     return () => el.removeEventListener("transitionend", end);
@@ -221,18 +247,23 @@ export function Bubble({
   // field's color with no fill, and travel into place as the fill comes in
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !arrived || !source) {return;}
+    if (!el || !arrived || !source) {
+      return;
+    }
     const stage = el.closest(".ss-stage") ?? document;
     const src =
       stage.querySelector<HTMLElement>(`[data-target="${source}"]`) ??
       stage.querySelector<HTMLElement>(source);
     const text = el.querySelector<HTMLElement>(".ss-bubble__text");
-    if (!src || !text) {return;}
+    if (!src || !text) {
+      return;
+    }
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       el.closest("[data-still]")
-    )
-      {return;}
+    ) {
+      return;
+    }
     // Measure where it rests, not where an earlier run already moved it
     el.style.transition = "none";
     el.style.left = el.style.top = "0px";
@@ -254,7 +285,9 @@ export function Bubble({
     delete el.dataset.flying;
     el.style.color = "";
     const end = (e: TransitionEvent) => {
-      if (e.target !== el || e.propertyName !== "top") {return;}
+      if (e.target !== el || e.propertyName !== "top") {
+        return;
+      }
       el.style.transition = "";
       el.removeEventListener("transitionend", end);
     };
@@ -262,13 +295,14 @@ export function Bubble({
     return () => el.removeEventListener("transitionend", end);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   let body = children;
-  if (fidelity === "minimal" && typeof children === "string")
-    {body = (
+  if (fidelity === "minimal" && typeof children === "string") {
+    body = (
       <span
         className="ss-bar ss-bubble__bar"
         style={{ width: Math.min(180, children.length * 5.5) }}
       />
-    );}
+    );
+  }
   return (
     <div
       className={`ss-bubble-row${className ? ` ${className}` : ""}`}

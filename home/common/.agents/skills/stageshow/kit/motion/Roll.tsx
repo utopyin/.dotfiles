@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 import { useReducedMotion } from "../reduced-motion";
 
@@ -26,7 +26,9 @@ export function Roll({
   const reduced = useReducedMotion();
   const [held, setHeld] = useState(children);
   useEffect(() => {
-    if (!delay || reduced) {return setHeld(children);}
+    if (!delay || reduced) {
+      return setHeld(children);
+    }
     const id = setTimeout(() => setHeld(children), delay);
     return () => clearTimeout(id);
   }, [children, delay, reduced]);
@@ -70,7 +72,9 @@ function RollNow({
   // its painted width back to local CSS pixels, including inside a Phone or
   // Camera. offsetWidth rounds away the fractions that keep a suffix still.
   const rootWidth = () => {
-    if (!root.current || !mid.current) {return 0;}
+    if (!root.current || !mid.current) {
+      return 0;
+    }
     const height = Number.parseFloat(getComputedStyle(mid.current).height);
     const scale =
       height > 0 ? mid.current.getBoundingClientRect().height / height : 1;
@@ -78,9 +82,13 @@ function RollNow({
   };
   const [side, setSide] = useState<"start" | "end">(align ?? "start");
   useLayoutEffect(() => {
-    if (align) {return setSide(align);}
+    if (align) {
+      return setSide(align);
+    }
     const el = root.current;
-    if (!el?.parentElement) {return;}
+    if (!el?.parentElement) {
+      return;
+    }
     // Look through wrappers that only hold the roll (a <b>, a value span):
     // they size to it, so where the wrapper sits is where the text pins
     let box: HTMLElement = el;
@@ -91,10 +99,13 @@ function RollNow({
         box.parentElement.getBoundingClientRect().width -
           box.getBoundingClientRect().width
       ) < 1
-    )
-      {box = box.parentElement;}
+    ) {
+      box = box.parentElement;
+    }
     const parent = box.parentElement;
-    if (!parent) {return;}
+    if (!parent) {
+      return;
+    }
     const p = getComputedStyle(parent);
     const flex = /flex/.test(p.display) && p.flexDirection.startsWith("row");
     // Pushed to the right edge by an auto margin (or anything else) reads the
@@ -136,18 +147,23 @@ function RollNow({
       });
       return;
     }
-    if (view.text === children) {return;}
+    if (view.text === children) {
+      return;
+    }
     const a = view.text;
     const b = children;
     let head = 0;
-    while (head < a.length && head < b.length && a[head] === b[head]) {head++;}
+    while (head < a.length && head < b.length && a[head] === b[head]) {
+      head++;
+    }
     let tail = 0;
     while (
       tail < a.length - head &&
       tail < b.length - head &&
       a[a.length - 1 - tail] === b[b.length - 1 - tail]
-    )
-      {tail++;}
+    ) {
+      tail++;
+    }
     // Digits can change one at a time; words can't. Snap a wordy change out to
     // whole words.
     const numeric = /^[\d.,$€£%+\-−\s]*$/.test(
@@ -155,13 +171,16 @@ function RollNow({
     );
     if (!numeric) {
       const space = (c: string | undefined) => c === undefined || /\s/.test(c);
-      while (head > 0 && !space(b[head - 1]) && !space(b[head])) {head--;}
+      while (head > 0 && !space(b[head - 1]) && !space(b[head])) {
+        head--;
+      }
       while (
         tail > 0 &&
         !space(b[b.length - tail - 1]) &&
         !space(b[b.length - tail])
-      )
-        {tail--;}
+      ) {
+        tail--;
+      }
     }
     const key = view.key + 1;
     // Capture the rendered width before repartitioning head/middle/tail.
@@ -189,7 +208,9 @@ function RollNow({
     const el = mid.current;
     const live = el?.querySelector<HTMLElement>("[data-live]");
     const out = el?.querySelector<HTMLElement>("[data-out]");
-    if (!el || !live) {return;}
+    if (!el || !live) {
+      return;
+    }
     const width = (node: HTMLElement) =>
       Number.parseFloat(getComputedStyle(node).width) || 0;
     const next = width(live);
@@ -222,7 +243,9 @@ function RollNow({
     }
     const widest = Math.max(next, start, out ? width(out) : 0);
     el.style.width = `${widest}px`;
-    if (widest === next) {return;}
+    if (widest === next) {
+      return;
+    }
     const id = setTimeout(() => (el.style.width = `${next}px`), 360);
     return () => clearTimeout(id);
   }, [view.key, reduced, reduced ? children : undefined]);

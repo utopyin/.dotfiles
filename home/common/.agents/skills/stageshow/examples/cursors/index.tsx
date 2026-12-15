@@ -1,5 +1,5 @@
-import { Stage, Window, States, Icon } from '../../kit';
-import type { Act, CursorStyle } from '../../kit';
+import { Stage, Window, States, Icon } from "../../kit";
+import type { Act, CursorStyle } from "../../kit";
 
 import "./cursors.css";
 

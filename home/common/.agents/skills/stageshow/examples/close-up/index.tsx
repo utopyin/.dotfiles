@@ -1,5 +1,5 @@
-import { Bar, Row, Stage, States, Text, Toggle, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Bar, Row, Stage, States, Text, Toggle, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./close.css";
 
@@ -23,7 +23,9 @@ import "./close.css";
 //
 // Real strings: the window title, the setting, its two descriptions.
 
-interface S { on: boolean }
+interface S {
+  on: boolean;
+}
 
 const initial: S = { on: false };
 const poster: S = { on: true };

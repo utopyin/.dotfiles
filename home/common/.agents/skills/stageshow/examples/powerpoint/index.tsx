@@ -16,11 +16,11 @@ import {
   Underline,
   X,
 } from "lucide-react";
-import { useId } from 'react';
-import type { CSSProperties } from 'react';
+import { useId } from "react";
+import type { CSSProperties } from "react";
 
-import { Bar, Stage, Text, Window } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import { Bar, Stage, Text, Window } from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./pp.css";
 
@@ -150,7 +150,7 @@ const LOOK: Record<
 };
 
 function Photo() {
-  const id = useId().replaceAll(/:/g, "");
+  const id = useId().replaceAll(':', "");
   const sky = `${id}-sky`;
   const sea = `${id}-sea`;
   // A harbor at dusk: sky, sun, water, a far shore and a hill of rooftops.
@@ -415,7 +415,9 @@ async function script(a: Act<S>) {
   // Narrow, the rail is out of frame: the story starts on slide 2
   const t = a.rect("thumb-2");
   const rail = t.x + t.width > 0;
-  if (!rail) {a.snap({ slide: 2 });}
+  if (!rail) {
+    a.snap({ slide: 2 });
+  }
   await a.wait(700);
   a.mark("open");
   if (rail) {

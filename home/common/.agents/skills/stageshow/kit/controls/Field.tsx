@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import { Icon } from "../parts/Icon";
 
@@ -58,9 +58,13 @@ export function Field({
   const held = useRef("");
   const text = useRef<HTMLSpanElement>(null);
   const [, release] = useState(0);
-  if (chip || value) {held.current = chip ? value : "";}
+  if (chip || value) {
+    held.current = chip ? value : "";
+  }
   const let_go = () => {
-    if (!held.current) {return;}
+    if (!held.current) {
+      return;
+    }
     held.current = "";
     release((n) => n + 1);
   };
@@ -69,12 +73,18 @@ export function Field({
   // the transition before it starts, or cancel it halfway through.
   useLayoutEffect(() => {
     const el = text.current;
-    if (!out || !el) {return;}
+    if (!out || !el) {
+      return;
+    }
     const check = () => {
-      if (Number(getComputedStyle(el).opacity) === 0) {let_go();}
+      if (Number(getComputedStyle(el).opacity) === 0) {
+        let_go();
+      }
     };
     const settle = (event: TransitionEvent) => {
-      if (event.target === el && event.propertyName === "opacity") {check();}
+      if (event.target === el && event.propertyName === "opacity") {
+        check();
+      }
     };
     el.addEventListener("transitionend", settle);
     el.addEventListener("transitioncancel", settle);

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 
 import "./Popover.css";
 
@@ -39,11 +39,15 @@ export function Popover({
   } | null>(null);
   const [released, setReleased] = useState(false);
   useEffect(() => {
-    if (show) {return setReleased(false);}
+    if (show) {
+      return setReleased(false);
+    }
     const t = setTimeout(() => setReleased(true), 320);
     return () => clearTimeout(t);
   }, [show]);
-  if (show) {held.current = { style, children, origin };}
+  if (show) {
+    held.current = { children, origin, style };
+  }
   const shown =
     show || released || !held.current
       ? { children, origin, style }

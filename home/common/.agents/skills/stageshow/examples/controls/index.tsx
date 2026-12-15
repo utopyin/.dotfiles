@@ -1,7 +1,20 @@
 import type { ReactNode } from "react";
 
-import { Badge, Bar, Camera, Chart, Code, Field, Segmented, Scroll, Slot, Stage, Tabs, Toggle } from '../../kit';
-import type { Act, Rect } from '../../kit';
+import {
+  Badge,
+  Bar,
+  Camera,
+  Chart,
+  Code,
+  Field,
+  Segmented,
+  Scroll,
+  Slot,
+  Stage,
+  Tabs,
+  Toggle,
+} from "../../kit";
+import type { Act, Rect } from "../../kit";
 
 import "./controls.css";
 

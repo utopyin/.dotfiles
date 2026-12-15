@@ -1,5 +1,5 @@
-import { Bar, Check, Collapse, Field, Stage, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Bar, Check, Collapse, Field, Stage, Text, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./cards.css";
 

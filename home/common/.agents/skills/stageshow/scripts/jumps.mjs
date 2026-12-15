@@ -15,7 +15,7 @@ import {
 
 const args = process.argv.slice(2);
 const options = {
-  ms: 20000,
+  ms: 20_000,
   report: null,
   select: null,
   strict: false,
@@ -31,20 +31,27 @@ try {
       );
       process.exit(0);
     }
-    if (arg === "--strict") {options.strict = true;}
-    else if (/^--(ms|width|select|report)$/.test(arg)) {
-      if (!args[i + 1] || args[i + 1].startsWith("--"))
-        {throw new Error(`${arg} requires a value`);}
+    if (arg === "--strict") {
+      options.strict = true;
+    } else if (/^--(ms|width|select|report)$/.test(arg)) {
+      if (!args[i + 1] || args[i + 1].startsWith("--")) {
+        throw new Error(`${arg} requires a value`);
+      }
       options[arg.slice(2)] = args[++i];
-    } else if (arg.startsWith("--") || url)
-      {throw new Error(`unexpected argument: ${arg}`);}
-    else {url = arg;}
+    } else if (arg.startsWith("--") || url) {
+      throw new Error(`unexpected argument: ${arg}`);
+    } else {
+      url = arg;
+    }
   }
-  if (!url) {throw new Error("a URL is required; use --help");}
+  if (!url) {
+    throw new Error("a URL is required; use --help");
+  }
   for (const name of ["ms", "width"]) {
     options[name] = Number(options[name]);
-    if (!Number.isInteger(options[name]) || options[name] <= 0)
-      {throw new Error(`--${name} must be a positive integer`);}
+    if (!Number.isInteger(options[name]) || options[name] <= 0) {
+      throw new Error(`--${name} must be a positive integer`);
+    }
   }
 } catch (error) {
   console.error(`jumps: ${error.message}`);
@@ -57,8 +64,9 @@ const page = await browser.newPage({
 const errors = [];
 page.on("pageerror", (error) => errors.push(`page: ${error.message}`));
 page.on("response", (response) => {
-  if (response.status() >= 400 && !/\/favicon\./.test(response.url()))
-    {errors.push(`resource: ${response.status()} ${response.url()}`);}
+  if (response.status() >= 400 && !/\/favicon\./.test(response.url())) {
+    errors.push(`resource: ${response.status()} ${response.url()}`);
+  }
 });
 await page.addInitScript({
   content: instrumentationSource(record, options.select),
@@ -74,7 +82,9 @@ try {
     { timeout: 30_000 }
   );
   const started = await page.evaluate(() => window.__ssVerification);
-  if (started.errors.length) {throw new Error(started.errors.join("; "));}
+  if (started.errors.length) {
+    throw new Error(started.errors.join("; "));
+  }
   const token = Math.random().toString(36);
   await page.evaluate((token) => {
     window.__ssVerification.token = token;
@@ -84,8 +94,9 @@ try {
     window.__ssVerification.stopped = true;
     return window.__ssVerification;
   });
-  if (snapshot.token !== token)
-    {errors.push("page navigated during recording; rerun after changes settle");}
+  if (snapshot.token !== token) {
+    errors.push("page navigated during recording; rerun after changes settle");
+  }
 } catch (error) {
   errors.push(error.message);
 }
@@ -105,15 +116,20 @@ const result = reportResult({
 });
 for (const stage of stages) {
   printCoverage(stage.key, stage.coverage);
-  for (const line of stage.findings) {console.log(`[${stage.key}] ${line}`);}
-  for (const line of stage.manual)
-    {console.log(`[${stage.key}] manual: ${line}`);}
+  for (const line of stage.findings) {
+    console.log(`[${stage.key}] ${line}`);
+  }
+  for (const line of stage.manual) {
+    console.log(`[${stage.key}] manual: ${line}`);
+  }
 }
-for (const error of result.errors) {console.error(`incomplete: ${error}`);}
+for (const error of result.errors) {
+  console.error(`incomplete: ${error}`);
+}
 console.log(`jumps: ${result.status}; visual motion review is still required`);
 if (options.report) {
   const path = resolve(options.report);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify(result, null, 2)  }\n`);
+  writeFileSync(path, `${JSON.stringify(result, null, 2)}\n`);
 }
 process.exitCode = result.exitCode;

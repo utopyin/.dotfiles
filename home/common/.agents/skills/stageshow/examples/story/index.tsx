@@ -1,5 +1,16 @@
-import { Stage, Window, Bar, Icon, Connector, Count, Roll, Meter, Segmented, Chart } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Stage,
+  Window,
+  Bar,
+  Icon,
+  Connector,
+  Count,
+  Roll,
+  Meter,
+  Segmented,
+  Chart,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./story.css";
 

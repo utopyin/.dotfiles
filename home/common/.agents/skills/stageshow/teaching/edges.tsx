@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Stage } from '../kit';
-import type { Act } from '../kit';
+import { Stage } from "../kit";
+import type { Act } from "../kit";
 
 import "./edges.css";
 

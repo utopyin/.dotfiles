@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { Segmented, Stage } from '../../kit';
-import type { Act } from '../../kit';
-import { CursorMorph } from './cursor-morph';
-import type { MorphStyle } from './cursor-morph';
+import { Segmented, Stage } from "../../kit";
+import type { Act } from "../../kit";
+import { CursorMorph } from "./cursor-morph";
+import type { MorphStyle } from "./cursor-morph";
 
 import "./cursor-morph.css";
 
@@ -19,7 +19,9 @@ const LABELS = ["Real", "Large", "Circle", "Arrow"];
 const ORDER = [1, 2, 3, 0];
 const REST = { x: 150, y: 150 };
 
-interface S { value: number }
+interface S {
+  value: number;
+}
 
 async function script(a: Act<S>) {
   await a.wait(600);

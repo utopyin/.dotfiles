@@ -20,8 +20,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import { Bar, Menu, Popover, Stage, Text, Window } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import { Bar, Menu, Popover, Stage, Text, Window } from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./notion.css";
 
@@ -55,7 +55,11 @@ const initial: S = {
 const TITLE = "Launch plan";
 const TASK = "Send launch email";
 
-interface Item { label: string; hint: string; icon: LucideIcon }
+interface Item {
+  label: string;
+  hint: string;
+  icon: LucideIcon;
+}
 const ITEMS: Item[] = [
   { hint: "", icon: Type, label: "Text" },
   { hint: "#", icon: Heading1, label: "Heading 1" },

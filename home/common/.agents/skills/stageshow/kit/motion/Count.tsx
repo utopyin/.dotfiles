@@ -1,5 +1,5 @@
-import { useLayoutEffect, useEffect, useRef, useState } from 'react';
-import type { HTMLAttributes } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
+import type { HTMLAttributes } from "react";
 
 import { useReducedMotion } from "../reduced-motion";
 
@@ -35,7 +35,9 @@ const digitsFromRight = (text: string) => {
   const out: number[] = [];
   for (let i = text.length - 1; i >= 0; i--) {
     const c = text[i];
-    if (c >= "0" && c <= "9") {out.push(Number(c));}
+    if (c >= "0" && c <= "9") {
+      out.push(Number(c));
+    }
   }
   return out;
 };
@@ -78,9 +80,13 @@ export function Count({
 
   useLayoutEffect(() => {
     const node = el.current;
-    if (!node) {return;}
+    if (!node) {
+      return;
+    }
     const prev = shown.current;
-    if (prev.text === text) {return;}
+    if (prev.text === text) {
+      return;
+    }
     const instant =
       reduced ||
       duration <= 0 ||
@@ -90,15 +96,22 @@ export function Count({
     const next = digits.map((d, c) => {
       const was = before[c];
       const at = prev.idx[c];
-      if (was === undefined || at === undefined || instant) {return MIDDLE + d;}
-      if (was === d) {return at;}
+      if (was === undefined || at === undefined || instant) {
+        return MIDDLE + d;
+      }
+      if (was === d) {
+        return at;
+      }
       return up ? at + ((d - was + 10) % 10) : at - ((was - d + 10) % 10);
     });
     node.toggleAttribute("data-snap", instant);
     if (!instant) {
       // Settle the old transforms in the browser first, so the new ones transition
-      for (const strip of [...node.querySelectorAll<HTMLElement>('.ss-count__strip')])
-        {void getComputedStyle(strip).transform;}
+      for (const strip of [
+        ...node.querySelectorAll<HTMLElement>(".ss-count__strip"),
+      ]) {
+        void getComputedStyle(strip).transform;
+      }
       node.dataset.rolling = "";
     }
     shown.current = { idx: next, text, value };
@@ -109,7 +122,9 @@ export function Count({
   // without a transition, and drop the rolling mark a still waits on
   useEffect(() => {
     const node = el.current;
-    if (!node || !Object.hasOwn(node.dataset, "rolling")) {return;}
+    if (!node || !Object.hasOwn(node.dataset, "rolling")) {
+      return;
+    }
     const id = window.setTimeout(
       () => {
         node.dataset.snap = "";
@@ -129,10 +144,15 @@ export function Count({
   // would then roll a whole decade back to the middle)
   useLayoutEffect(() => {
     const node = el.current;
-    if (!node || !homing.current) {return;}
+    if (!node || !homing.current) {
+      return;
+    }
     homing.current = false;
-    for (const strip of [...node.querySelectorAll<HTMLElement>('.ss-count__strip')])
-      {void getComputedStyle(strip).transform;}
+    for (const strip of [
+      ...node.querySelectorAll<HTMLElement>(".ss-count__strip"),
+    ]) {
+      void getComputedStyle(strip).transform;
+    }
     delete node.dataset.snap;
   }, [idx]);
 
@@ -148,12 +168,13 @@ export function Count({
       aria-label={text}
     >
       {chars.map((c, i) => {
-        if (c < "0" || c > "9")
-          {return (
+        if (c < "0" || c > "9") {
+          return (
             <span key={`s${i}-${c}`} className="ss-count__char" aria-hidden>
               {c}
             </span>
-          );}
+          );
+        }
         const column = --fromRight;
         const at = idx[column] ?? MIDDLE + Number(c);
         return (

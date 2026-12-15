@@ -23,15 +23,22 @@ export function record(stage, options = {}) {
     return `${cls}${text ? ` "${text}"` : ""}`;
   };
   const id = (el) => {
-    if (!ids.has(el)) {ids.set(el, { n: n++, name: label(el) });}
+    if (!ids.has(el)) {
+      ids.set(el, { n: n++, name: label(el) });
+    }
     return ids.get(el);
   };
   const frames = [];
-  if (key) {window.__ssVerification.stages[key].frames = frames;}
-  else {window.__frames = frames;}
+  if (key) {
+    window.__ssVerification.stages[key].frames = frames;
+  } else {
+    window.__frames = frames;
+  }
   const t0 = performance.now();
   const tick = () => {
-    if (window.__ssVerification?.stopped || !stage.isConnected) {return;}
+    if (window.__ssVerification?.stopped || !stage.isConnected) {
+      return;
+    }
     try {
       const box = stage.getBoundingClientRect();
       const s = box.width / stage.offsetWidth || 1;
@@ -49,22 +56,31 @@ export function record(stage, options = {}) {
       );
       for (const el of stage.querySelectorAll("*")) {
         const r = el.getBoundingClientRect();
-        if (r.width * r.height < 16) {continue;}
+        if (r.width * r.height < 16) {
+          continue;
+        }
         // Carets step a letter at a time, and data-snap marks anything else
         // that is meant to step
         if (
           el.closest(
             "[data-snap], [data-typing], .ss-caret, .ss-field__caret, .ss-term__caret"
           )
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         // The cursor's glyph swaps shape (arrow, hand, crosshair) by design
-        if (el.parentElement?.closest(".ss-cursor")) {continue;}
+        if (el.parentElement?.closest(".ss-cursor")) {
+          continue;
+        }
         // Inside a Camera while it moves, everything scales and slides together
         // on purpose: not a jump, and no gap holds still
-        if (movingCameras.some((cam) => cam.contains(el))) {continue;}
+        if (movingCameras.some((cam) => cam.contains(el))) {
+          continue;
+        }
         const cs = getComputedStyle(el);
-        if (cs.visibility === "hidden") {continue;}
+        if (cs.visibility === "hidden") {
+          continue;
+        }
         // A wrapper that paints nothing and clips nothing can't be seen to jump:
         // only what it holds can, and that is checked on its own (a Roll
         // re-forming around the digits that change, with every glyph in place)
@@ -88,14 +104,22 @@ export function record(stage, options = {}) {
           !ownText &&
           el.children.length &&
           el.tagName.toLowerCase() !== "svg"
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         // Invisible through any ancestor's opacity counts as invisible: a reset
         // inside a faded-out parent is not a jump anyone sees
         let alpha = 1;
-        for (let p = el; p && p !== stage && alpha > 0.02; p = p.parentElement)
-          {alpha *= +getComputedStyle(p).opacity;}
-        if (alpha <= 0.02) {continue;}
+        for (
+          let p = el;
+          p && p !== stage && alpha > 0.02;
+          p = p.parentElement
+        ) {
+          alpha *= +getComputedStyle(p).opacity;
+        }
+        if (alpha <= 0.02) {
+          continue;
+        }
         const { n, name } = id(el);
         // Stage units, so a scaled stage reports the design's pixels
         // The parent and the next sibling, for the drift check
@@ -134,21 +158,26 @@ export function record(stage, options = {}) {
         mark: stage.dataset.mark,
         t: performance.now() - t0,
       });
-      if (performance.now() - t0 < ms) {requestAnimationFrame(tick);}
+      if (performance.now() - t0 < ms) {
+        requestAnimationFrame(tick);
+      }
     } catch (error) {
-      if (window.__ssVerification)
-        {window.__ssVerification.errors.push(
+      if (window.__ssVerification) {
+        window.__ssVerification.errors.push(
           `box recorder ${key || ""}: ${error.message}`
-        );}
-      else {throw error;}
+        );
+      } else {
+        throw error;
+      }
     }
   };
   requestAnimationFrame(tick);
 }
 
 export function analyse(frames, slow = 1) {
-  if (!Array.isArray(frames))
-    {throw new TypeError("The jump scan requires recorded frames");}
+  if (!Array.isArray(frames)) {
+    throw new TypeError("The jump scan requires recorded frames");
+  }
   const at = frames.map((f) => new Map(f.items.map((i) => [i[0], i])));
   // A frame that came late (the page busy, as when film takes a screenshot)
   // carries several frames of gliding at once: it can't tell a snap from a
@@ -161,12 +190,16 @@ export function analyse(frames, slow = 1) {
   const late = (f) => f > 0 && frames[f].t - frames[f - 1].t > frameMs * 1.6;
   const found = new Map();
   for (let f = 2; f < frames.length - 1; f++) {
-    if (late(f - 1) || late(f) || late(f + 1)) {continue;}
+    if (late(f - 1) || late(f) || late(f + 1)) {
+      continue;
+    }
     for (const [n, it] of at[f]) {
       const a = at[f - 2].get(n),
         b = at[f - 1].get(n),
         c = at[f + 1].get(n);
-      if (!a || !b || !c) {continue;}
+      if (!a || !b || !c) {
+        continue;
+      }
       for (const [k, ax] of [
         ["x", 2],
         ["y", 3],
@@ -183,18 +216,20 @@ export function analyse(frames, slow = 1) {
           // One line per element and axis: the first time, and how often
           const key = `${n}:${k}`;
           const prev = found.get(key);
-          if (prev) {prev.count++;}
-          else
-            {found.set(key, {
+          if (prev) {
+            prev.count++;
+          } else {
+            found.set(key, {
+              count: 1,
+              d,
               id: n,
-              parent: it[6],
-              t: frames[f].t,
+              k,
               mark: frames[f].mark,
               name: it[1],
-              k,
-              d,
-              count: 1,
-            });}
+              parent: it[6],
+              t: frames[f].t,
+            });
+          }
         }
       }
     }
@@ -210,17 +245,25 @@ export function analyse(frames, slow = 1) {
   );
   const drift = new Map();
   for (let f = 1; f < frames.length; f++) {
-    if (late(f)) {continue;}
+    if (late(f)) {
+      continue;
+    }
     for (const [n, it] of at[f]) {
       const nx = it[7] >= 0 ? at[f].get(it[7]) : null;
       const pa = at[f - 1].get(n),
         pb = nx && at[f - 1].get(nx[0]);
-      if (!nx || !pa || !pb) {continue;}
-      if (f - born.get(n) < 45 || f - born.get(nx[0]) < 45) {continue;}
+      if (!nx || !pa || !pb) {
+        continue;
+      }
+      if (f - born.get(n) < 45 || f - born.get(nx[0]) < 45) {
+        continue;
+      }
       const held =
         Math.abs(it[5] - pa[5]) < 0.3 && Math.abs(nx[5] - pb[5]) < 0.3;
       const dg = nx[3] - (it[3] + it[5]) - (pb[3] - (pa[3] + pa[5]));
-      if (!held || Math.abs(dg) <= 1) {continue;}
+      if (!held || Math.abs(dg) <= 1) {
+        continue;
+      }
       const key = `${n}>${nx[0]}`;
       const d = drift.get(key) ?? {
         a: it[1],
@@ -241,15 +284,22 @@ export function analyse(frames, slow = 1) {
   // holds its anchor; the list grows and shrinks downward from it
   const anchored = new Map();
   for (let f = 1; f < frames.length; f++) {
-    if (late(f)) {continue;}
+    if (late(f)) {
+      continue;
+    }
     for (const [n, it] of at[f]) {
-      if (!/^ss-(popover|menu|sheet)\b/.test(it[1]) || f - born.get(n) < 30)
-        {continue;}
+      if (!/^ss-(popover|menu|sheet)\b/.test(it[1]) || f - born.get(n) < 30) {
+        continue;
+      }
       const p = at[f - 1].get(n);
-      if (!p) {continue;}
+      if (!p) {
+        continue;
+      }
       const dy = it[3] - p[3],
         dh = it[5] - p[5];
-      if (Math.abs(dy) < 0.3 || Math.abs(dh) < 0.3) {continue;}
+      if (Math.abs(dy) < 0.3 || Math.abs(dh) < 0.3) {
+        continue;
+      }
       const a = anchored.get(n) ?? {
         count: 0,
         h: 0,
@@ -278,8 +328,9 @@ export function analyse(frames, slow = 1) {
           s.k === l.k &&
           Math.abs(s.d - l.d) < 0.6
       )
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     kept.push(l);
   }
 

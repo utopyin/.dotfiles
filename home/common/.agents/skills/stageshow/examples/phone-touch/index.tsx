@@ -1,5 +1,15 @@
-import { Stage, Phone, Expand, Bar, Avatar, Icon, Meter, Roll, States } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Stage,
+  Phone,
+  Expand,
+  Bar,
+  Avatar,
+  Icon,
+  Meter,
+  Roll,
+  States,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./fitness.css";
 
@@ -24,7 +34,11 @@ const CARD_NAMES: Record<number, string> = {
 // the timer. Everything else is a line or a shape.
 
 type Phase = "idle" | "running" | "paused";
-interface S { open: boolean; phase: Phase; t: number }
+interface S {
+  open: boolean;
+  phase: Phase;
+  t: number;
+}
 
 const START: S = { open: false, phase: "idle", t: 0 };
 

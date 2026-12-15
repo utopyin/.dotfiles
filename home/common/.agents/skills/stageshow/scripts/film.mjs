@@ -141,7 +141,7 @@ if (!process.env.FILM_CHILD) {
   let reloaded = false;
   for (let attempt = 1; attempt <= TRIES; attempt++) {
     last = spawnSync(process.execPath, process.argv.slice(1), {
-      encoding: "utf8",
+      encoding: "utf-8",
       env: { ...process.env, FILM_CHILD: "1" },
     });
     const output = `${last.stdout}${last.stderr}`;
@@ -151,7 +151,9 @@ if (!process.env.FILM_CHILD) {
         /FILM_RELOADED|Execution context was destroyed|Target page, context or browser has been closed|frame was detached/.test(
           output
         ));
-    if (!reloaded) {break;}
+    if (!reloaded) {
+      break;
+    }
     if (attempt < TRIES) {
       console.error(
         `film: the page reloaded mid-film, filming again (${attempt + 1} of ${TRIES})`
@@ -217,9 +219,13 @@ const VALUE_OPTIONS = new Set([
   "states-for",
 ]);
 for (let i = 0; i < args.length; i++) {
-  if (!args[i].startsWith("--")) {continue;}
+  if (!args[i].startsWith("--")) {
+    continue;
+  }
   const name = args[i].slice(2);
-  if (FLAGS.has(name)) {continue;}
+  if (FLAGS.has(name)) {
+    continue;
+  }
   if (
     !VALUE_OPTIONS.has(name) ||
     !args[i + 1] ||
@@ -238,7 +244,9 @@ if (!url || has("help")) {
     .split("\n");
   const doc = [];
   for (const line of head) {
-    if (!line.startsWith("//")) {break;}
+    if (!line.startsWith("//")) {
+      break;
+    }
     doc.push(line.replace(/^\/\/ ?/, ""));
   }
   console.log(doc.join("\n"));
@@ -254,8 +262,9 @@ let select = opt("select", null);
 {
   const url = args.find((a) => /^https?:/.test(a)) || "";
   const slug = (url.match(/[?&]example=([^&#]+)/) || [])[1];
-  if (select === "#example" && slug)
-    {select = `#example[data-example="${decodeURIComponent(slug)}"]`;}
+  if (select === "#example" && slug) {
+    select = `#example[data-example="${decodeURIComponent(slug)}"]`;
+  }
 }
 const width = Number(opt("width", 1280));
 const colsOpt = opt("cols", null);
@@ -399,11 +408,15 @@ let notes = [];
 let serverErrors = [];
 const noise = /favicon/;
 page.on("console", (m) => {
-  if (!["warning", "error"].includes(m.type()) || noise.test(m.text())) {return;}
+  if (!["warning", "error"].includes(m.type()) || noise.test(m.text())) {
+    return;
+  }
   // A 500 while Vite is still compiling is usually transient; judged after the load.
-  if (/Failed to load resource.*(5\d\d|Internal Server Error)/.test(m.text()))
-    {serverErrors.push(m.text());}
-  else {notes.push(`${m.type()}: ${m.text()}`);}
+  if (/Failed to load resource.*(5\d\d|Internal Server Error)/.test(m.text())) {
+    serverErrors.push(m.text());
+  } else {
+    notes.push(`${m.type()}: ${m.text()}`);
+  }
 });
 page.on(
   "response",
@@ -420,10 +433,11 @@ const findStage = () =>
         if (
           !document.querySelector(".ss-stage") &&
           document.querySelector("iframe")
-        )
-          {throw new Error(
+        ) {
+          throw new Error(
             "This page embeds its scene in an iframe. Film the scene URL directly (the playground uses ?capture=<example>), not the surrounding viewer."
-          );}
+          );
+        }
         if (
           sel &&
           [...document.querySelectorAll(sel)].some(
@@ -432,10 +446,11 @@ const findStage = () =>
               !el.querySelector(".ss-stage") &&
               el.closest(".ss-stage")
           )
-        )
-          {throw new Error(
+        ) {
+          throw new Error(
             "--select matches content inside a Stage. Select the .ss-stage itself or its .ss-fit container."
-          );}
+          );
+        }
         return false;
       }
       document
@@ -452,7 +467,7 @@ const findStage = () =>
       return true;
     },
     select,
-    { polling: 100, timeout: 30000 }
+    { polling: 100, timeout: 30_000 }
   );
 
 // The first load after a new example appears can stall or 500 while Vite
@@ -465,7 +480,7 @@ for (let attempt = 1; attempt <= MAX_LOADS && !loaded; attempt++) {
   notes = [];
   serverErrors = [];
   try {
-    await page.goto(url, { timeout: 45000, waitUntil: "networkidle" });
+    await page.goto(url, { timeout: 45_000, waitUntil: "networkidle" });
     await findStage();
     if (serverErrors.length && attempt < MAX_LOADS) {
       await page.waitForTimeout(800);
@@ -473,8 +488,9 @@ for (let attempt = 1; attempt <= MAX_LOADS && !loaded; attempt++) {
     }
     loaded = true;
   } catch (error) {
-    const timedOut = error.name === "TimeoutError" || /Timeout/.test(error.message);
-    if (timedOut && ++timeouts < 2) continue;
+    const timedOut =
+      error.name === "TimeoutError" || /Timeout/.test(error.message);
+    if (timedOut && ++timeouts < 2) {continue;}
     if (!timedOut && serverErrors.length && attempt < MAX_LOADS) {
       await page.waitForTimeout(800);
       continue;
@@ -491,10 +507,11 @@ for (let attempt = 1; attempt <= MAX_LOADS && !loaded; attempt++) {
     );
   }
 }
-if (!loaded)
-  {await fail(
+if (!loaded) {
+  await fail(
     `film: page never loaded cleanly\n${[...serverErrors, ...notes].join("\n")}`
-  );}
+  );
+}
 // Never shoot a stage before it has measured and fitted (a first frame of a
 // half-placed, tiled stage)
 await page
@@ -512,30 +529,32 @@ await page
 // The page must show the example asked for, not whatever the tab had before
 {
   const want = new URL(url).searchParams.get("example");
-  const got = await page.evaluate(() =>
-    document.querySelector("#example").dataset.example
+  const got = await page.evaluate(
+    () => document.querySelector("#example").dataset.example
   );
-  if (want && got && got !== want)
-    {await fail(`film: asked for ${want} but the page shows ${got}`);}
+  if (want && got && got !== want) {
+    await fail(`film: asked for ${want} but the page shows ${got}`);
+  }
 }
 notes.push(...[...new Set(serverErrors)].map((s) => `server error: ${s}`));
 // How big the design shows at this width
 const scaleNotes = await page.evaluate(
   (phone) =>
     window.__ssVisibleStages(window.__ssVerification.selector).flatMap((st) => {
-      if (!st.offsetWidth) {return [];}
+      if (!st.offsetWidth) {
+        return [];
+      }
       const k = st.getBoundingClientRect().width / st.offsetWidth;
       const lay = st.dataset.layout;
       let message;
-      if (phone && k < 0.85)
-        {message = `shrunk, not laid out for the phone: drawn at ${k.toFixed(2)} (${lay} design, ${st.offsetWidth}px wide); design compact at the column's width and draw it 1:1`;}
-      else if (k < 0.85)
-        {message = `scale: ${k.toFixed(2)} (${lay} design, ${st.offsetWidth}px wide); type reads small below about 0.85`;}
-      else if (k > 1.01)
-        {message = `scale: ${k.toFixed(2)}, grown past the design size`;}
-      return message
-        ? [{ key: st.dataset.ssVerificationStage, message }]
-        : [];
+      if (phone && k < 0.85) {
+        message = `shrunk, not laid out for the phone: drawn at ${k.toFixed(2)} (${lay} design, ${st.offsetWidth}px wide); design compact at the column's width and draw it 1:1`;
+      } else if (k < 0.85) {
+        message = `scale: ${k.toFixed(2)} (${lay} design, ${st.offsetWidth}px wide); type reads small below about 0.85`;
+      } else if (k > 1.01) {
+        message = `scale: ${k.toFixed(2)}, grown past the design size`;
+      }
+      return message ? [{ key: st.dataset.ssVerificationStage, message }] : [];
     }),
   width < 600
 );
@@ -559,10 +578,11 @@ const stageCount = await page.evaluate(
   (selector) => window.__ssVisibleStages(selector).length,
   select
 );
-if (stageCount > 1 && (zoom || zoomTarget || at))
-  {await fail(
+if (stageCount > 1 && (zoom || zoomTarget || at)) {
+  await fail(
     "film: --zoom and --at require one visible stage; narrow --select"
-  );}
+  );
+}
 // Let fonts settle and the stage measure itself before the first shot.
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(150);
@@ -576,11 +596,12 @@ const docBottom = await page.evaluate(() =>
     )
   )
 );
-if (docBottom + pad + 32 > 900)
-  {await page.setViewportSize({
-    width,
+if (docBottom + pad + 32 > 900) {
+  await page.setViewportSize({
     height: Math.ceil(docBottom + pad + 32),
-  });}
+    width,
+  });
+}
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.waitForTimeout(50);
 
@@ -595,26 +616,29 @@ const stageRoots = async () => {
     .locator("[data-ss-verification-stage]")
     .elementHandles();
   const roots = [];
-  for (const handle of handles)
-    {if (
+  for (const handle of handles) {
+    if (
       await handle.evaluate((node) =>
         window
           .__ssVisibleStages(window.__ssVerification.selector)
           .includes(node)
       )
     )
-      roots.push(handle);}
+      {roots.push(handle);}
+  }
   return roots;
 };
 
 const waitForMark = async () => {
-  if (!at) {return;}
+  if (!at) {
+    return;
+  }
   const root = await stageRoot();
   try {
     await page.waitForFunction(
       ([r, name]) => r.dataset.mark === name,
       [root, at],
-      { polling: 16, timeout: 30000 * slow }
+      { polling: 16, timeout: 30_000 * slow }
     );
   } catch {
     const seen = await root.getAttribute("data-mark");
@@ -631,10 +655,11 @@ const clipFor = async () => {
     await page.waitForTimeout(200);
     bounds = await el.boundingBox();
   }
-  if (!bounds)
-    {await fail(
+  if (!bounds) {
+    await fail(
       "film: the stage has no box after 10s. Is it rendered and visible?"
-    );}
+    );
+  }
   if (!zoom && !zoomTarget) {
     const boxes = await page
       .locator("[data-film-target]")
@@ -659,10 +684,11 @@ const clipFor = async () => {
     const root = await stageRoot();
     const t = await root.$(`[data-target="${zoomTarget.name}"]`);
     const tb = t && (await t.boundingBox());
-    if (!tb)
-      {await fail(
+    if (!tb) {
+      await fail(
         `film: --zoom target:${zoomTarget.name} found no visible [data-target="${zoomTarget.name}"] in the stage`
-      );}
+      );
+    }
     const k = await t.evaluate((n) => {
       const r = n.getBoundingClientRect();
       return n.offsetWidth ? r.width / n.offsetWidth : 1;
@@ -675,13 +701,14 @@ const clipFor = async () => {
       y: tb.y - p,
     };
   }
-  if (!zoom)
-    {return {
+  if (!zoom) {
+    return {
+      height: bounds.height + pad * 2,
+      width: bounds.width + pad * 2,
       x: bounds.x - pad,
       y: bounds.y - pad,
-      width: bounds.width + pad * 2,
-      height: bounds.height + pad * 2,
-    };}
+    };
+  }
   // Stage coordinates: undo the fit scale the stage renders at.
   const root = await stageRoot();
   const box = (await root.boundingBox()) ?? bounds;
@@ -718,10 +745,11 @@ const checkClipsForStage = async (label, root) => {
     const small = await root.evaluate((root) =>
       window.__ssFilmChecks.smallestText(root)
     );
-    if (small)
-      {found.push(
+    if (small) {
+      found.push(
         `small text: ${small.el} renders at ${small.px.toFixed(1)}px on a phone; the floor is about 10px, so lay compact out at the column's width and set its type for it, not shrunk from the wide design`
-      );}
+      );
+    }
   }
   // Controls that spill the slot they were laid out in
   found.push(
@@ -730,21 +758,32 @@ const checkClipsForStage = async (label, root) => {
   const layout = await root.evaluate(auditLayout);
   layoutSamples.set(stageKey, layout.checked);
   found.push(...layout.findings.map((finding) => finding.message));
-  if (layout.deferred.length) {layoutDeferred.set(stageKey, layout.deferred);}
-  else {layoutDeferred.delete(stageKey);}
-  if (found.includes("SAT_SIDE")) {sideSatellites.add(stageKey);}
-  if (found.includes("CAMERA_MOVING")) {cameraSkipped.push({ stageKey, label });}
-  else {clipSamples.set(stageKey, (clipSamples.get(stageKey) || 0) + 1);}
-  for (const message of found)
-    {if (message !== "SAT_SIDE" && message !== "CAMERA_MOVING") {
+  if (layout.deferred.length) {
+    layoutDeferred.set(stageKey, layout.deferred);
+  } else {
+    layoutDeferred.delete(stageKey);
+  }
+  if (found.includes("SAT_SIDE")) {
+    sideSatellites.add(stageKey);
+  }
+  if (found.includes("CAMERA_MOVING")) {
+    cameraSkipped.push({ label, stageKey });
+  } else {
+    clipSamples.set(stageKey, (clipSamples.get(stageKey) || 0) + 1);
+  }
+  for (const message of found) {
+    if (message !== "SAT_SIDE" && message !== "CAMERA_MOVING") {
       const key = `${stageKey}: ${message}`;
-      const entry = clipped.get(key) || { stageKey, message, at: [] };
+      const entry = clipped.get(key) || { at: [], message, stageKey };
       entry.at.push(label);
       clipped.set(key, entry);
-    }}
+    }
+  }
 };
 const checkClips = async (label) => {
-  for (const root of await stageRoots()) {await checkClipsForStage(label, root);}
+  for (const root of await stageRoots()) {
+    await checkClipsForStage(label, root);
+  }
 };
 const clipFindings = (stageKey, minFrames) =>
   [...clipped.values()]
@@ -769,7 +808,9 @@ const clipFindings = (stageKey, minFrames) =>
 
 const finishReport = (snapshot, requestedMs = 0) => {
   const errors = [...notes, ...(snapshot?.errors || [])];
-  if (!snapshot) {errors.push("recording was unavailable");}
+  if (!snapshot) {
+    errors.push("recording was unavailable");
+  }
   const stages = Object.entries(snapshot?.stages || {}).map(([key, stage]) => {
     const sample = still
       ? {
@@ -803,17 +844,19 @@ const finishReport = (snapshot, requestedMs = 0) => {
         `Layout checks remain deferred: ${layoutDeferred.get(key).join("; ")}. Capture a settled state.`
       );
     }
-    if (stage.frames.some((frame) => frame.cameraMoving))
-      {manual.push(
+    if (stage.frames.some((frame) => frame.cameraMoving)) {
+      manual.push(
         "Camera contents were omitted from geometry checks while moving; inspect the full push-in and return."
-      );}
+      );
+    }
     const cameraShots = cameraSkipped.filter(
       (frame) => frame.stageKey === key
     ).length;
-    if (cameraShots)
-      {manual.push(
+    if (cameraShots) {
+      manual.push(
         `Framing checks omitted ${cameraShots} shot(s) while the camera moved.`
-      );}
+      );
+    }
     return {
       coverage: sample,
       findings: [
@@ -836,11 +879,16 @@ const finishReport = (snapshot, requestedMs = 0) => {
   const result = reportResult({ errors, stages, still, strict: has("strict") });
   for (const stage of stages) {
     printCoverage(stage.key, stage.coverage);
-    for (const line of stage.findings) {console.log(`[${stage.key}] ${line}`);}
-    for (const line of stage.manual)
-      {console.log(`[${stage.key}] manual: ${line}`);}
+    for (const line of stage.findings) {
+      console.log(`[${stage.key}] ${line}`);
+    }
+    for (const line of stage.manual) {
+      console.log(`[${stage.key}] manual: ${line}`);
+    }
   }
-  for (const error of errors) {console.error(`incomplete: ${error}`);}
+  for (const error of errors) {
+    console.error(`incomplete: ${error}`);
+  }
   console.log(
     `film: ${result.status}; ${still ? "still capture only, motion was not judged" : "watch the motion and inspect every image before approval"}`
   );
@@ -858,15 +906,16 @@ const finishReport = (snapshot, requestedMs = 0) => {
         `rehearsal failed: ${bad.length} never-intentional line(s) above`
       );
       process.exitCode = 1;
-    } else
-      {console.log(
+    } else {
+      console.log(
         "rehearsal passed (necessary, not sufficient: references/verify.md and the fresh eye in review.md still stand)"
-      );}
+      );
+    }
   }
   if (reportPath) {
     const path = resolve(reportPath);
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, `${JSON.stringify(result, null, 2)  }\n`);
+    writeFileSync(path, `${JSON.stringify(result, null, 2)}\n`);
   }
   // Keep the higher code: a failed gate (1) or an incomplete film (2) is never reported as a pass
   process.exitCode = Math.max(process.exitCode ?? 0, result.exitCode);
@@ -877,7 +926,9 @@ const shoot = async (label) => {
   await overlaid();
   // A target followed through a Camera: re-found every frame (the sheet
   // shows each at one width; a uniform zoom keeps its shape)
-  if (zoomTarget) {clip = await clipFor();}
+  if (zoomTarget) {
+    clip = await clipFor();
+  }
   await checkClips(label);
   const buf = await page.screenshot({ clip });
   shots.push({
@@ -1011,11 +1062,12 @@ const captureMs = stopped ? stopped.at - captureStarted : 0;
 // The sheet renders at 2x and each frame is drawn at its natural pixel size
 // (CSS width = pixels / 2), so nothing is ever scaled up or down.
 // A followed target varies in size: frame them all at the widest
-if (zoomTarget)
-  {clip = shots.reduce(
-    (a, s) => (s.w > a.width ? { width: s.w, height: s.h } : a),
-    { width: 0, height: 0 }
-  );}
+if (zoomTarget) {
+  clip = shots.reduce(
+    (a, s) => (s.w > a.width ? { height: s.h, width: s.w } : a),
+    { height: 0, width: 0 }
+  );
+}
 const frameW = Math.round((clip.width * dsf) / 2);
 const gap = 12;
 // Columns: as many as fit in ~1800px, but a wide stage that fits only one or

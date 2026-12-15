@@ -1,5 +1,13 @@
-import { Bar, Field, Popover, Stage, Window, BrandMark, Toast } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import {
+  Bar,
+  Field,
+  Popover,
+  Stage,
+  Window,
+  BrandMark,
+  Toast,
+} from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./gcal.css";
 
@@ -228,7 +236,9 @@ function MiniMonth() {
     n,
     out: true,
   }));
-  for (let n = 1; n <= 31; n++) {days.push({ n });}
+  for (let n = 1; n <= 31; n++) {
+    days.push({ n });
+  }
   return (
     <div className="gc-mini">
       <div className="gc-mini-head">

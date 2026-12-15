@@ -1,7 +1,20 @@
 import { Check as Tick, ChevronDown, FileText, Lock } from "lucide-react";
 
-import { Avatar, Bar, Collapse, Facepile, Field, Menu, Popover, Roll, Row, Stage, Text, Window } from '../../kit';
-import type { Act, Layout } from '../../kit';
+import {
+  Avatar,
+  Bar,
+  Collapse,
+  Facepile,
+  Field,
+  Menu,
+  Popover,
+  Roll,
+  Row,
+  Stage,
+  Text,
+  Window,
+} from "../../kit";
+import type { Act, Layout } from "../../kit";
 
 import "./share.css";
 
@@ -106,7 +119,10 @@ async function script(a: Act<S>) {
   await a.wait(500);
 }
 
-interface Geo { win: { x: number; y: number; w: number; h: number }; pop: number }
+interface Geo {
+  win: { x: number; y: number; w: number; h: number };
+  pop: number;
+}
 
 // Wide: one 24px gutter above and either side of the window, which runs off
 // the bottom. Compact: the same at the column's width, a narrower popover.

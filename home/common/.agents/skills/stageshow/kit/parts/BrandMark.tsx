@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
-import { brandMarks } from '../brands';
-import type { BrandName, BrandAsset } from '../brands';
+import { brandMarks } from "../brands";
+import type { BrandName, BrandAsset } from "../brands";
 import { useLook } from "../looks";
 
 import "./BrandMark.css";

@@ -20,8 +20,9 @@ export function visibleStages(selector = null) {
           opacityProperty: false,
           visibilityProperty: true,
         }) !== false
-      )
-        {stages.add(stage);}
+      ) {
+        stages.add(stage);
+      }
     }
   }
   return [...stages];
@@ -54,10 +55,13 @@ export function watchStages({ selector = null } = {}) {
     return keys.get(stage);
   };
   const discover = () => {
-    if (state.stopped) {return;}
+    if (state.stopped) {
+      return;
+    }
     try {
-      for (const stage of window.__ssVisibleStages(selector))
-        {window.__ssStageKey(stage);}
+      for (const stage of window.__ssVisibleStages(selector)) {
+        window.__ssStageKey(stage);
+      }
     } catch (error) {
       state.errors.push(String(error));
       state.stopped = true;
@@ -81,26 +85,32 @@ export function coverage(frames = [], { requestedMs = 0, slow = 1 } = {}) {
   const late = intervals.filter((ms) => ms > medianMs * 1.6);
   const durationMs = frames.length > 1 ? frames.at(-1).t - frames[0].t : 0;
   const reasons = [];
-  if (frames.length < 4)
-    {reasons.push(`only ${frames.length} animation frames recorded`);}
-  if (requestedMs && durationMs + Math.max(100, medianMs * 3) < requestedMs)
-    {reasons.push(
+  if (frames.length < 4) {
+    reasons.push(`only ${frames.length} animation frames recorded`);
+  }
+  if (requestedMs && durationMs + Math.max(100, medianMs * 3) < requestedMs) {
+    reasons.push(
       `recorded ${Math.round(durationMs)}ms of the requested ${Math.round(requestedMs)}ms`
-    );}
-  if (late.length)
-    {reasons.push(
+    );
+  }
+  if (late.length) {
+    reasons.push(
       `${late.length} sampling gap(s) exceeded ${Math.round(medianMs * 1.6)}ms; motion during those gaps was not judged`
-    );}
-  if (medianMs > 40)
-    {reasons.push(
+    );
+  }
+  if (medianMs > 40) {
+    reasons.push(
       `typical sampling interval was ${Math.round(medianMs)}ms; too sparse to judge short motion`
-    );}
-  if (intervals.some((ms) => !Number.isFinite(ms) || ms <= 0))
-    {reasons.push(
+    );
+  }
+  if (intervals.some((ms) => !Number.isFinite(ms) || ms <= 0)) {
+    reasons.push(
       "recording contained invalid or non-increasing frame timestamps"
-    );}
-  if (frames.length && !frames.some((frame) => frame.items?.length))
-    {reasons.push("no visible elements were sampled");}
+    );
+  }
+  if (frames.length && !frames.some((frame) => frame.items?.length)) {
+    reasons.push("no visible elements were sampled");
+  }
   const cameraFrames = frames.filter((frame) => frame.cameraMoving).length;
   return {
     cameraFrames,
@@ -139,7 +149,7 @@ export function reportResult({
       : "no-issues-detected");
   return {
     errors,
-    exitCode: incomplete ? 2 : strict && findings ? 1 : 0,
+    exitCode: incomplete ? 2 : (strict && findings ? 1 : 0),
     manualReviewRequired: !still || manual > 0,
     mode: still ? "still" : "motion",
     stages,
@@ -151,15 +161,20 @@ export function printCoverage(key, sample) {
   console.log(
     `coverage ${key}: ${sample.frames} frames, ${(sample.durationMs / 1000).toFixed(2)}s, largest gap ${sample.maxGapMs.toFixed(1)}ms (${sample.status})`
   );
-  for (const reason of sample.reasons) {console.log(`  incomplete: ${reason}`);}
-  if (sample.cameraFrames)
-    {console.log(
+  for (const reason of sample.reasons) {
+    console.log(`  incomplete: ${reason}`);
+  }
+  if (sample.cameraFrames) {
+    console.log(
       `  manual: camera contents excluded during ${sample.cameraFrames} moving-camera frames`
-    );}
+    );
+  }
 }
 
 export function motionFindings(motion, slow = 1) {
-  if (!motion) {return [];}
+  if (!motion) {
+    return [];
+  }
   const lines = [...new Set(motion.flagged)];
   const ink = motion.ink
     .filter((i) => i.at >= motion.start)
@@ -176,14 +191,17 @@ export function motionFindings(motion, slow = 1) {
     if (sample.n < most * 0.2 && last && !last.done) {
       last.end = sample.t;
       last.min = Math.min(last.min, sample.n);
-    } else if (sample.n < most * 0.2)
-      {runs.push({ start: sample.t, end: sample.t, min: sample.n });}
-    else if (last) {last.done = true;}
+    } else if (sample.n < most * 0.2) {
+      runs.push({ end: sample.t, min: sample.n, start: sample.t });
+    } else if (last) {
+      last.done = true;
+    }
   }
   const low = runs.filter((r) => r.end - r.start >= 0.12);
-  if (most && low.length)
-    {lines.push(
+  if (most && low.length) {
+    lines.push(
       `near-empty frames: visible content falls to ${Math.min(...low.map((r) => r.min))} of ${most} elements around ${low[0].start.toFixed(1)}s for ${Math.round((low[0].end - low[0].start) * 1000)}ms${low.length > 1 ? ` (${low.length} times)` : ""}; inspect the handoff and overlap the old and new content`
-    );}
+    );
+  }
   return lines;
 }

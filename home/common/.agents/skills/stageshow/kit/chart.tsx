@@ -1,5 +1,5 @@
-import { useId, useLayoutEffect, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import { useId, useLayoutEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 
 import { useReducedMotion } from "./reduced-motion";
 
@@ -59,7 +59,9 @@ export function chartPoints({
 
 /** A smooth path through the points (Catmull-Rom as cubic Béziers), never overshooting the ends. */
 function smooth(p: { x: number; y: number }[]) {
-  if (!p.length) {return "";}
+  if (!p.length) {
+    return "";
+  }
   let d = `M${p[0].x} ${p[0].y}`;
   for (let i = 0; i < p.length - 1; i++) {
     const a = p[i - 1] ?? p[i];
@@ -89,8 +91,11 @@ function ease(t: number) {
   let hi = 1;
   for (let i = 0; i < 20; i++) {
     const m = (lo + hi) / 2;
-    if (b(0.45, 0.2, m) < t) {lo = m;}
-    else {hi = m;}
+    if (b(0.45, 0.2, m) < t) {
+      lo = m;
+    } else {
+      hi = m;
+    }
   }
   return b(0, 1, (lo + hi) / 2);
 }
@@ -98,7 +103,9 @@ function ease(t: number) {
 /** The curve's height at x, from its sampled points. */
 function yAt(p: { x: number; y: number }[], x: number) {
   let i = 1;
-  while (i < p.length - 1 && p[i].x < x) {i++;}
+  while (i < p.length - 1 && p[i].x < x) {
+    i++;
+  }
   const a = p[i - 1];
   const c = p[i];
   const t = c.x === a.x ? 0 : Math.max(0, Math.min(1, (x - a.x) / (c.x - a.x)));
@@ -106,7 +113,9 @@ function yAt(p: { x: number; y: number }[], x: number) {
 }
 
 function resample(p: { x: number; y: number }[]) {
-  if (p.length < 2) {return p;}
+  if (p.length < 2) {
+    return p;
+  }
   const out: { x: number; y: number }[] = [];
   for (let s = 0; s <= SAMPLES; s++) {
     const u = (s / SAMPLES) * (p.length - 1);
@@ -145,7 +154,7 @@ export function Chart({
   style,
 }: ChartProps) {
   const reduced = useReducedMotion();
-  const id = useId().replaceAll(/:/g, "");
+  const id = useId().replaceAll(':', "");
   const drawRef = useRef<SVGGElement>(null);
   const wipeRef = useRef<SVGRectElement>(null);
   const dotRef = useRef<SVGCircleElement>(null);
@@ -157,14 +166,20 @@ export function Chart({
     const was = shown.current;
     const g = drawRef.current;
     shown.current = show && data.length > 1 && !!g;
-    if (!show || was || !g) {return;}
+    if (!show || was || !g) {
+      return;
+    }
     const c = dotRef.current;
     const p = samples.current;
-    if (reduced || p.length < 2) {return;}
+    if (reduced || p.length < 2) {
+      return;
+    }
     const x0 = p[0].x;
     const x1 = p.at(-1).x;
     const wipe = wipeRef.current;
-    if (!wipe) {return;}
+    if (!wipe) {
+      return;
+    }
     // The clip is a rect in the chart's own units, so its edge is exactly the dot's x
     const at = (e: number) => {
       const x = x0 + (x1 - x0) * e;
@@ -187,31 +202,37 @@ export function Chart({
     let raf = requestAnimationFrame(function step(now) {
       const t = Math.min(1, (now - t0) / DRAW_MS);
       at(ease(t));
-      if (t < 1) {raf = requestAnimationFrame(step);}
-      else {done();}
+      if (t < 1) {
+        raf = requestAnimationFrame(step);
+      } else {
+        done();
+      }
     });
     // Back to the stylesheet: the end state matches it, so nothing moves
     const done = () => {
       drawing = false;
       wipe.setAttribute("width", `${width + 12}`);
       g.style.removeProperty("transition");
-      if (c)
-        {for (const k of ["cx", "cy", "transition", "opacity", "transform"])
-          c.style.removeProperty(k);}
+      if (c) {
+        for (const k of ["cx", "cy", "transition", "opacity", "transform"])
+          {c.style.removeProperty(k);}
+      }
     };
     return () => {
       cancelAnimationFrame(raf);
       // An interrupted setup (including StrictMode's rehearsal) can draw
       // again. A completed draw does not replay when motion is restored.
-      if (drawing) {shown.current = false;}
+      if (drawing) {
+        shown.current = false;
+      }
       done();
     };
   }, [show, reduced, kind, width, data.length > 1]); // eslint-disable-line react-hooks/exhaustive-deps
   const top = max ?? Math.max(...data, 1);
   const pad = kind === "line" && dot ? 4 : 1;
   const h = height - pad * 2;
-  if (!data.length)
-    {return (
+  if (!data.length) {
+    return (
       <svg
         className={`ss-chart${className ? ` ${className}` : ""}`}
         data-kind={kind}
@@ -221,7 +242,8 @@ export function Chart({
         style={style}
         aria-hidden
       />
-    );}
+    );
+  }
   if (kind === "bars") {
     const gap = Math.max(2, Math.round(width / data.length / 4));
     const bw = (width - gap * (data.length - 1)) / data.length;

@@ -1,7 +1,7 @@
 import { RotateCw } from "lucide-react";
 
-import { Avatar, Badge, Bar, Stage, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Avatar, Badge, Bar, Stage, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./loading.css";
 
@@ -27,7 +27,10 @@ import "./loading.css";
 //
 // Real strings: the title, the column heads, every resolved row.
 
-interface S { ready: boolean; spin: number }
+interface S {
+  ready: boolean;
+  spin: number;
+}
 
 const ROWS = [
   { amount: "$588.00", status: "Paid", what: "Pro, annual", who: "Maya Chen" },

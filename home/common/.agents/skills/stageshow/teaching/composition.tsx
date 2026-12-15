@@ -497,24 +497,50 @@ function UnreadGutter({ good }: { good: boolean }) {
 }
 
 function Study({ id, good }: { id: LessonId; good: boolean }) {
-  if (id === "unread-gutter") {return <UnreadGutter good={good} />;}
-  if (id === "framing") {return <Framing good={good} />;}
-  if (id === "ui-anatomy") {return <Anatomy good={good} />;}
-  if (id === "visual-restraint") {return <Restraint good={good} />;}
-  if (id === "compact-reflow") {return <Compact good={good} />;}
-  if (id === "edge-separation") {return <EdgeSeparation good={good} />;}
-  if (id === "nested-spacing") {return <NestedSpacing good={good} />;}
-  if (id === "control-alignment") {return <ControlAlignment good={good} />;}
-  if (id === "content-density") {return <Density good={good} />;}
-  if (id === "surface-contrast") {return <Contrast good={good} />;}
-  if (id === "icon-consistency") {return <IconConsistency good={good} />;}
-  if (id === "decorative-noise") {return <Decoration good={good} />;}
+  if (id === "unread-gutter") {
+    return <UnreadGutter good={good} />;
+  }
+  if (id === "framing") {
+    return <Framing good={good} />;
+  }
+  if (id === "ui-anatomy") {
+    return <Anatomy good={good} />;
+  }
+  if (id === "visual-restraint") {
+    return <Restraint good={good} />;
+  }
+  if (id === "compact-reflow") {
+    return <Compact good={good} />;
+  }
+  if (id === "edge-separation") {
+    return <EdgeSeparation good={good} />;
+  }
+  if (id === "nested-spacing") {
+    return <NestedSpacing good={good} />;
+  }
+  if (id === "control-alignment") {
+    return <ControlAlignment good={good} />;
+  }
+  if (id === "content-density") {
+    return <Density good={good} />;
+  }
+  if (id === "surface-contrast") {
+    return <Contrast good={good} />;
+  }
+  if (id === "icon-consistency") {
+    return <IconConsistency good={good} />;
+  }
+  if (id === "decorative-noise") {
+    return <Decoration good={good} />;
+  }
   return <ProductAnatomy good={good} />;
 }
 
 export function CompositionComparison({ lessonId }: { lessonId: string }) {
   const lesson = compositionLessons.find((item) => item.id === lessonId);
-  if (!lesson) {return null;}
+  if (!lesson) {
+    return null;
+  }
   const height = 302;
   return (
     <section className="cp-lesson">

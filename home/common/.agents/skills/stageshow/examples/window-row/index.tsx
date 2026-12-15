@@ -1,5 +1,5 @@
-import { Badge, Bar, Check, Row, Stage, States, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Badge, Bar, Check, Row, Stage, States, Text, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./row.css";
 
@@ -22,7 +22,10 @@ import "./row.css";
 //
 // Real strings: the middle session's title, its steps and the result.
 
-interface S { done: number; ready: boolean }
+interface S {
+  done: number;
+  ready: boolean;
+}
 
 const initial: S = { done: 0, ready: false };
 const poster: S = { done: 4, ready: true };

@@ -1,8 +1,17 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
-import { Badge, Check, Icon, Roll, Segmented, Stage, Toggle, Window } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Badge,
+  Check,
+  Icon,
+  Roll,
+  Segmented,
+  Stage,
+  Toggle,
+  Window,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./grid.css";
 
@@ -258,8 +267,9 @@ function keySize(w: number, h: number) {
       part(w - 14) <= 0.75 &&
       part(h - 14) >= 0.38 &&
       part(h - 14) <= 0.75
-    )
-      {return { size, gap };}
+    ) {
+      return { gap, size };
+    }
   }
   return { gap: 7, size: 40 };
 }
@@ -520,7 +530,9 @@ export default function HeroGrid() {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!element) {return;}
+    if (!element) {
+      return;
+    }
     const measure = () =>
       setWidth(Math.floor(element.getBoundingClientRect().width));
     measure();

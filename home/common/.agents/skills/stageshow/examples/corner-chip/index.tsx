@@ -1,5 +1,5 @@
-import { Avatar, Bar, Facepile, Row, Stage, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Avatar, Bar, Facepile, Row, Stage, Text, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./chip.css";
 
@@ -19,7 +19,9 @@ import "./chip.css";
 //
 // Real strings: the chip, the inbox title and the top conversation.
 
-interface S { on: boolean }
+interface S {
+  on: boolean;
+}
 
 async function script(a: Act<S>) {
   await a.wait(600);

@@ -2,8 +2,16 @@
 // script API, the drawn scale that turns screen pixels into stage pixels,
 // and the rect helpers demos use to place overlays from measured targets.
 
-export interface Point { x: number; y: number }
-export interface Rect { x: number; y: number; width: number; height: number }
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 /**
  * A target is the name in an element's data-target (aimed at its center), a
  * named element with x and y as fractions of its box ({ at: 'apply', x: 0.8, y: 0.7 }),
@@ -100,9 +108,13 @@ export function targetRectOf(
   const style = getComputedStyle(el);
   const t = style.transform;
   const m = t && t !== "none" ? t.match(/^matrix\(([^)]+)\)$/) : null;
-  if (!m) {return r;}
+  if (!m) {
+    return r;
+  }
   const [a, b, c, d, e, f] = m[1].split(",").map(Number);
-  if (b || c || e || f || !a || !d) {return r;}
+  if (b || c || e || f || !a || !d) {
+    return r;
+  }
   // Unscaled from the drawn box, not offsetWidth, which rounds to whole pixels
   const w = r.width / a;
   const h = r.height / d;
@@ -129,12 +141,15 @@ const transformed = (n: Element) => {
 };
 export function layoutRectOf(root: HTMLElement, el: HTMLElement): Rect {
   let still = true;
-  for (let a: Element | null = el; a && a !== root; a = a.parentElement)
-    {if (transformed(a)) {
+  for (let a: Element | null = el; a && a !== root; a = a.parentElement) {
+    if (transformed(a)) {
       still = false;
       break;
-    }}
-  if (still) {return rectOf(root, el, 1);}
+    }
+  }
+  if (still) {
+    return rectOf(root, el, 1);
+  }
   let x = 0;
   let y = 0;
   let n: HTMLElement | null = el;
@@ -142,7 +157,9 @@ export function layoutRectOf(root: HTMLElement, el: HTMLElement): Rect {
     x += n.offsetLeft;
     y += n.offsetTop;
     const parent: Element | null = n.offsetParent;
-    if (!parent || !root.contains(parent)) {break;}
+    if (!parent || !root.contains(parent)) {
+      break;
+    }
     n = parent as HTMLElement;
     if (n !== root) {
       x += n.clientLeft - n.scrollLeft;
@@ -154,7 +171,9 @@ export function layoutRectOf(root: HTMLElement, el: HTMLElement): Rect {
 
 export function sameRects(a: Record<string, Rect>, b: Record<string, Rect>) {
   const ka = Object.keys(a);
-  if (ka.length !== Object.keys(b).length) {return false;}
+  if (ka.length !== Object.keys(b).length) {
+    return false;
+  }
   return ka.every((k) => {
     const x = a[k];
     const y = b[k];
@@ -171,7 +190,9 @@ export function sameRects(a: Record<string, Rect>, b: Record<string, Rect>) {
 /** Places a Scroll's bar thumb for the element's current scroll position. */
 export function thumb(el: HTMLElement) {
   const wrap = el.parentElement;
-  if (!wrap?.classList.contains("ss-scroller")) {return;}
+  if (!wrap?.classList.contains("ss-scroller")) {
+    return;
+  }
   const h = el.clientHeight;
   const total = el.scrollHeight;
   const size = total > h ? Math.max(24, (h / total) * h) : 0;

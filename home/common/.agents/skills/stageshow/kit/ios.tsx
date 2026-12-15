@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 import "./ios.css";
 
@@ -137,7 +137,9 @@ export function Keyboard({
   useEffect(() => {
     const was = last.current;
     last.current = typed;
-    if (typed.length <= was.length || !typed.startsWith(was)) {return;}
+    if (typed.length <= was.length || !typed.startsWith(was)) {
+      return;
+    }
     const ch = typed.at(-1).toLowerCase();
     setPop((p) => ({ ch, n: (p?.n ?? 0) + 1 }));
     const id = setTimeout(() => setPop(null), 140);

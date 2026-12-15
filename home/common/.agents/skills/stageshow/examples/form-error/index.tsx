@@ -1,5 +1,5 @@
-import { Check, Field, Stage, States, Text, Window } from '../../kit';
-import type { Act } from '../../kit';
+import { Check, Field, Stage, States, Text, Window } from "../../kit";
+import type { Act } from "../../kit";
 
 import "./form.css";
 

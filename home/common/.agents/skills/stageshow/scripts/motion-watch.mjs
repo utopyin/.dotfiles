@@ -10,8 +10,9 @@ export function watchMotion(selector) {
     const t0 = performance.now();
     const opacityOf = (el, root) => {
       let o = 1;
-      for (let n = el; n && n !== root.parentElement; n = n.parentElement)
-        {o *= Number(getComputedStyle(n).opacity);}
+      for (let n = el; n && n !== root.parentElement; n = n.parentElement) {
+        o *= Number(getComputedStyle(n).opacity);
+      }
       return o;
     };
     const center = (el) => {
@@ -19,7 +20,7 @@ export function watchMotion(selector) {
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     };
     const label = (el) =>
-      `${el.tagName.toLowerCase()}${el.classList.length ? `.${  [...el.classList].join(".")}` : ""}`;
+      `${el.tagName.toLowerCase()}${el.classList.length ? `.${[...el.classList].join(".")}` : ""}`;
     let lastInk = 0;
     // Hard edges: the visible fraction of each cut leaf, last frame
     const cut = new WeakMap();
@@ -29,27 +30,37 @@ export function watchMotion(selector) {
     const hardEdges = (root) => {
       const S = root.getBoundingClientRect();
       for (const el of root.querySelectorAll("*")) {
-        if (el.children.length && el.tagName.toLowerCase() !== "svg") {continue;}
+        if (el.children.length && el.tagName.toLowerCase() !== "svg") {
+          continue;
+        }
         if (
           el.closest(".ss-cursor, .ss-keys, .ss-roll, .ss-count") ||
           (el.closest("svg") && el.tagName.toLowerCase() !== "svg")
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         const r = el.getBoundingClientRect();
-        if (r.width < 4 || r.height < 4) {continue;}
+        if (r.width < 4 || r.height < 4) {
+          continue;
+        }
         let found = null;
         for (let a = el; a && a !== root; a = a.parentElement) {
           const cs = getComputedStyle(a);
-          if (masked(cs)) {break;}
+          if (masked(cs)) {
+            break;
+          }
           if (
             a === el ||
             (cs.overflowX === "visible" && cs.overflowY === "visible")
-          )
-            {continue;}
+          ) {
+            continue;
+          }
           const c = a.getBoundingClientRect();
           const visH = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top);
           const visW = Math.min(r.right, c.right) - Math.max(r.left, c.left);
-          if (visH <= 0 || visW <= 0) {break;}
+          if (visH <= 0 || visW <= 0) {
+            break;
+          }
           const fy = visH / r.height;
           const fx = visW / r.width;
           // The cutting edge must be inside the stage; the stage's own edge is a deliberate crop
@@ -89,7 +100,9 @@ export function watchMotion(selector) {
               break;
             }
           }
-          if (edgeIn && !surfaceEdge) {found = { a, f: Math.min(fy, fx) };}
+          if (edgeIn && !surfaceEdge) {
+            found = { a, f: Math.min(fy, fx) };
+          }
           break;
         }
         const prev = cut.get(el);
@@ -104,16 +117,20 @@ export function watchMotion(selector) {
           Math.abs(prev - found.f) < 0.02 ||
           found.f < 0.1 ||
           found.f > 0.9
-        )
-          {continue;}
-        if (opacityOf(el, root) < 0.35) {continue;}
+        ) {
+          continue;
+        }
+        if (opacityOf(el, root) < 0.35) {
+          continue;
+        }
         // A single row unfolding from its middle (Collapse reveal="clip") is cut on purpose
         if (
           found.a.matches?.(
             ".ss-collapse[data-reveal='clip']:not([data-tall]) > .ss-collapse__inner"
           )
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         flagged.push(
           `hard edge: ${label(el)}${(el.textContent || "").trim() ? ` "${el.textContent.trim().slice(0, 20)}"` : ""} is cut by ${label(found.a)}'s edge while it moves; keep it faint until the edge has passed (Collapse does), or keep it whole`
         );
@@ -133,8 +150,9 @@ export function watchMotion(selector) {
     const was = new WeakMap();
     const stepped = new Set();
     const layered = (el, root) => {
-      for (let a = el; a && a !== root.parentElement; a = a.parentElement)
-        {if (/transform/.test(getComputedStyle(a).willChange)) return true;}
+      for (let a = el; a && a !== root.parentElement; a = a.parentElement) {
+        if (/transform/.test(getComputedStyle(a).willChange)) {return true;}
+      }
       return false;
     };
     const stepsInBox = (root, transforming) => {
@@ -143,30 +161,48 @@ export function watchMotion(selector) {
         boxesAt = now;
         boxes = [];
         for (const el of root.querySelectorAll("*")) {
-          if (el.closest(".ss-cursor, .ss-keys, .ss-roll, .ss-count, svg"))
-            {continue;}
+          if (el.closest(".ss-cursor, .ss-keys, .ss-roll, .ss-count, svg")) {
+            continue;
+          }
           const r = el.getBoundingClientRect();
-          if (r.height < 8 || r.height > 64 || r.width > 320) {continue;}
-          if (!isBox(getComputedStyle(el))) {continue;}
+          if (r.height < 8 || r.height > 64 || r.width > 320) {
+            continue;
+          }
+          if (!isBox(getComputedStyle(el))) {
+            continue;
+          }
           // Text in the box itself or in anything inside it
-          if (ownText(el) || [...el.querySelectorAll("*")].some(ownText))
-            {boxes.push(el);}
+          if (ownText(el) || [...el.querySelectorAll("*")].some(ownText)) {
+            boxes.push(el);
+          }
         }
       }
       for (const el of boxes) {
-        if (!el.isConnected) {continue;}
+        if (!el.isConnected) {
+          continue;
+        }
         const r = el.getBoundingClientRect();
         const p = was.get(el);
         was.set(el, { x: r.left, y: r.top });
-        if (!p) {continue;}
+        if (!p) {
+          continue;
+        }
         const d = Math.max(Math.abs(r.left - p.x), Math.abs(r.top - p.y));
-        if (d < 0.05 || d > 40) {continue;}
+        if (d < 0.05 || d > 40) {
+          continue;
+        }
         // Moved by a transform, box and text are one layer while it runs
         let t = false;
-        for (const a of transforming) {if (a.contains(el)) t = true;}
-        if (t || layered(el, root) || opacityOf(el, root) < 0.5) {continue;}
+        for (const a of transforming) {
+          if (a.contains(el)) {t = true;}
+        }
+        if (t || layered(el, root) || opacityOf(el, root) < 0.5) {
+          continue;
+        }
         const name = label(el);
-        if (stepped.has(name)) {continue;}
+        if (stepped.has(name)) {
+          continue;
+        }
         stepped.add(name);
         flagged.push(
           `steps in its box: ${name} "${(el.textContent || "").trim().slice(0, 20)}" moves by layout, so its text snaps to whole pixels while the box glides, and hops inside it as it lands; give it or a parent a lasting layer (will-change: transform), and glide it by a transform`
@@ -182,7 +218,9 @@ export function watchMotion(selector) {
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       for (const el of document.elementsFromPoint(cx, cy)) {
-        if (fly.contains(el) || el.closest(".ss-cursor")) {continue;}
+        if (fly.contains(el) || el.closest(".ss-cursor")) {
+          continue;
+        }
         const b = el.getBoundingClientRect();
         // The same object: centered together and within about a third in each size
         const kw = b.width / Math.max(1, r.width);
@@ -194,13 +232,16 @@ export function watchMotion(selector) {
           kw < 1.45 &&
           kh > 0.7 &&
           kh < 1.45
-        )
-          {return el;}
+        ) {
+          return el;
+        }
       }
       return null;
     };
     const flyNote = (key, msg) => {
-      if (flyNoted.has(key)) {return;}
+      if (flyNoted.has(key)) {
+        return;
+      }
       flyNoted.add(key);
       flagged.push(msg);
     };
@@ -212,27 +253,37 @@ export function watchMotion(selector) {
         if (
           Math.abs(b.width - r.width) > 1 ||
           Math.abs(b.height - r.height) > 1
-        )
-          {flyNote(
+        ) {
+          flyNote(
             `down:${label(real)}`,
             `fly size: the flyer lands at ${Math.round(r.width)}x${Math.round(r.height)} but ${label(real)}, which replaces it, is ${Math.round(b.width)}x${Math.round(b.height)}, so it snaps on the handoff; pass the landing element's own rect as \`to\`, not its slot's`
-          );}
+          );
+        }
         rec.last = null;
-      } else if (--rec.wait <= 0) {rec.last = null;}
+      } else if (--rec.wait <= 0) {
+        rec.last = null;
+      }
     };
     const flySizes = (root) => {
       // A flyer unmounted on the landing frame
       for (const [fly, rec] of flights) {
-        if (fly.isConnected) {continue;}
-        if (rec.last) {landing(fly, rec);}
-        if (!rec.last) {flights.delete(fly);}
+        if (fly.isConnected) {
+          continue;
+        }
+        if (rec.last) {
+          landing(fly, rec);
+        }
+        if (!rec.last) {
+          flights.delete(fly);
+        }
       }
       for (const fly of root.querySelectorAll(".ss-fly")) {
         const rec = flights.get(fly) ?? { last: null, up: false, wait: 0 };
         flights.set(fly, rec);
         const body =
           fly.querySelector(".ss-fly__lift")?.firstElementChild ?? fly;
-        const go = Object.hasOwn(fly.dataset, "go") && opacityOf(fly, root) > 0.5;
+        const go =
+          Object.hasOwn(fly.dataset, "go") && opacityOf(fly, root) > 0.5;
         if (go) {
           const r = body.getBoundingClientRect();
           if (!rec.up) {
@@ -243,11 +294,12 @@ export function watchMotion(selector) {
               if (
                 Math.abs(b.width - r.width) > 1 ||
                 Math.abs(b.height - r.height) > 1
-              )
-                {flyNote(
+              ) {
+                flyNote(
                   `up:${label(src)}`,
                   `fly size: the flyer takes off at ${Math.round(r.width)}x${Math.round(r.height)} from ${label(src)} drawn at ${Math.round(b.width)}x${Math.round(b.height)}, so it changes size the moment it lifts; draw the flyer at the size of what it leaves`
-                );}
+                );
+              }
             }
           }
           rec.last = r;
@@ -256,7 +308,9 @@ export function watchMotion(selector) {
           // Just landed: look for what replaces it, for a few frames
           landing(fly, rec);
           rec.up = false;
-        } else {rec.up = false;}
+        } else {
+          rec.up = false;
+        }
       }
     };
     // After motion, nothing moves. Two checks on every element, every frame:
@@ -295,8 +349,9 @@ export function watchMotion(selector) {
         ...new Set(
           animations
             .filter((animation) => {
-              if (animation.transitionProperty)
-                {return layoutProperty.test(animation.transitionProperty);}
+              if (animation.transitionProperty) {
+                return layoutProperty.test(animation.transitionProperty);
+              }
               return (animation.effect.getKeyframes?.() || []).some((frame) =>
                 Object.keys(frame).some((name) =>
                   layoutProperty.test(
@@ -318,8 +373,9 @@ export function watchMotion(selector) {
         if (
           el.closest(".ss-cursor, .ss-keys") ||
           (el.parentElement && el.parentElement.closest("svg"))
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         const cs = getComputedStyle(el);
         // Include zero-height/transparent flow items before their entrance: a
         // receipt can move its siblings on the first frame it starts opening.
@@ -332,9 +388,12 @@ export function watchMotion(selector) {
           continue;
         }
         op.set(el, cs.visibility === "hidden" || cs.display === "none" ? 0 : o);
-        if (op.get(el) < 0.5) {continue;}
-        if (r.width < 4 || r.height < 4 || r.width > 500 || r.height > 500)
-          {continue;}
+        if (op.get(el) < 0.5) {
+          continue;
+        }
+        if (r.width < 4 || r.height < 4 || r.width > 500 || r.height > 500) {
+          continue;
+        }
         seen.set(el, r);
       }
       const inFlow = (element) => {
@@ -346,28 +405,37 @@ export function watchMotion(selector) {
         );
       };
       const carriedByFlow = (el, rect, previous) => {
-        if (!previous) {return false;}
+        if (!previous) {
+          return false;
+        }
         // A sibling must explain the displacement, not a simultaneous resize
         // of this element. Transforms/opacity (including spinners) do not qualify.
         if (
           Math.abs(rect.width - previous.width) > 0.1 ||
           Math.abs(rect.height - previous.height) > 0.1
-        )
-          {return false;}
+        ) {
+          return false;
+        }
         for (const target of layoutTargets) {
           for (
             let branch = target;
             branch && branch !== root;
             branch = branch.parentElement
           ) {
-            if (!inFlow(branch)) {break;}
+            if (!inFlow(branch)) {
+              break;
+            }
             const parent = branch.parentElement;
-            if (!parent || !parent.contains(el) || branch.contains(el))
-              {continue;}
+            if (!parent || !parent.contains(el) || branch.contains(el)) {
+              continue;
+            }
             let subject = el;
-            while (subject.parentElement && subject.parentElement !== parent)
-              {subject = subject.parentElement;}
-            if (!inFlow(subject)) {break;}
+            while (subject.parentElement && subject.parentElement !== parent) {
+              subject = subject.parentElement;
+            }
+            if (!inFlow(subject)) {
+              break;
+            }
             const style = getComputedStyle(parent);
             const flex = /^(inline-)?flex$/.test(style.display);
             // Keep this exemption to simple one-axis flow. Grid placements,
@@ -376,10 +444,12 @@ export function watchMotion(selector) {
               flex
                 ? style.flexWrap && style.flexWrap !== "nowrap"
                 : !/^(block|flow-root)$/.test(style.display)
-            )
-              {break;}
-            if (style.writingMode && style.writingMode !== "horizontal-tb")
-              {break;}
+            ) {
+              break;
+            }
+            if (style.writingMode && style.writingMode !== "horizontal-tb") {
+              break;
+            }
             const horizontal =
               flex && !style.flexDirection.startsWith("column");
             const axis = horizontal ? "left" : "top",
@@ -388,27 +458,32 @@ export function watchMotion(selector) {
             const before = flowBoxes.get(branch),
               after = boxes.get(branch),
               subjectBefore = flowBoxes.get(subject);
-            if (!before || !after || !subjectBefore) {break;}
+            if (!before || !after || !subjectBefore) {
+              break;
+            }
             const growth = after[size] - before[size];
             if (
               Math.abs(growth) < 0.05 ||
               Math.abs(rect[cross] - previous[cross]) > 0.1
-            )
-              {break;}
+            ) {
+              break;
+            }
             const reverse = flex && style.flexDirection.endsWith("reverse");
             const ahead = reverse
               ? before[axis] > subjectBefore[axis]
               : before[axis] < subjectBefore[axis];
             const justify = flex ? style.justifyContent : "start";
             let alignment = 0;
-            if (justify === "center") {alignment = -0.5;}
-            else if (justify === "flex-end" || justify === "end")
-              {alignment = -1;}
-            else if (
+            if (justify === "center") {
+              alignment = -0.5;
+            } else if (justify === "flex-end" || justify === "end") {
+              alignment = -1;
+            } else if (
               justify &&
               !["normal", "start", "flex-start", "stretch"].includes(justify)
-            )
-              {break;}
+            ) {
+              break;
+            }
             const expected =
               (reverse ? -1 : 1) * ((ahead ? 1 : 0) + alignment) * growth;
             const moved = rect[axis] - previous[axis];
@@ -418,8 +493,9 @@ export function watchMotion(selector) {
               Math.abs(expected) >= 0.05 &&
               Math.abs(moved - expected) <=
                 Math.max(0.1, Math.abs(expected) * 0.05)
-            )
-              {return true;}
+            ) {
+              return true;
+            }
             break;
           }
         }
@@ -427,7 +503,9 @@ export function watchMotion(selector) {
       };
       // What left this frame first, so a swap within one frame is paired
       for (const [el, rec] of restAt) {
-        if (seen.has(el)) {continue;}
+        if (seen.has(el)) {
+          continue;
+        }
         gone.push({ at: now, r: rec.r, sig: sig(el) });
         restAt.delete(el);
       }
@@ -441,16 +519,20 @@ export function watchMotion(selector) {
           // It just appeared: is it taking over from something that just left?
           const k = sig(el);
           for (const g of gone) {
-            if (g.sig !== k || now - g.at > 60) {continue;}
+            if (g.sig !== k || now - g.at > 60) {
+              continue;
+            }
             const d = Math.max(
               Math.abs(g.r.left - r.left),
               Math.abs(g.r.top - r.top),
               Math.abs(g.r.width - r.width),
               Math.abs(g.r.height - r.height)
             );
-            if (d > 6) {continue;}
-            if (d >= 0.5 && !shiftNoted.has(`h${  k}`)) {
-              shiftNoted.add(`h${  k}`);
+            if (d > 6) {
+              continue;
+            }
+            if (d >= 0.5 && !shiftNoted.has(`h${k}`)) {
+              shiftNoted.add(`h${k}`);
               flagged.push(
                 `handoff shift: ${label(el)} replaces an identical element that was last drawn ${(r.left - g.r.left).toFixed(1)}px across, ${(r.top - g.r.top).toFixed(1)}px down and ${(r.width - g.r.width).toFixed(1)}x${(r.height - g.r.height).toFixed(1)}px larger, so it visibly snaps on the swap; measure the element that lands (rect() on it, not its container) and swap on a frame where both are identical`
               );
@@ -471,9 +553,12 @@ export function watchMotion(selector) {
         const dw = Math.abs(r.width - prev.r.width);
         const dh = Math.abs(r.height - prev.r.height);
         const moved = Math.max(dx, dy, dw, dh);
-        if (running) {prev.lastAnim = now;}
-        if (moved < 0.01) {prev.still++;}
-        else {
+        if (running) {
+          prev.lastAnim = now;
+        }
+        if (moved < 0.01) {
+          prev.still++;
+        } else {
           // Moved with nothing animating, soon after motion, from rest
           if (
             moved >= 0.5 &&
@@ -483,21 +568,24 @@ export function watchMotion(selector) {
             now - prev.moved < 1000
           ) {
             const k = sig(el);
-            if (!shiftNoted.has(`s${  k}`)) {
-              shiftNoted.add(`s${  k}`);
+            if (!shiftNoted.has(`s${k}`)) {
+              shiftNoted.add(`s${k}`);
               flagged.push(
                 `settle snap: ${label(el)} came to rest after moving, then shifted ${moved.toFixed(1)}px with no transition running, so it hops after the motion has ended; land it exactly where it stays (measure the element, mind borders and rounding) or carry the last part in the transition`
               );
             }
           }
           prev.still = 0;
-          if (running) {prev.moved = now;}
+          if (running) {
+            prev.moved = now;
+          }
         }
         prev.r = r;
       }
       flowBoxes = boxes;
-      while (gone.length && (now - gone[0].at > 60 || gone.length > 400))
-        {gone.shift();}
+      while (gone.length && (now - gone[0].at > 60 || gone.length > 400)) {
+        gone.shift();
+      }
     };
     // Pops: an element that shows between two frames already at full opacity
     // and size, with nothing animating it or its ancestors (a chip appearing
@@ -516,16 +604,19 @@ export function watchMotion(selector) {
     const popNoted = new Set();
     const pops = (root) => {
       const now = performance.now();
-      if (popFrom < 0) {popFrom = now;}
+      if (popFrom < 0) {
+        popFrom = now;
+      }
       // Only an entrance or exit counts: a fade, a clip, a size opening. A
       // move alone (a flyer setting off at full size) still pops in
       const entering = (a) => {
-        if (a.transitionProperty)
-          {return (
+        if (a.transitionProperty) {
+          return (
             /opacity|clip|height|width|grid-template|filter/.test(
               a.transitionProperty
             ) && !(a.transitionProperty === "filter")
-          );}
+          );
+        }
         const kf = a.effect?.getKeyframes?.() ?? [];
         return kf.some(
           (f) =>
@@ -540,8 +631,9 @@ export function watchMotion(selector) {
           .filter(Boolean)
       );
       const busyUp = (el) => {
-        for (let a = el; a && a !== root.parentElement; a = a.parentElement)
-          {if (busy.has(a)) return true;}
+        for (let a = el; a && a !== root.parentElement; a = a.parentElement) {
+          if (busy.has(a)) {return true;}
+        }
         return false;
       };
       const k =
@@ -562,8 +654,9 @@ export function watchMotion(selector) {
             ".ss-cursor, .ss-keys, [data-snap], .ss-caret, .ss-field__caret, .ss-term__caret, .ss-count__strip"
           ) ||
           el.parentElement?.closest("svg")
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         const cs = getComputedStyle(el);
         const o =
           (op.get(el.parentElement) ?? 1) *
@@ -579,8 +672,12 @@ export function watchMotion(selector) {
             r: Math.min(pc.r, b.right),
             t: Math.max(pc.t, b.top),
           });
-        } else {clipOf.set(el, pc);}
-        if (o < 0.5) {continue;}
+        } else {
+          clipOf.set(el, pc);
+        }
+        if (o < 0.5) {
+          continue;
+        }
         // A flyer is drawn by its scaled inner box, not its take-off box
         const r =
           (el.matches(".ss-fly") &&
@@ -642,7 +739,9 @@ export function watchMotion(selector) {
         // What it paints: its contents at their own opacity (a held flyer
         // whose chip fades in by a keyframe paints nothing yet)
         const paints = (el) => {
-          if (!el.children.length) {return 1;}
+          if (!el.children.length) {
+            return 1;
+          }
           let most = 0;
           const walk = (n, o) => {
             for (const c of n.children) {
@@ -652,9 +751,12 @@ export function watchMotion(selector) {
                 [...c.childNodes].some(
                   (t) => t.nodeType === 3 && t.textContent.trim()
                 )
-              )
-                {most = Math.max(most, co);}
-              if (c.children.length && most < 0.9) {walk(c, co);}
+              ) {
+                most = Math.max(most, co);
+              }
+              if (c.children.length && most < 0.9) {
+                walk(c, co);
+              }
             }
           };
           walk(el, 1);
@@ -670,21 +772,28 @@ export function watchMotion(selector) {
             "[data-typing], .ss-field__chars, .ss-field__placeholder, .ss-draft__ph, .ss-draft__typed, .ss-kb__callout, .ss-kb__suggest"
           );
         for (const [el, c] of came) {
-          if (cur.has(c.parent) && !vis.has(c.parent)) {continue;}
-          if (typed(el) || c.out || el.closest(".ss-roll") || tiny.has(el))
-            {continue;}
-          if (c.o < 0.9 || c.sc < 0.95 || c.busy) {continue;}
+          if (cur.has(c.parent) && !vis.has(c.parent)) {
+            continue;
+          }
+          if (typed(el) || c.out || el.closest(".ss-roll") || tiny.has(el)) {
+            continue;
+          }
+          if (c.o < 0.9 || c.sc < 0.95 || c.busy) {
+            continue;
+          }
           if (
             el
               .getAnimations({ subtree: true })
               .some((a) => a.playState === "running" && entering(a)) ||
             paints(el) < 0.9
-          )
-            {continue;}
+          ) {
+            continue;
+          }
           if (
             left.some(([, g]) => g.signature === c.signature && near(g.r, c.r))
-          )
-            {continue;}
+          ) {
+            continue;
+          }
           // Shown under a surface that covers it (a card sliding over it)
           // (hit-testing skips pointer-events: none, a flyer's, so that one can't be judged covered)
           const top =
@@ -699,26 +808,37 @@ export function watchMotion(selector) {
             !el.contains(top) &&
             !top.contains(el) &&
             !top.closest(".ss-cursor")
-          )
-            {continue;}
-          const key = `in${  name(el)}`;
-          if (popNoted.has(key)) {continue;}
+          ) {
+            continue;
+          }
+          const key = `in${name(el)}`;
+          if (popNoted.has(key)) {
+            continue;
+          }
           popNoted.add(key);
           flagged.push(
             `appears with no entrance: ${name(el)} shows at full size and opacity in one frame; fade it in, or grow it out of what it comes from (a chip budding off a value scales from it as it fades in: Fly with held), never pop it in whole`
           );
         }
         for (const [el, g] of left) {
-          if (vis.has(g.parent) && !cur.has(g.parent)) {continue;}
-          if (g.typed || g.out || g.roll || g.sc < 0.95 || tinyNow.has(el))
-            {continue;}
-          if (g.o < 0.9 || g.busy) {continue;}
+          if (vis.has(g.parent) && !cur.has(g.parent)) {
+            continue;
+          }
+          if (g.typed || g.out || g.roll || g.sc < 0.95 || tinyNow.has(el)) {
+            continue;
+          }
+          if (g.o < 0.9 || g.busy) {
+            continue;
+          }
           if (
             came.some(([, c]) => g.signature === c.signature && near(g.r, c.r))
-          )
-            {continue;}
-          const key = `out${  name(el)}`;
-          if (popNoted.has(key)) {continue;}
+          ) {
+            continue;
+          }
+          const key = `out${name(el)}`;
+          if (popNoted.has(key)) {
+            continue;
+          }
           popNoted.add(key);
           flagged.push(
             `vanishes with no exit: ${name(el)} goes from full opacity to gone in one frame; fade it out (or move it out of view) before it is removed`
@@ -726,14 +846,19 @@ export function watchMotion(selector) {
         }
         for (const [el, c] of cur) {
           const p = vis.get(el);
-          if (!p || !c.dashed || !p.dashed) {continue;}
+          if (!p || !c.dashed || !p.dashed) {
+            continue;
+          }
           if (
             Math.abs(c.r.width - p.r.width) < 0.5 &&
             Math.abs(c.r.height - p.r.height) < 0.5
-          )
-            {continue;}
-          const key = `dash${  label(el)}`;
-          if (popNoted.has(key)) {continue;}
+          ) {
+            continue;
+          }
+          const key = `dash${label(el)}`;
+          if (popNoted.has(key)) {
+            continue;
+          }
           popNoted.add(key);
           flagged.push(
             `dashed edge resizes: ${label(el)} has a dashed or dotted edge whose box changes size, so the dashes are re-laid every frame and crawl; draw the mark at its full size on its own layer and only fade it`
@@ -746,7 +871,9 @@ export function watchMotion(selector) {
     const moving = new Set();
     const landed = new Set();
     const tick = () => {
-      if (window.__ssVerification?.stopped || !root.isConnected) {return;}
+      if (window.__ssVerification?.stopped || !root.isConnected) {
+        return;
+      }
       try {
         if (root) {
           // Text riding a transform to rest: watch transform transitions finish
@@ -757,42 +884,57 @@ export function watchMotion(selector) {
               !el ||
               !root.contains(el) ||
               !/^(transform|translate|scale)$/.test(a.transitionProperty || "")
-            )
-              {continue;}
+            ) {
+              continue;
+            }
             // A surface scaling on ::before carries no text: that is the fix, not the fault
-            if (a.effect.pseudoElement) {continue;}
+            if (a.effect.pseudoElement) {
+              continue;
+            }
             // A camera push-in has to be a transform: it scales the whole scene
             if (
               el.closest(".ss-cursor, .ss-fly, .ss-keys, .ss-key") ||
               el.matches(".ss-camera, .ss-camera-view")
-            )
-              {continue;}
+            ) {
+              continue;
+            }
             now0.add(el);
           }
           for (const el of moving) {
-            if (now0.has(el)) {continue;}
+            if (now0.has(el)) {
+              continue;
+            }
             moving.delete(el);
-            if (!el.isConnected) {continue;}
+            if (!el.isConnected) {
+              continue;
+            }
             const cs = getComputedStyle(el);
             const t = cs.transform;
             // Kept on its own layer for good (will-change: transform), it rests
             // exactly as it would untransformed: nothing re-snaps (Expand's launch)
-            if (/transform/.test(cs.willChange)) {continue;}
+            if (/transform/.test(cs.willChange)) {
+              continue;
+            }
             const rest = t === "none" || /^matrix\(1, 0, 0, 1, 0, 0\)$/.test(t);
             if (
               !rest ||
               opacityOf(el, root) < 0.5 ||
               !(el.textContent || "").trim()
-            )
-              {continue;}
+            ) {
+              continue;
+            }
             const name = label(el);
-            if (landed.has(name)) {continue;}
+            if (landed.has(name)) {
+              continue;
+            }
             landed.add(name);
             flagged.push(
               `lands on a transform: ${name} "${el.textContent.trim().slice(0, 20)}" comes to rest at the end of a transform, so its text hops a fraction of a pixel as it lands; keep it on a layer for good (will-change: transform), or scale only its surface`
             );
           }
-          for (const el of now0) {moving.add(el);}
+          for (const el of now0) {
+            moving.add(el);
+          }
           const live = new Set();
           for (const a of document.getAnimations()) {
             const el = a.effect && a.effect.target;
@@ -803,30 +945,38 @@ export function watchMotion(selector) {
               !root.contains(el) ||
               !/^(transform|translate|top|left)$/.test(prop) ||
               el.closest(".ss-cursor, [data-lead]")
-            )
-              {continue;}
+            ) {
+              continue;
+            }
             live.add(el);
-            if (!seen.has(el))
-              {seen.set(el, {
+            if (!seen.has(el)) {
+              seen.set(el, {
                 from: center(el),
                 o0: opacityOf(el, root),
                 opaqueAt: null,
-              });}
+              });
+            }
             const s = seen.get(el);
-            if (!s.opaqueAt && s.o0 < 0.5 && opacityOf(el, root) >= 0.95)
-              {s.opaqueAt = center(el);}
+            if (!s.opaqueAt && s.o0 < 0.5 && opacityOf(el, root) >= 0.95) {
+              s.opaqueAt = center(el);
+            }
           }
           for (const [el, s] of seen) {
-            if (live.has(el)) {continue;}
+            if (live.has(el)) {
+              continue;
+            }
             seen.delete(el);
-            if (!s.opaqueAt || !el.isConnected) {continue;}
+            if (!s.opaqueAt || !el.isConnected) {
+              continue;
+            }
             const to = center(el);
             const total = Math.hypot(to.x - s.from.x, to.y - s.from.y);
             const left = Math.hypot(to.x - s.opaqueAt.x, to.y - s.opaqueAt.y);
-            if (left > 8 && left > total * 0.4)
-              {flagged.push(
+            if (left > 8 && left > total * 0.4) {
+              flagged.push(
                 `appears, then moves: ${label(el)} is fully visible with ${Math.round((left / total) * 100)}% of its travel still to go (fade at least half the move, starting with it)`
-              );}
+              );
+            }
           }
           const now = performance.now();
           if (now - lastInk > 40) {
@@ -836,13 +986,15 @@ export function watchMotion(selector) {
             const zoomed = !!root.querySelector(".ss-camera-view[data-zoomed]");
             let n = 0;
             for (const el of root.querySelectorAll("*")) {
-              if (el.children.length && el.tagName.toLowerCase() !== "svg")
-                {continue;}
+              if (el.children.length && el.tagName.toLowerCase() !== "svg") {
+                continue;
+              }
               if (
                 el.closest(".ss-cursor") ||
                 (el.closest("svg") && el.tagName.toLowerCase() !== "svg")
-              )
-                {continue;}
+              ) {
+                continue;
+              }
               const r = el.getBoundingClientRect();
               if (
                 r.width < 2 ||
@@ -851,11 +1003,16 @@ export function watchMotion(selector) {
                 r.left > S.right ||
                 r.bottom < S.top ||
                 r.top > S.bottom
-              )
-                {continue;}
-              if (opacityOf(el, root) > 0.3) {n++;}
+              ) {
+                continue;
+              }
+              if (opacityOf(el, root) > 0.3) {
+                n++;
+              }
             }
-            if (!zoomed) {ink.push({ at: now, n });}
+            if (!zoomed) {
+              ink.push({ at: now, n });
+            }
           }
           hardEdges(root);
           const transforming = new Set();
@@ -867,10 +1024,11 @@ export function watchMotion(selector) {
               /^(transform|translate|scale)$/.test(
                 a.transitionProperty || a.animationName || ""
               )
-            )
-              {transforming.add(el);}
-            else if (el && root.contains(el) && a.animationName)
-              {transforming.add(el);}
+            ) {
+              transforming.add(el);
+            } else if (el && root.contains(el) && a.animationName) {
+              transforming.add(el);
+            }
           }
           stepsInBox(root, transforming);
           flySizes(root);
@@ -890,11 +1048,15 @@ export function watchMotion(selector) {
     requestAnimationFrame(tick);
   };
   const discover = () => {
-    if (window.__ssVerification?.stopped) {return;}
+    if (window.__ssVerification?.stopped) {
+      return;
+    }
     if (window.__ssVisibleStages && window.__ssStageKey) {
       try {
         for (const root of window.__ssVisibleStages(selector)) {
-          if (watched.has(root)) {continue;}
+          if (watched.has(root)) {
+            continue;
+          }
           watched.add(root);
           watch(root);
         }

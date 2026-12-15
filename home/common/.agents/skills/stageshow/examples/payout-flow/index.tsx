@@ -1,5 +1,14 @@
-import { Stage, Bar, Check, Count, Roll, Connector, Icon, Swap } from '../../kit';
-import type { Act } from '../../kit';
+import {
+  Stage,
+  Bar,
+  Check,
+  Count,
+  Roll,
+  Connector,
+  Icon,
+  Swap,
+} from "../../kit";
+import type { Act } from "../../kit";
 
 import "./pace.css";
 
@@ -9,7 +18,10 @@ import "./pace.css";
 // This scene uses long arrivals and overlapping beats. Other stories can
 // need different timing; see references/choreography.md.
 
-interface S { step: number; sent: boolean }
+interface S {
+  step: number;
+  sent: boolean;
+}
 const START: S = { sent: false, step: 0 };
 
 const ROWS = [
@@ -110,19 +122,13 @@ export default function PayoutFlow() {
               data-target="instant"
               data-in={s.step >= 3 || undefined}
             >
-              <div
-                className="sp-instant__head"
-                style={{ "--i": 0 }}
-              >
+              <div className="sp-instant__head" style={{ "--i": 0 }}>
                 <span className="sp-instant__mark">
                   <Icon name="bolt" size={14} filled />
                 </span>
                 <span className="sp-strong">Instant payout</span>
               </div>
-              <div
-                className="sp-instant__amount"
-                style={{ "--i": 1 }}
-              >
+              <div className="sp-instant__amount" style={{ "--i": 1 }}>
                 $12,400.00
               </div>
               <div className="sp-fields" style={{ "--i": 2 }}>

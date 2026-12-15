@@ -8,18 +8,8 @@
   },
   "enableAllProjectMcpServers": true,
   "enableArtifact": false,
-  "enabledPlugins": {
-    "linear@claude-plugins-official": true,
-    "whiteboard@devfast": true
-  },
-  "extraKnownMarketplaces": {
-    "devfast": {
-      "source": {
-        "source": "github",
-        "repo": "devdotfast/whiteboard"
-      }
-    }
-  },
+  "enabledPlugins": {},
+  "extraKnownMarketplaces": {},
   "feedbackDrafts": "notify",
   "effortLevel": "high",
   "autoMemoryEnabled": false,

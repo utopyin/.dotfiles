@@ -74,7 +74,9 @@ async function script(a: Act<S>) {
   await a.wait(250);
   const rowAt = (y: number) => {
     for (let r = 7; r >= 2; r--) {
-      if (y >= a.rect(`b${r}`).y) {return r;}
+      if (y >= a.rect(`b${r}`).y) {
+        return r;
+      }
     }
     return 2;
   };
@@ -156,12 +158,12 @@ function Excel({ s, layout }: { s: S; layout: Layout }) {
   const name = s.dragging && multi ? `${bottom - top + 1}R x 1C` : `B${s.from}`;
   const formula =
     s.from === 8
-      ? (s.total
+      ? s.total
         ? "=SUM(B2:B7)"
-        : "")
-      : (s.from >= 2 && s.from <= 7
+        : ""
+      : s.from >= 2 && s.from <= 7
         ? String(ROWS[s.from - 2][1])
-        : "");
+        : "";
   const letters = ["A", "B", ...[..."CDEFGHIJK".slice(0, g.cols)]];
   const widths = [g.a, g.b, ...Array(g.cols).fill(g.col)];
 

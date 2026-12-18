@@ -345,9 +345,9 @@ if (
 const dsf = zoom
   ? Number(opt("scale", 0)) ||
     Math.min(8, Math.max(3, Math.ceil(1200 / zoom[2])))
-  : (zoomTarget
+  : zoomTarget
     ? Number(opt("scale", 0)) || 4
-    : 2);
+    : 2;
 
 const browser = await launch();
 const fail = async (msg) => {
@@ -490,7 +490,9 @@ for (let attempt = 1; attempt <= MAX_LOADS && !loaded; attempt++) {
   } catch (error) {
     const timedOut =
       error.name === "TimeoutError" || /Timeout/.test(error.message);
-    if (timedOut && ++timeouts < 2) {continue;}
+    if (timedOut && ++timeouts < 2) {
+      continue;
+    }
     if (!timedOut && serverErrors.length && attempt < MAX_LOADS) {
       await page.waitForTimeout(800);
       continue;
@@ -623,8 +625,9 @@ const stageRoots = async () => {
           .__ssVisibleStages(window.__ssVerification.selector)
           .includes(node)
       )
-    )
-      {roots.push(handle);}
+    ) {
+      roots.push(handle);
+    }
   }
   return roots;
 };

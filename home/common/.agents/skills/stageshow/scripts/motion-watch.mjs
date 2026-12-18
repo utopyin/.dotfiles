@@ -151,7 +151,9 @@ export function watchMotion(selector) {
     const stepped = new Set();
     const layered = (el, root) => {
       for (let a = el; a && a !== root.parentElement; a = a.parentElement) {
-        if (/transform/.test(getComputedStyle(a).willChange)) {return true;}
+        if (/transform/.test(getComputedStyle(a).willChange)) {
+          return true;
+        }
       }
       return false;
     };
@@ -194,7 +196,9 @@ export function watchMotion(selector) {
         // Moved by a transform, box and text are one layer while it runs
         let t = false;
         for (const a of transforming) {
-          if (a.contains(el)) {t = true;}
+          if (a.contains(el)) {
+            t = true;
+          }
         }
         if (t || layered(el, root) || opacityOf(el, root) < 0.5) {
           continue;
@@ -632,7 +636,9 @@ export function watchMotion(selector) {
       );
       const busyUp = (el) => {
         for (let a = el; a && a !== root.parentElement; a = a.parentElement) {
-          if (busy.has(a)) {return true;}
+          if (busy.has(a)) {
+            return true;
+          }
         }
         return false;
       };
@@ -695,9 +701,9 @@ export function watchMotion(selector) {
           r.width * r.height * 0.5;
         const sc = el.matches(".ss-fly")
           ? 1
-          : (el instanceof HTMLElement && el.offsetWidth
+          : el instanceof HTMLElement && el.offsetWidth
             ? r.width / el.offsetWidth / k
-            : 1);
+            : 1;
         const dashed =
           (/dashed|dotted/.test(cs.borderTopStyle) &&
             Number.parseFloat(cs.borderTopWidth) > 0) ||

@@ -154,7 +154,7 @@ export function Chart({
   style,
 }: ChartProps) {
   const reduced = useReducedMotion();
-  const id = useId().replaceAll(':', "");
+  const id = useId().replaceAll(":", "");
   const drawRef = useRef<SVGGElement>(null);
   const wipeRef = useRef<SVGRectElement>(null);
   const dotRef = useRef<SVGCircleElement>(null);
@@ -214,8 +214,9 @@ export function Chart({
       wipe.setAttribute("width", `${width + 12}`);
       g.style.removeProperty("transition");
       if (c) {
-        for (const k of ["cx", "cy", "transition", "opacity", "transform"])
-          {c.style.removeProperty(k);}
+        for (const k of ["cx", "cy", "transition", "opacity", "transform"]) {
+          c.style.removeProperty(k);
+        }
       }
     };
     return () => {

@@ -122,7 +122,7 @@ export function Code({
               </span>
             )}
             <span className="ss-code__mark">
-              {line.kind === "add" ? "+" : (line.kind === "del" ? "−" : "")}
+              {line.kind === "add" ? "+" : line.kind === "del" ? "−" : ""}
             </span>
             <span className="ss-code__text">
               {highlight ? tokens(line.text) : line.text}

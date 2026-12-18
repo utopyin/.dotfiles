@@ -288,7 +288,9 @@ export function Stage<S extends object>({
       p.frame = clock.layoutRaf(() => {
         p.n = 0;
         p.frame = 0;
-        if (!p.owed) {return;}
+        if (!p.owed) {
+          return;
+        }
         p.owed = false;
         const next = measureAll();
         setRects((prev) => (sameRects(prev, next) ? prev : next));
@@ -579,8 +581,9 @@ export function Stage<S extends object>({
         const now = performance.now();
         if (!moved.current) {
           // Later loops know when it moves and handle it in beginLoop
-          if (firstMove.current === null && now - active.current > LEAD)
-            {el.dataset.idle = "";}
+          if (firstMove.current === null && now - active.current > LEAD) {
+            el.dataset.idle = "";
+          }
           return;
         }
         if (
@@ -588,7 +591,9 @@ export function Stage<S extends object>({
           rootRef.current?.querySelector("[data-hover]")
         ) {
           active.current = now;
-        } else if (now - active.current > idle) {el.dataset.idle = "";}
+        } else if (now - active.current > idle) {
+          el.dataset.idle = "";
+        }
       }, 150);
     };
     const beginLoop = () => {
@@ -632,7 +637,9 @@ export function Stage<S extends object>({
         (moved.current ? idle : LEAD) - (performance.now() - active.current);
       revealTimer = window.setTimeout(
         () => {
-          if (!held()) {el.dataset.idle = "";}
+          if (!held()) {
+            el.dataset.idle = "";
+          }
         },
         Math.max(0, delay)
       );
@@ -659,7 +666,9 @@ export function Stage<S extends object>({
           try {
             await script(act);
           } catch (error) {
-            if (error instanceof Stopped) {return;}
+            if (error instanceof Stopped) {
+              return;
+            }
             // A real error in the script: report it once and stand the stage
             // down, so a later start() can run it again
             console.error("[stageshow] script error", error);

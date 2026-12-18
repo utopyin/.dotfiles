@@ -73,7 +73,7 @@ export function Connector({
   // the 4/4 pattern a hair so a whole number of dashes fits
   const line = useRef<SVGPathElement>(null);
   const reveal = useRef<SVGPathElement>(null);
-  const revealId = `ss-connector-${useId().replaceAll(':', "")}`;
+  const revealId = `ss-connector-${useId().replaceAll(":", "")}`;
   const [arrived, setArrived] = useState(false);
   useLayoutEffect(() => {
     const el = line.current;

@@ -164,11 +164,11 @@ export function Phone({
   const frame: PhoneFrame = asked === "photo" && !photoOk ? "pro" : asked;
   const { band, glass } = FRAMES[frame];
   const { fidelity } = useLook();
-  const SCREEN = frame === "android" ? PIXEL : (frame === "soft" ? SOFT : IPHONE);
+  const SCREEN = frame === "android" ? PIXEL : frame === "soft" ? SOFT : IPHONE;
   const edge = band + glass;
   const s = width / (SCREEN.w + edge * 2);
   const pt = (n: number) => n * s;
-  const id = useId().replaceAll(':', "");
+  const id = useId().replaceAll(":", "");
   const ios = frame !== "android" && frame !== "soft";
   const outline = ios
     ? superellipsePath(pt(SCREEN.w), pt(SCREEN.h), pt(CORNER.a), CORNER.n)

@@ -106,7 +106,9 @@ function usePictureWidth() {
     }
     const measure = () =>
       setSize({
-        gutter: Number.parseFloat(getComputedStyle(node).getPropertyValue("--pad")),
+        gutter: Number.parseFloat(
+          getComputedStyle(node).getPropertyValue("--pad")
+        ),
         width: node.clientWidth,
       });
     measure();

@@ -114,9 +114,9 @@ function main() {
     process.exitCode =
       typeof code === "number" && code >= 0
         ? code
-        : (signal
+        : signal
           ? 128 + (constants.signals[signal] ?? 1)
-          : 1);
+          : 1;
   });
 }
 

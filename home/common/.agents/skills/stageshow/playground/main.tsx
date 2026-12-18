@@ -93,7 +93,9 @@ async function boot() {
         if (needsPlacement()) {
           await playback.place();
           syncScene();
-        } else {await playback.tick(timestamp);}
+        } else {
+          await playback.tick(timestamp);
+        }
       } catch (error) {
         fail(error);
       }

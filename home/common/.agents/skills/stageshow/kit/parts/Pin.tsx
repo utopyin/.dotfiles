@@ -53,9 +53,9 @@ export function Pin({
       <span className="ss-pin__face">
         {src && !plain ? (
           <img src={src} alt="" />
-        ) : (plain ? null : (
+        ) : plain ? null : (
           name.trim()[0]?.toUpperCase()
-        ))}
+        )}
       </span>
     </span>
   );

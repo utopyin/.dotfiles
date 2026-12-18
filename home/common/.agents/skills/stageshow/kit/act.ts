@@ -272,7 +272,9 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
   const chain = (el: Element | null) => {
     const out: Element[] = [];
     for (let n = el; n && n !== rootRef.current; n = n.parentElement) {
-      if (Object.hasOwn(n.dataset, "target")) {out.push(n);}
+      if (Object.hasOwn(n.dataset, "target")) {
+        out.push(n);
+      }
     }
     return out;
   };
@@ -413,7 +415,9 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
       carets++;
       const el = targetEl(name) as HTMLElement | null;
       const root = rootRef.current;
-      if (!el || !root) {return 0;}
+      if (!el || !root) {
+        return 0;
+      }
       const box = root.getBoundingClientRect();
       const k = box.width / root.offsetWidth || 1;
       const x = box.left + at.x * k;
@@ -444,41 +448,53 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
             cs.opacity === "0" ||
             cs.visibility === "hidden" ||
             cs.display === "none"
-          )
-            {return true;}
+          ) {
+            return true;
+          }
         }
         return false;
       };
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         const text = n.textContent ?? "";
-        if (hidden(n)) {continue;}
+        if (hidden(n)) {
+          continue;
+        }
         for (let c = 0; c < text.length; c++) {
           r.setStart(n, c);
           r.setEnd(n, c + 1);
           const b = r.getBoundingClientRect();
-          if (b.width || b.height)
-            {chars.push({
-              left: b.left,
-              right: b.right,
-              mid: (b.left + b.right) / 2,
-              top: b.top,
-              bottom: b.bottom,
+          if (b.width || b.height) {
+            chars.push({
               at: offset + c,
-            });}
+              bottom: b.bottom,
+              left: b.left,
+              mid: (b.left + b.right) / 2,
+              right: b.right,
+              top: b.top,
+            });
+          }
         }
         offset += text.length;
       }
-      if (!chars.length) {return 0;}
-      if (y < chars[0].top) {return 0;}
-      if (y > chars.at(-1).bottom) {return offset;}
+      if (!chars.length) {
+        return 0;
+      }
+      if (y < chars[0].top) {
+        return 0;
+      }
+      if (y > chars.at(-1).bottom) {
+        return offset;
+      }
       // The visual line nearest the pointer, then the boundary nearest it on that line
       let line = chars[0];
-      for (const ch of chars)
-        {if (
+      for (const ch of chars) {
+        if (
           Math.abs((ch.top + ch.bottom) / 2 - y) <
           Math.abs((line.top + line.bottom) / 2 - y)
-        )
-          line = ch;}
+        ) {
+          line = ch;
+        }
+      }
       const row = chars.filter(
         (ch) => Math.abs(ch.top - line.top) < (line.bottom - line.top) / 2
       );
@@ -499,7 +515,9 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
       const release = own(() => {
         delete cursorEl.dataset.pressed;
         delete el.dataset.pressed;
-        if (finger) {fingerGone(cursorEl);}
+        if (finger) {
+          fingerGone(cursorEl);
+        }
       });
       try {
         // A finger is only there when it touches: it shows just before, and goes after it lifts
@@ -509,10 +527,14 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
           check();
         }
         for (let i = 0; i < (opts?.double ? 2 : 1); i++) {
-          if (i) {await wait(70);}
+          if (i) {
+            await wait(70);
+          }
           check();
           cursorEl?.setAttribute("data-pressed", "true");
-          if (cursor?.ripple) {ripple(pos.current);}
+          if (cursor?.ripple) {
+            ripple(pos.current);
+          }
           el?.setAttribute("data-pressed", opts?.right ? "right" : "");
           await wait(opts?.double ? 80 : 100);
           check();
@@ -565,12 +587,16 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
       const trail: Point[] = [];
       const drawTrail = (at: Point) => {
         trail.unshift({ ...at });
-        if (trail.length > 9) {trail.pop();}
+        if (trail.length > 9) {
+          trail.pop();
+        }
         const h = trail.at(-1)!;
         const dx = at.x - h.x,
           dy = at.y - h.y;
         const len = Math.min(Math.hypot(dx, dy), 100);
-        if (!streak) {return;}
+        if (!streak) {
+          return;
+        }
         streak.style.width = `${len}px`;
         streak.style.left = `${-len}px`;
         streak.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
@@ -581,7 +607,9 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
         dragging.current = false;
         delete cursorEl.dataset.pressed;
         delete cursorEl.dataset.swiping;
-        if (finger) {fingerGone(cursorEl);}
+        if (finger) {
+          fingerGone(cursorEl);
+        }
       });
       try {
         // The press dips first and the hand closes at the bottom of it, so
@@ -590,12 +618,18 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
         // A finger presses first, seen as a press, and then swipes
         await wait(finger ? 170 : 60);
         if (finger) {
-          if (streak) {streak.style.width = "0px";}
+          if (streak) {
+            streak.style.width = "0px";
+          }
           cursorEl?.setAttribute("data-swiping", "");
         }
         check();
-        if (closesHand && !finger) {setKind("grab");}
-        if (!finger) {await wait(70);}
+        if (closesHand && !finger) {
+          setKind("grab");
+        }
+        if (!finger) {
+          await wait(70);
+        }
         check();
         delete cursorEl.dataset.pressed;
         // Carried by a hand: the same shallow arc and ease as a move, a little
@@ -611,10 +645,11 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
         const lines = selects && Math.abs(end.y - from.y) > 6;
         // Ending left of where it started, no path reads right: the beam runs
         // back along the first line or past the end on the last
-        if (lines && end.y > from.y && end.x < from.x - 2)
-          {warn(
+        if (lines && end.y > from.y && end.x < from.x - 2) {
+          warn(
             "a text selection that ends left of where it starts overshoots and shrinks back; select text that starts a line, or fits on one"
-          );}
+          );
+        }
         const caretsBefore = carets;
         // A flick is brief, about a quarter second; the throw does the rest
         await tween(
@@ -639,18 +674,22 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
             // the same frame: render the scene now, not a frame behind
             flushSync(() => onMove?.(at, from, t));
             place(at);
-            if (finger) {drawTrail(at);}
+            if (finger) {
+              drawTrail(at);
+            }
           }
         );
         // A selection grown by time or a word count drifts off the I-beam,
         // ahead of it on one line and behind on the next
-        if (selects && onMove && carets === caretsBefore)
-          {warn(
+        if (selects && onMove && carets === caretsBefore) {
+          warn(
             "selection drift: a text selection drag never read a.caret(), so the highlight is not under the I-beam; set it from a.caret(name, at) in onMove"
-          );}
+          );
+        }
         check();
-        if (closesHand && !finger)
-          {setKind(before === "grab" ? "pointer" : before);}
+        if (closesHand && !finger) {
+          setKind(before === "grab" ? "pointer" : before);
+        }
       } finally {
         release();
       }
@@ -714,25 +753,31 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
       // The caps linger and fade without holding up the script.
       void wait(600).then(
         () => {
-          if (keyId === id && !signal.aborted)
-            {setKeys({ id, caps, show: false, down: false });}
+          if (keyId === id && !signal.aborted) {
+            setKeys({ caps, down: false, id, show: false });
+          }
         },
         (error) => {
-          if (!(error instanceof Stopped))
-            {console.error("[stageshow] script error", error);}
+          if (!(error instanceof Stopped)) {
+            console.error("[stageshow] script error", error);
+          }
         }
       );
     },
     layout,
     mark(name) {
-      if (!signal.aborted) {rootRef.current?.setAttribute("data-mark", name);}
+      if (!signal.aborted) {
+        rootRef.current?.setAttribute("data-mark", name);
+      }
     },
     async move(to, opts) {
       check();
       const from = { ...pos.current };
       const end = resolve(to);
       const dist = Math.hypot(end.x - from.x, end.y - from.y);
-      if (dist < 0.5) {return hover(targetEl(to));}
+      if (dist < 0.5) {
+        return hover(targetEl(to));
+      }
       // Leave hover only on what the cursor actually leaves: moving from a
       // row onto a button inside it keeps the row hovered all the way
       const dest = chain(targetEl(to));
@@ -754,23 +799,28 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
             };
         place(p);
         auto(p);
-        if (opts?.onMove) {flushSync(() => opts.onMove!(p, from, t));}
+        if (opts?.onMove) {
+          flushSync(() => opts.onMove!(p, from, t));
+        }
       });
       check();
       hover(targetEl(to));
     },
     place(to) {
-      if (signal.aborted) {return;}
+      if (signal.aborted) {
+        return;
+      }
       const p = resolve(to);
       place(p);
       autoRef.current?.(p);
     },
     put(patch) {
-      if (!signal.aborted)
-        {setState((s) => ({
+      if (!signal.aborted) {
+        setState((s) => ({
           ...s,
           ...(typeof patch === "function" ? patch(s) : patch),
-        }));}
+        }));
+      }
     },
     rect: (name, opts) => {
       const root = rootRef.current;
@@ -786,17 +836,20 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
     async scroll(name, to, opts) {
       check();
       const el = targetEl(name) as HTMLElement | null;
-      if (!el) {return;}
+      if (!el) {
+        return;
+      }
       const from = el.scrollTop;
       let end = typeof to === "number" ? to : from;
       if (typeof to === "string") {
         const t = targetEl(to) as HTMLElement | null;
-        if (t)
-          {end =
+        if (t) {
+          end =
             from +
             (t.getBoundingClientRect().top - el.getBoundingClientRect().top) /
               drawnScale(rootRef.current, scaleRef.current) -
-            (opts?.offset ?? 0);}
+            (opts?.offset ?? 0);
+        }
       }
       end = clamp(end, 0, el.scrollHeight - el.clientHeight);
       // You can only scroll what the pointer is over: a visible cursor
@@ -872,7 +925,9 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
     async stagger(items, fn, gap = 60) {
       await Promise.all(
         items.map(async (item, i) => {
-          if (i) {await wait(gap * i);}
+          if (i) {
+            await wait(gap * i);
+          }
           check();
           await fn(item, i);
         })
@@ -905,8 +960,9 @@ export function createAct<S>(signal: AbortSignal, env: ActEnv<S>): Act<S> {
       const out = (fn as (...x: unknown[]) => unknown).apply(a, args);
       if (out instanceof Promise) {
         out.catch((error) => {
-          if (!(error instanceof Stopped))
+          if (!(error instanceof Stopped)) {
             console.error("[stageshow] script error", error);
+          }
         });
       }
       return out;

@@ -248,8 +248,9 @@ export function installVirtualClock(
         if (
           t.at <= to + 1e-6 &&
           (!next || t.at < next.at || (t.at === next.at && t.seq < next.seq))
-        )
-          {next = t;}
+        ) {
+          next = t;
+        }
       }
       if (!next) {
         break;
@@ -282,11 +283,14 @@ export function installVirtualClock(
 
   const control: ClockControl = {
     async advance(milliseconds) {
-      if (!Number.isFinite(milliseconds) || milliseconds < 0)
-        {throw new RangeError(
+      if (!Number.isFinite(milliseconds) || milliseconds < 0) {
+        throw new RangeError(
           "Clock advance must be a finite, non-negative duration"
-        );}
-      if (milliseconds === 0) {return;}
+        );
+      }
+      if (milliseconds === 0) {
+        return;
+      }
       await stepTo(vt + milliseconds);
       // A manual fixed step after live playback starts at the current time.
       fixedAnchor = vt;
@@ -299,7 +303,9 @@ export function installVirtualClock(
       // paint, rather than an unbounded drain in this task.
       const callbacks = layoutCbs;
       layoutCbs = new Map();
-      for (const fn of [...callbacks.values()]) {run(fn, [vt]);}
+      for (const fn of [...callbacks.values()]) {
+        run(fn, [vt]);
+      }
       await settle();
     },
     fps,
@@ -316,14 +322,17 @@ export function installVirtualClock(
       layoutCbs.set(id, callback);
       // A paused React/ResizeObserver commit can enqueue measurement work
       // without changing any observed DOM attributes. Wake its host directly.
-      if (empty) {opts.onLayout?.();}
+      if (empty) {
+        opts.onLayout?.();
+      }
       return id;
     },
     settle,
     async step(n = 1) {
       // Keep recorder timestamps exact, without accumulating rounded deltas.
-      for (let i = 0; i < n; i++)
-        {await stepTo(fixedAnchor + (++fixedFrame * 1000) / fps);}
+      for (let i = 0; i < n; i++) {
+        await stepTo(fixedAnchor + (++fixedFrame * 1000) / fps);
+      }
     },
   };
   w.__stageshow = { ...w.__stageshow, clock: control };

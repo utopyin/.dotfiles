@@ -132,9 +132,9 @@ function Island({ s }: { s: S }) {
   const budLeft =
     s.mode === "split"
       ? BUD.l
-      : (s.mode === "idle"
+      : s.mode === "idle"
         ? BASE.l + BASE.w - BUD.d
-        : BUD.l - 30);
+        : BUD.l - 30;
   const min = (n: number) => `${n} min`;
   return (
     <div

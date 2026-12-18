@@ -113,7 +113,7 @@ function EntryIcon({ e }: { e: Entry }) {
   if (e.kind === "color") {
     return <span className="rc-swatch" />;
   }
-  const I = e.kind === "link" ? Link : (e.kind === "image" ? Image : TextIcon);
+  const I = e.kind === "link" ? Link : e.kind === "image" ? Image : TextIcon;
   return <I className="rc-entry-icon" size={15} strokeWidth={1.75} />;
 }
 

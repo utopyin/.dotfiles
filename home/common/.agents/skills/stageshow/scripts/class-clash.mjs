@@ -34,9 +34,9 @@ const find = (path) => {
       const child = join(path, entry.name);
       return entry.isDirectory()
         ? find(child)
-        : (entry.isFile() && entry.name.endsWith(".css")
+        : entry.isFile() && entry.name.endsWith(".css")
           ? [resolve(child)]
-          : []);
+          : [];
     });
 };
 try {
@@ -93,9 +93,9 @@ try {
     console.log(`manual: ${line}`);
   }
   console.log(
-    `class clash: ${manual.length ? "inconclusive" : (clashes.length ? "potential overlaps" : "no overlapping class namespaces detected")} (${files.length} CSS files, ${bundles.length} explicit bundles); composed scopes need host-page review`
+    `class clash: ${manual.length ? "inconclusive" : clashes.length ? "potential overlaps" : "no overlapping class namespaces detected"} (${files.length} CSS files, ${bundles.length} explicit bundles); composed scopes need host-page review`
   );
-  process.exitCode = manual.length ? 2 : (clashes.length ? 1 : 0);
+  process.exitCode = manual.length ? 2 : clashes.length ? 1 : 0;
 } catch (error) {
   console.error(`class clash: incomplete: ${error.message}`);
   process.exitCode = 2;

@@ -87,8 +87,11 @@ async function script(a: Act<S>) {
     onMove: (pt) => {
       const x = Math.max(0, Math.min(box.width, pt.x - box.x));
       let near = 0;
-      for (let i = 1; i < pts.length; i++)
-        {if (Math.abs(pts[i]!.x - x) < Math.abs(pts[near]!.x - x)) near = i;}
+      for (let i = 1; i < pts.length; i++) {
+        if (Math.abs(pts[i]!.x - x) < Math.abs(pts[near]!.x - x)) {
+          near = i;
+        }
+      }
       a.put({ day: near, x });
     },
     path: (e, from, to) => ({

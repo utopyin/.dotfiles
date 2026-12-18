@@ -121,9 +121,9 @@ function Pending({ state, good }: { state: State; good: boolean }) {
           <Roll variant="fade">
             {state.phase === "idle"
               ? "Save"
-              : (state.phase === "pending"
+              : state.phase === "pending"
                 ? "Saving"
-                : "Saved")}
+                : "Saved"}
           </Roll>
         </span>
       </div>

@@ -157,7 +157,9 @@ export function classDefinitions(css, file, parse) {
   };
   root.walkRules((rule) => {
     for (let { parent } = rule; parent; { parent } = parent) {
-      if (parent.type === "atrule" && /keyframes$/i.test(parent.name)) {return;}
+      if (parent.type === "atrule" && /keyframes$/i.test(parent.name)) {
+        return;
+      }
     }
     // A nesting-only block doesn't itself paint a selector.
     if (!rule.nodes.some((node) => node.type === "decl")) {
@@ -217,18 +219,26 @@ export function findClashes(definitions) {
       for (let b = a + 1; b < group.length; b++) {
         const left = group[a],
           right = group[b];
-        if (left.file === right.file) {continue;}
+        if (left.file === right.file) {
+          continue;
+        }
         // Explicit stylesheet bundles are one component's cascade. They may
         // share selectors internally, but still collide with another bundle.
-        if (left.owner && left.owner === right.owner) {continue;}
+        if (left.owner && left.owner === right.owner) {
+          continue;
+        }
         if (
           left.scope.startsWith("module:") ||
           right.scope.startsWith("module:")
-        )
-          {continue;}
-        if (left.scope && right.scope && left.scope !== right.scope) {continue;}
-        for (const item of [left, right])
-          {overlaps.set(`${item.file}:${item.line}`, item);}
+        ) {
+          continue;
+        }
+        if (left.scope && right.scope && left.scope !== right.scope) {
+          continue;
+        }
+        for (const item of [left, right]) {
+          overlaps.set(`${item.file}:${item.line}`, item);
+        }
       }
     }
     if (overlaps.size) {

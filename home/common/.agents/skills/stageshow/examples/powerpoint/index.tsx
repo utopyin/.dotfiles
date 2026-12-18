@@ -150,7 +150,7 @@ const LOOK: Record<
 };
 
 function Photo() {
-  const id = useId().replaceAll(':', "");
+  const id = useId().replaceAll(":", "");
   const sky = `${id}-sky`;
   const sea = `${id}-sea`;
   // A harbor at dusk: sky, sun, water, a far shore and a hill of rooftops.

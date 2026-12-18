@@ -8,7 +8,7 @@ export function auditLayout(root) {
   const px = (value) => Number.parseFloat(value) || 0;
   const round = (value) => Math.round(value * 100) / 100;
   const name = (el) =>
-    `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).join(".") : "")}`;
+    `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).join(".") : ""}`;
   const all = [root, ...root.querySelectorAll("*")];
   const animations = document
     .getAnimations()
@@ -405,13 +405,13 @@ export function layoutResult(scopes, errors = [], strict = false) {
           ...errors,
           "no supported visible controls or padded containers were checked",
         ],
-    exitCode: incomplete ? 2 : (strict && issues ? 1 : 0),
+    exitCode: incomplete ? 2 : strict && issues ? 1 : 0,
     manualReviewRequired: true,
     scopes,
     status: incomplete
       ? "inconclusive"
-      : (issues
+      : issues
         ? "issues"
-        : "no-issues-detected"),
+        : "no-issues-detected",
   };
 }

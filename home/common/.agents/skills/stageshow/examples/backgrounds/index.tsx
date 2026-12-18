@@ -148,7 +148,9 @@ function Halftone() {
     for (let x = 5; x < 400; x += 10) {
       const d = Math.hypot(400 - x, y) / 260;
       const r = 3.4 * (1 - d) ** 1.4;
-      if (r > 0.35) {dots.push({ x, y, r });}
+      if (r > 0.35) {
+        dots.push({ r, x, y });
+      }
     }
   }
   return (

@@ -205,7 +205,7 @@ function ExitScene({ good, state }: { good: boolean; state: State }) {
 
 function InterruptScene({ good, state }: { good: boolean; state: State }) {
   const selected =
-    state.phase === "start" ? 0 : (state.phase === "change" ? 2 : 1);
+    state.phase === "start" ? 0 : state.phase === "change" ? 2 : 1;
   return (
     <div className="tc-tabs">
       {/* Re-keying an entrance animation is the deliberate failure. The
@@ -396,11 +396,11 @@ function Scene({
               <Roll variant="fade">
                 {state.done ? "Back to editor" : "Open preview"}
               </Roll>
-            ) : (state.done ? (
+            ) : state.done ? (
               "Back to editor"
             ) : (
               "Open preview"
-            ))}
+            )}
           </span>
         )}
       </div>
@@ -462,7 +462,7 @@ function Scene({
 function Comparison({ lesson }: { lesson: (typeof cases)[number] }) {
   const [revision, replay] = useState(0);
   const { kind, title, note, bad, good } = lesson;
-  const height = kind === "space" ? 244 : (kind === "reset" ? 232 : 150);
+  const height = kind === "space" ? 244 : kind === "reset" ? 232 : 150;
   const sequence = scripts[kind];
   return (
     <section>

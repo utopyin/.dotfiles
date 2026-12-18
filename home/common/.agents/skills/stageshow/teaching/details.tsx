@@ -406,10 +406,18 @@ function Emoji({ char, size = 15 }: { char: string; size?: number }) {
     for (let y = 0; y < n; y++) {
       for (let x = 0; x < n; x++) {
         if (data[(y * n + x) * 4 + 3]! > 8) {
-          if (x < x0) {x0 = x;}
-          if (x > x1) {x1 = x;}
-          if (y < y0) {y0 = y;}
-          if (y > y1) {y1 = y;}
+          if (x < x0) {
+            x0 = x;
+          }
+          if (x > x1) {
+            x1 = x;
+          }
+          if (y < y0) {
+            y0 = y;
+          }
+          if (y > y1) {
+            y1 = y;
+          }
         }
       }
     }

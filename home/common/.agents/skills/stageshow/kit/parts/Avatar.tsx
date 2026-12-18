@@ -71,7 +71,7 @@ export function Avatar({
       data-ring={ring}
       style={{
         fontSize: Math.round(
-          size * (tone === "ios" ? 0.4 : (size < 24 ? 0.5 : 0.42))
+          size * (tone === "ios" ? 0.4 : size < 24 ? 0.5 : 0.42)
         ),
         height: size,
         width: size,
@@ -81,9 +81,9 @@ export function Avatar({
     >
       {src && !disc ? (
         <img src={src} alt="" />
-      ) : (disc ? null : (
+      ) : disc ? null : (
         <span className="ss-avatar__initial">{initials.toUpperCase()}</span>
-      ))}
+      )}
     </span>
   );
 }

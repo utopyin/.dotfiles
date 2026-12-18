@@ -76,13 +76,18 @@ export function createPlayback(
       return advance("layout");
     },
     set(controls: Controls) {
-      if (typeof controls.playing === "boolean") ({ playing } = controls);
-      if (typeof controls.visible === "boolean") ({ visible } = controls);
+      if (typeof controls.playing === "boolean") {
+        ({ playing } = controls);
+      }
+      if (typeof controls.visible === "boolean") {
+        ({ visible } = controls);
+      }
       if (
         controls.speed !== undefined &&
         [0.25, 0.5, 1, 2].includes(controls.speed)
-      )
+      ) {
         ({ speed } = controls);
+      }
       resetTime();
     },
     step() {
@@ -91,7 +96,9 @@ export function createPlayback(
       return advance("step");
     },
     async tick(timestamp = now()) {
-      if (ticking || failed) {return;}
+      if (ticking || failed) {
+        return;
+      }
       ticking = true;
       // Native RAF timestamps share one paint clock. Callback-entry times
       // include task jitter and can turn steady paints into repeated/skipped
@@ -99,7 +106,9 @@ export function createPlayback(
       const elapsed = Math.max(0, timestamp - previous);
       previous = timestamp;
       try {
-        if (!canPlay() || elapsed === 0) {return;}
+        if (!canPlay() || elapsed === 0) {
+          return;
+        }
         // Bound a stalled tab's work; pause never waits behind a catch-up
         // batch. Recording and manual Step retain their fixed frame size.
         await advance("play", Math.min(100, elapsed * speed));

@@ -6,6 +6,7 @@ export default defineConfig({
   extends: [core, vitest],
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
+    "home/common/.agents/skills/stageshow/**",
     // Raycast extensions use Raycast's own ESLint/Prettier toolchain (`ray lint`).
     "raycast/**",
     // Keep the Davis suite diffable against upstream; it has its own checks.

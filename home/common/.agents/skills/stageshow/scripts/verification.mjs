@@ -144,12 +144,12 @@ export function reportResult({
   );
   const status = incomplete
     ? "inconclusive"
-    : (findings
+    : findings
       ? "issues"
-      : "no-issues-detected");
+      : "no-issues-detected";
   return {
     errors,
-    exitCode: incomplete ? 2 : (strict && findings ? 1 : 0),
+    exitCode: incomplete ? 2 : strict && findings ? 1 : 0,
     manualReviewRequired: !still || manual > 0,
     mode: still ? "still" : "motion",
     stages,

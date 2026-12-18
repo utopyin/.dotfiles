@@ -35,7 +35,7 @@ function Viewer() {
   const transportDisabled = !ready || still || staticScene;
   const source = useMemo(
     () =>
-      `?embed=${name}&still=${still ? 1 : 0}${name === "contrasts" ? `&lesson=${encodeURIComponent(lesson.current)}` : (name === "annotations" ? `&annotation=${encodeURIComponent(annotation.current)}` : "")}`,
+      `?embed=${name}&still=${still ? 1 : 0}${name === "contrasts" ? `&lesson=${encodeURIComponent(lesson.current)}` : name === "annotations" ? `&annotation=${encodeURIComponent(annotation.current)}` : ""}`,
     [name, revision, still]
   );
   const send = (data: object) =>
@@ -275,9 +275,9 @@ function Viewer() {
         <span>
           {still
             ? "The reduced-motion poster is shown."
-            : (staticScene
+            : staticScene
               ? "This example is static."
-              : "Pause playback to step through individual frames.")}
+              : "Pause playback to step through individual frames."}
         </span>
       </footer>
     </main>

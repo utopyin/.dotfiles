@@ -227,9 +227,9 @@ function RollNow({
     fromWidth.current = null;
     const start =
       previous === null
-        ? (out
+        ? out
           ? width(out)
-          : 0)
+          : 0
         : Math.max(0, previous - affixes);
     el.style.transition = "none";
     el.style.width = `${start}px`;
@@ -275,7 +275,7 @@ function RollNow({
         <span key={`n${key}`} className="ss-roll__item" data-live>
           {key > 0 && variant === "fade" ? (
             <span className="ss-roll__char">{now}</span>
-          ) : (key > 0 ? (
+          ) : key > 0 ? (
             units.map((c, i) => (
               <span
                 key={i}
@@ -287,7 +287,7 @@ function RollNow({
             ))
           ) : (
             now
-          ))}
+          )}
         </span>
       </span>
       {text.slice(text.length - tail)}

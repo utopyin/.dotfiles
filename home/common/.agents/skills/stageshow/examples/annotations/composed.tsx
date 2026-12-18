@@ -246,7 +246,7 @@ export function CollectionStudy({ width }: { width: number }) {
                 data-cursor="hand"
               >
                 <States
-                  value={s.phase === 0 ? "idle" : (s.phase < 3 ? "busy" : "done")}
+                  value={s.phase === 0 ? "idle" : s.phase < 3 ? "busy" : "done"}
                   states={{
                     busy: "Connecting…",
                     done: "Connected",

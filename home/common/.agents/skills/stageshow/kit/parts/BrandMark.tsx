@@ -45,9 +45,9 @@ export function BrandMark({
     src ??
     (tile && asset?.tileArtwork
       ? asset.tileArtwork
-      : (dark
+      : dark
         ? asset?.dark
-        : asset?.light));
+        : asset?.light);
   const assetSizing = asset && !src;
   const frameWidth =
     width ?? (assetSizing ? Math.round(size * asset.proportion) : size);

@@ -179,11 +179,11 @@ function Card({ fault, ai }: { fault?: Id; ai?: "bad" | "good" }) {
                       <GitBranch size={11} strokeWidth={2} /> {d.branch} ·{" "}
                       {d.hash} · {d.who} · 42s
                     </>
-                  ) : (caps ? (
+                  ) : caps ? (
                     `${d.branch.toUpperCase()} · ${d.who.toUpperCase()}`
                   ) : (
                     `${d.branch} · ${d.who}`
-                  ))}
+                  )}
                 </span>
               ) : null}
             </div>
@@ -247,9 +247,9 @@ export function StyleComparison({ lessonId }: { lessonId: string }) {
                     }
                     ai={
                       lesson.id === "style-sparkle"
-                        ? (good
+                        ? good
                           ? "good"
-                          : "bad")
+                          : "bad"
                         : undefined
                     }
                   />

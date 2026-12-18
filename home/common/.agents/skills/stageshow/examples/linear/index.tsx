@@ -393,7 +393,7 @@ function IssueRow({
   return (
     <div
       className="ln-row"
-      data-target={target ? "row" : (i === 6 ? "rest" : undefined)}
+      data-target={target ? "row" : i === 6 ? "rest" : undefined}
       data-focus={(target && s.focus) || undefined}
     >
       <Priority level={r.pri} />
@@ -444,7 +444,7 @@ function IssueRow({
               style={{ fontSize: 9.5 }}
             />
           </span>
-        ) : (r.who ? (
+        ) : r.who ? (
           <Avatar
             name={r.who}
             size={18}
@@ -454,7 +454,7 @@ function IssueRow({
           />
         ) : (
           <Unassigned />
-        ))}
+        )}
       </span>
       {!compact && (
         <span className="ln-date">

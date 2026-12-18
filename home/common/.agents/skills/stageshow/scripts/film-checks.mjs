@@ -358,7 +358,7 @@ function detectPaddingRunIns({ root }) {
       // Padding at the scale the surface is drawn (a phone screen is scaled down)
       const k = a.offsetWidth ? c.width / a.offsetWidth : 1;
       const pad = ["Top", "Right", "Bottom", "Left"].map(
-        (p) => Number.parseFloat(o[`padding${  p}`]) * k
+        (p) => Number.parseFloat(o[`padding${p}`]) * k
       );
       if (!surface(o) || Math.max(...pad) < 4 * k) {
         continue;
@@ -509,7 +509,9 @@ function detectLopsidedPills({ root, scale }) {
     // Faded out anywhere up to the pill (a States option not showing) isn't content
     const hid = (e) => {
       for (let a = e; a && a !== p; a = a.parentElement) {
-        if (Number(getComputedStyle(a).opacity) < 0.05) {return true;}
+        if (Number(getComputedStyle(a).opacity) < 0.05) {
+          return true;
+        }
       }
       return false;
     };
@@ -682,13 +684,17 @@ function detectTightBars({ root, scale }) {
   const bars = [...root.querySelectorAll(".ss-bar")].filter((e) => {
     const r = e.getBoundingClientRect();
     for (let a = e; a && a !== root; a = a.parentElement) {
-      if (Number(getComputedStyle(a).opacity) < 0.1) {return false;}
+      if (Number(getComputedStyle(a).opacity) < 0.1) {
+        return false;
+      }
     }
     return r.height / scale <= 9 && r.width / scale > 20;
   });
   outer: for (const a of bars) {
     for (const c of bars) {
-      if (a === c) {continue;}
+      if (a === c) {
+        continue;
+      }
       const A = a.getBoundingClientRect(),
         C = c.getBoundingClientRect();
       const k = a.offsetHeight ? A.height / a.offsetHeight : scale;
@@ -752,14 +758,20 @@ function detectPairTangents({ root, scale }, surfs) {
     for (let j = i + 1; j < surfs.length; j++) {
       const A = surfs[i],
         B = surfs[j];
-      if (A.n.contains(B.n) || B.n.contains(A.n)) {continue;}
+      if (A.n.contains(B.n) || B.n.contains(A.n)) {
+        continue;
+      }
       // Inside a floating layer laid over the other (a popover's field over
       // a table): different layers, so only the layer's own edge can graze it,
       // and that pair is checked on its own
       const over = (x, y) => {
         for (let p = x.parentElement; p && p !== root; p = p.parentElement) {
-          if (p.contains(y)) {return false;}
-          if (!/absolute|fixed/.test(getComputedStyle(p).position)) {continue;}
+          if (p.contains(y)) {
+            return false;
+          }
+          if (!/absolute|fixed/.test(getComputedStyle(p).position)) {
+            continue;
+          }
           const P = p.getBoundingClientRect(),
             Y = y.getBoundingClientRect();
           if (
@@ -767,12 +779,15 @@ function detectPairTangents({ root, scale }, surfs) {
             P.right > Y.left &&
             P.top < Y.bottom &&
             P.bottom > Y.top
-          )
-            {return true;}
+          ) {
+            return true;
+          }
         }
         return false;
       };
-      if (over(A.n, B.n) || over(B.n, A.n)) {continue;}
+      if (over(A.n, B.n) || over(B.n, A.n)) {
+        continue;
+      }
       // Items of one list keep their own rhythm
       // (messages of one thread are one list, though each sits in its own row)
       const thread = A.n.closest(".ss-thread");
@@ -783,28 +798,34 @@ function detectPairTangents({ root, scale }, surfs) {
         b = B.r;
       const ov = (p, q, P, Q) => Math.min(q, Q) - Math.max(p, P) > 8 * scale;
       const pairs = [];
-      if (ov(a.top, a.bottom, b.top, b.bottom))
-        {pairs.push(
+      if (ov(a.top, a.bottom, b.top, b.bottom)) {
+        pairs.push(
           ["left", a.left - b.left],
           ["right", a.right - b.right],
           ["side", b.left - a.right],
           ["side", a.left - b.right]
-        );}
-      if (ov(a.left, a.right, b.left, b.right))
-        {pairs.push(
+        );
+      }
+      if (ov(a.left, a.right, b.left, b.right)) {
+        pairs.push(
           ["top", a.top - b.top],
           ["bottom", a.bottom - b.bottom],
           ["gap", b.top - a.bottom],
           ["gap", a.top - b.bottom]
-        );}
+        );
+      }
       const hit = pairs.find(
         ([k, d]) =>
           nearTangent(Math.abs(d) / scale) &&
           !(sibs && (k === "gap" || k === "side"))
       );
-      if (!hit) {continue;}
+      if (!hit) {
+        continue;
+      }
       const key = `${labelOf(A.n)}|${labelOf(B.n)}`;
-      if (seen.has(key)) {continue;}
+      if (seen.has(key)) {
+        continue;
+      }
       seen.add(key);
       const what =
         hit[0] === "side" || hit[0] === "gap"
@@ -1609,7 +1630,7 @@ function detectEmptyPane({ root, S, specimen, fidelity }) {
     }
     const gap = bottom - low;
     const tol =
-      fidelity === "realistic" ? 0.3 : (fidelity === "minimal" ? 0.75 : 0.65);
+      fidelity === "realistic" ? 0.3 : fidelity === "minimal" ? 0.75 : 0.65;
     if (gap > Math.max(100, (bottom - top) * tol)) {
       out.push(
         `empty pane: ${labelOf(n).split(' "')[0]} has ${Math.round(gap)}px of nothing under its last content (${Math.round((gap / (bottom - top)) * 100)}% of its height); fill it with more of the product (rows, a card, the next section) or crop the pane so its content runs off the edge`
@@ -2478,7 +2499,9 @@ function detectOnionSkin({ root }) {
       for (let j = i + 1; j < kids.length; j++) {
         const a = kids[i].getBoundingClientRect(),
           b = kids[j].getBoundingClientRect();
-        if (a.width < 6 || b.width < 6) {continue;}
+        if (a.width < 6 || b.width < 6) {
+          continue;
+        }
         const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left),
           oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox > 2 && oy > 2 && !reported.has(kids[j])) {
@@ -2848,7 +2871,9 @@ function ownClip(n, r0, root) {
 }
 function animating(n, busy, root) {
   for (let a = n; a && a !== root; a = a.parentElement) {
-    if (busy.has(a)) {return true;}
+    if (busy.has(a)) {
+      return true;
+    }
   }
   return false;
 }
@@ -2902,8 +2927,9 @@ function detectHeroFraming({ root, V, busy, hero, zoomView }) {
         if (
           crossing[i].contains(crossing[j]) ||
           crossing[j].contains(crossing[i])
-        )
-          {continue;}
+        ) {
+          continue;
+        }
         const a = crossing[i].getBoundingClientRect(),
           b = crossing[j].getBoundingClientRect();
         if (
@@ -3424,9 +3450,9 @@ function detectTouchingText({ root }) {
       const d =
         b.left >= t.right - 1
           ? b.left - t.right
-          : (t.left >= b.right - 1
+          : t.left >= b.right - 1
             ? t.left - b.right
-            : -1);
+            : -1;
       const fixed = Number.parseFloat(getComputedStyle(holder).columnGap) >= 4;
       if (d < 5 && !(fixed && d >= 2)) {
         out.push(
@@ -3897,9 +3923,9 @@ function detectTouchingBars({ root }) {
       const d =
         b.left >= B.right - 0.5
           ? b.left - B.right
-          : (B.left >= b.right - 0.5
+          : B.left >= b.right - 0.5
             ? B.left - b.right
-            : -1);
+            : -1;
       if (d >= 6) {
         continue;
       }
@@ -4318,9 +4344,9 @@ function detectControlsCut({ root, V, zoomView }) {
     const offEdge = (s) =>
       edge === "right"
         ? s.getBoundingClientRect().right > V.right + 2
-        : (edge === "left"
+        : edge === "left"
           ? s.getBoundingClientRect().left < V.left - 2
-          : s.getBoundingClientRect().bottom > V.bottom + 2);
+          : s.getBoundingClientRect().bottom > V.bottom + 2;
     const kin =
       typeof n.className === "string" && n.className
         ? [
@@ -4457,7 +4483,7 @@ export function smallestText(root) {
     const px = Number.parseFloat(cs.fontSize) * (r.width / el.offsetWidth);
     if (!min || px < min.px) {
       min = {
-        el: `${el.tagName.toLowerCase()}${el.classList[0] ? "." + el.classList[0] : ""} "${el.textContent.trim().slice(0, 20)}"`,
+        el: `${el.tagName.toLowerCase()}${el.classList[0] ? `.${el.classList[0]}` : ""} "${el.textContent.trim().slice(0, 20)}"`,
         px,
       };
     }

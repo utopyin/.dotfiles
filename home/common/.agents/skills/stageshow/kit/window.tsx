@@ -183,9 +183,9 @@ export function Window({
         data-lights={
           lights === "color" || lights === "white"
             ? lights
-            : (chrome === "glass"
+            : chrome === "glass"
               ? "grey"
-              : undefined)
+              : undefined
         }
         data-receded={receded || undefined}
       >

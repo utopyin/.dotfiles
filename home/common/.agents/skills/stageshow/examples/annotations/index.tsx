@@ -177,9 +177,9 @@ function MeasureStudy({ width }: { width: number }) {
   const start = { height: compact ? 136 : 150, width: compact ? 168 : 256 };
   const finish = { height: compact ? 160 : 180, width: compact ? 188 : 304 };
   const x = compact
-    ? (width < 330
+    ? width < 330
       ? 36 + (width - 288) / 2
-      : Math.max(36, Math.round((width - finish.width - 48) / 2)))
+      : Math.max(36, Math.round((width - finish.width - 48) / 2))
     : (width - finish.width) / 2 - 14;
   const script = useMemo(
     () => async (a: Act<MeasureState>) => {
@@ -691,9 +691,9 @@ function BranchStudy({ width }: { width: number }) {
                   value={
                     s.phase === 0
                       ? "idle"
-                      : (s.phase === 1
+                      : s.phase === 1
                         ? "storing"
-                        : "stored")
+                        : "stored"
                   }
                   states={{
                     idle: "Process file",
@@ -805,7 +805,7 @@ async function streamScript(a: Act<StreamState>) {
 }
 function StreamStudy({ width }: { width: number }) {
   const compact = width < 520;
-  const revealId = `an-stream-${useId().replaceAll(':', "")}`;
+  const revealId = `an-stream-${useId().replaceAll(":", "")}`;
   return (
     <Stage
       width={width}
@@ -844,7 +844,7 @@ function StreamStudy({ width }: { width: number }) {
                 <States
                   align="start"
                   value={
-                    s.receiving ? "live" : (s.connected ? "opening" : "idle")
+                    s.receiving ? "live" : s.connected ? "opening" : "idle"
                   }
                   states={{
                     idle: "Offline",
@@ -879,7 +879,7 @@ function StreamStudy({ width }: { width: number }) {
               >
                 <States
                   value={
-                    s.receiving ? "live" : (s.connected ? "opening" : "idle")
+                    s.receiving ? "live" : s.connected ? "opening" : "idle"
                   }
                   states={{
                     idle: "Connect stream",
@@ -945,7 +945,7 @@ function StreamStudy({ width }: { width: number }) {
                 <States
                   align="start"
                   value={
-                    s.receiving ? "live" : (s.connected ? "opening" : "idle")
+                    s.receiving ? "live" : s.connected ? "opening" : "idle"
                   }
                   states={{
                     idle: "Stream disconnected",

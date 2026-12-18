@@ -224,9 +224,9 @@ export function RelationshipComparison({ lessonId }: { lessonId: string }) {
   const height =
     lesson.id === "list-reflow"
       ? 226
-      : (lesson.id === "surface-resize"
+      : lesson.id === "surface-resize"
         ? 198
-        : 150);
+        : 150;
   return (
     <section className="tr-lesson">
       <header>

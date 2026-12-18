@@ -109,11 +109,11 @@ export function Collapse({
           <div className="ss-collapse__glide">
             {open || released ? children : held.current}
           </div>
-        ) : (open || released ? (
+        ) : open || released ? (
           children
         ) : (
           held.current
-        ))}
+        )}
       </div>
     </div>
   );

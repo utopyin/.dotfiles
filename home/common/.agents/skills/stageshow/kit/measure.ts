@@ -26,7 +26,7 @@ export type Target =
 export const EMPTY: Rect = { height: 0, width: 0, x: 0, y: 0 };
 
 export const nameOf = (t: Target) =>
-  typeof t === "string" ? t : ("at" in t ? t.at : null);
+  typeof t === "string" ? t : "at" in t ? t.at : null;
 
 /** Rect helpers for positioning overlays from measured targets. */
 export const inset = (r: Rect, by: number): Rect => ({

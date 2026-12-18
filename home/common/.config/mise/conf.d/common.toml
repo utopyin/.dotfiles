@@ -11,7 +11,8 @@ auto_prune = false
 "github:ariana-dot-dev/agent-server" = { version = "1.0.68", version_prefix = "boat-cli-v", bin = "boat" }
 bun = "latest"
 claude = "latest"
-codex = "latest"
+# Include skill descriptions so Codex can match tasks to skills by intent.
+codex = { version = "latest", postinstall = '"$MISE_TOOL_INSTALL_PATH/bin/codex" features disable omit_skill_descriptions' }
 doctl = "latest"
 gh = "latest"
 kubectl = "1.36.3"
